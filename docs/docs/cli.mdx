@@ -1,46 +1,56 @@
 ---
 title: CLI reference
-description: create-vice and vice — every command, every flag, JSON mode, and vice.json.
+description: create-vice and vice — every command, every flag, JSON mode, the legacy guard, vice.json, and MCP.
 ---
 
 Two CLIs: `create-vice` scaffolds (`bun create vice my-app`), and `vice` manages a project once it exists. Every command takes `--json` and exits non-zero with a JSON error on failure.
 
-## create-vice
+```text
+vice — the VICE stack scaffolder and project assistant.
 
-```bash
-create-vice [dir] [--template app|website] [--examples a,b] [--pm bun|npm|pnpm] [--no-install] [--no-git] [--yes] [--json]
+Usage:
+  create-vice [dir] [--template app|website] [--examples a,b] [--pm bun|npm|pnpm]
+              [--no-install] [--no-git] [--yes] [--json]
+  vice add <example...> [--dir .] [--json] [--template app|website]
+  vice list [--json]
+  vice create-json --json '<payload>'
+  vice add-json --json '<payload>'
+  vice schema [--name create|add|all]
+  vice mcp
+
+Commands:
+  create (default)  Copy the template, set package/brand names from the
+                    directory, apply examples, install, git init. Prompts
+                    for missing flags on a TTY; --yes takes the defaults
+                    (app template, no examples, bun, install, git).
+  add               Apply examples to an existing project. The template
+                    comes from vice.json (astro.config.mjs and
+                    pages/_nav.ts are fallbacks).
+  list              Templates and examples with title, summary, template,
+                    and requires.
+  create-json       Non-interactive create for agents: JSON in, JSON out.
+  add-json          Non-interactive add for agents: JSON in, JSON out.
+  schema            Print the JSON Schemas for the create/add payloads.
+  mcp               Stdio MCP server with tools list, create, add, schema.
+
+Examples:
+  create-vice my-shop --template app --examples passkeys,photos
+  vice add newsletter --dir ./site
+  vice create-json --json '{"dir":"./x","template":"website","examples":["blog"]}'
+  vice schema --name create
 ```
 
-| Flag | Default | Meaning |
-| --- | --- | --- |
-| `[dir]` | prompted | Project directory (also the default app name) |
-| `--template` | `app` | `app` (Void + Ilha + D1 + PWA) or `website` (Astro + `@ilha/astro`) |
-| `--examples` | none | Comma-separated examples, applied in order (`photos` pulls in `passkeys`) |
-| `--pm` | `bun` | Package manager the project uses |
-| `--no-install` | install | Skip dependency install |
-| `--no-git` | init + commit | Skip git init / initial commit |
-| `--yes` | prompted | Accept every default, never prompt (CI, agents) |
-| `--json` | text | Emit the result (or error) as JSON |
+Notes on the flags: `[dir]` without `--yes` on a non-TTY errors (`no target directory: pass [dir] or re-run with --yes`); `vice add` without names errors; unknown flags, bad `--template`/`--pm`/`--name` values, and positional arguments to `list`/`schema`/`create-json`/`add-json` all error with usage. `vice add`'s `--template` overrides detection; `--dir` defaults to `.`.
 
-```bash
-bun create vice my-app --template app --examples passkeys,photos
+## The legacy guard
+
+`vice add` refuses before any other check when the tree predates the VICE stack:
+
+```text
+this app predates the VICE stack: package.json has no "coatx" dependency, so examples can't be applied. Copy the example's files by hand instead.
 ```
 
-## vice add
-
-```bash
-vice add <example...> [--dir .] [--json]
-```
-
-Copies each example's files onto the right paths, inserts its nav line and bindings (at the bindings insert point in `void.config.ts`), and renumbers its migration past yours. Requirements apply automatically (`vice add photos` brings `passkeys`). Template-mismatched examples are refused — `vice add blog` inside an `app` project errors instead of scattering Astro files.
-
-## vice list
-
-```bash
-vice list [--json]
-```
-
-Every example applicable to the current project: name, title, summary, template, requires, and whether it is already applied (read from `vice.json`).
+Detection: `package.json` must name `coatx` in `dependencies` or `devDependencies` — a missing or unparsable `package.json` refuses too. Template-mismatched examples refuse next (`example "blog" is for the website template and cannot apply to an app app`), then nav-into-website, then per-file refusals — the same messages Outer's Rust engine produces, byte-for-byte.
 
 ## JSON plumbing
 
@@ -64,19 +74,19 @@ vice create-json --json '{"dir":"my-app","template":"app","examples":["passkeys"
 vice mcp
 ```
 
-Stdio MCP server with tools `list`, `create`, `add` and `schema` — the same operations, callable by any MCP client. See [Agents](/agents).
+A stdio MCP server with four tools — `list` (templates + examples), `create` (scaffold), `add` (apply to a project), `schema` (input shapes) — the same operations as the CLI, callable by any MCP client. It takes no arguments; `tools/list` announces the four tools and their JSON Schemas.
 
 ## vice.json
 
-Every created project records its choices at the root:
+Every created or added-to project records its choices at the root:
 
 ```json
 {
-  "$schema": "https://vice.ryuz.eu/schema/vice.json",
+  "$schema": "https://vice.ryuz.eu/schemas/vice.json",
   "template": "app",
   "examples": ["passkeys", "photos"],
   "version": "0.1.0"
 }
 ```
 
-`vice list` and `vice add` read it; do not edit it by hand — it mirrors what the CLI did, and a lie here confuses every later command.
+`vice add` reads it first (falling back to `astro.config.mjs` / `pages/_nav.ts` when absent), merges newly applied examples in resolution order, and rewrites it. Do not edit it by hand — it mirrors what the CLI did, and a lie here confuses every later command.

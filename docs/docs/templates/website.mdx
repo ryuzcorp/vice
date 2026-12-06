@@ -1,46 +1,52 @@
 ---
 title: Website template
-description: The content template — Astro + @ilha/astro, prerendered pages, feed and sitemap, islands where needed.
+description: The content template — Astro + @ilha/astro, prerendered pages, feed and sitemap, styled with StyleX + coatx.
 ---
 
-The `website` template is for content sites: Astro + `@ilha/astro`, prerendered pages, a journal, feed and sitemap entries.
+The `website` template is for content sites: Astro + `@ilha/astro`, prerendered pages, a journal, feed and sitemap entries — styled with StyleX + coatx.
 
 ```bash
 bun create vice my-site --template website
 ```
+
+![The website template home page](/shots/website-home-light.webp)
 
 ## Layout
 
 ```text
 my-site/
   brand.json            # the brand in one place
-  void.config.ts        # Worker name, assets, 404 handling (no bindings — asset-only)
-  astro.config.mjs      # @ilha/astro + Cloudflare adapter via void.config
+  void.config.ts        # Worker name, assets, 404 handling (asset-only until data)
+  astro.config.mjs      # @ilha/astro + stylex (useCSSLayers) + vice:stylex-dev-css + prerenderEnvironment split
   db/migrations/        # empty until the first example needs D1
   src/
-    layouts/Base.astro  # shell: head (from brand), header, footer
+    layouts/Base.astro  # shell: head, theme + brand accent, header, footer
     pages/
       index.astro       # home
       404.astro         # served with a real 404 (assets.not_found_handling)
       rss.xml.ts        # feed — picks up new posts on its own
       sitemap.xml.ts    # sitemap — same
     content/posts/      # the journal (see blog example)
-    islands/            # Ilha islands (ThemeToggle, NewsletterForm, …)
+    islands/            # Ilha islands (MobileNav, ThemeToggle, NewsletterForm, …)
     lib/                # brand, posts, site, theme helpers
-    styles/global.css   # StyleX output
+    styles/
+      global.css        # @layer ui-sdk, coatx + nested imports + site defaults
+      layout.stylex.ts  # page chrome in stylex.create; pages use the `classes` record
 ```
 
 ## Conventions
 
-- **Static first.** Pages prerender; islands hydrate only where interaction lives (`client:load`, `client:visible`). Island props are JSON only — never forward an Astro `<slot />` into one.
-- **Asset-only until data.** The shell declares no Worker bindings (an asset-only project with bindings fails its first Cello deploy). The first example that needs data — `newsletter` — adds the D1 binding back via the `// vice:bindings` insert point.
+- **Static first.** Pages prerender; islands hydrate only where interaction lives (`client:load`, `client:visible`). Island props are JSON only — never forward an Astro `<slot />` into one. Recipe classes are static strings; `@ilha/ui-sdk` `data-*` attributes keep SSR and hydration in sync with zero wiring.
+- **StyleX lives outside `.astro`.** The unplugin doesn't transform frontmatter, so `.astro` files never call `stylex.props`/`stylex.attrs` — styles resolve once in `layout.stylex.ts` (or an island, which is transformed) and pages use the plain `classes` strings. Dynamic values arrive as `themeStyle()` overrides from `Base.astro`.
+- **Asset-only until data.** The shell declares no bindings (an asset-only project with bindings fails its first Cello deploy). The first example that needs data — `newsletter` — adds the D1 binding back at the `vice:bindings` insert point.
 - **Feeds follow content.** New posts appear in `/blog`, the RSS feed and the sitemap with no further wiring, as long as frontmatter carries `title`, `description` and `date`.
-- **Brand once.** Same `brand.json` contract as the [app template](/templates/app).
+- **Dev needs workerd, builds need node.** `prerenderEnvironment` splits by `NODE_ENV` — see [Styling](/stack/styling) for why.
+- **Brand once.** Same `brand.json` contract as the [app template](/templates/app): `Base.astro` scopes the accent via `themeStyle()` on the page root.
 
 ## Checks
 
 ```bash
-bun run dev      # astro dev
+bun run dev      # astro dev (workerd-backed)
 bun run check    # typecheck + lint + fmt:check + test
-bun run build    # → dist/ + dist/wrangler.json
+bun run build    # → dist/ + dist/wrangler.json (node prerender)
 ```

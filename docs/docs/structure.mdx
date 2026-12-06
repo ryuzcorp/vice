@@ -15,7 +15,7 @@ vice/
     apply-example.ts    # THE apply engine: example.json + files → patched project
     apply-fixtures/     # golden fixtures — Outer's Rust engine mirrors them byte-for-byte
     check-examples.ts   # applies every example to a scratch project and runs its checks
-  packages/             # create-vice + vice (scaffold, add, list, JSON, MCP)
+  packages/create-vice/ # create-vice + vice (scaffold, add, list, JSON, MCP)
   docs/                 # this site (package: vice-docs)
   .github/workflows/
     check.yml           # templates + examples gate
@@ -24,12 +24,12 @@ vice/
 
 ## Markers
 
-Two markers coordinate machine edits; both live in template files:
+Three markers coordinate machine edits:
 
-- `// vice:nav-icons` / `// vice:nav-items` — where `vice add` inserts an example's nav line in `pages/_nav.ts` (app) or layout links (website).
-- `// vice:bindings` — where `vice add` inserts an example's D1/R2 bindings in `void.config.ts`.
+- `vice:nav-icons` / `vice:nav-items` — where `vice add` inserts an example's nav line (`pages/_nav.ts` in app; layout links in website).
+- `vice:bindings` — where `vice add` inserts an example's D1/R2 bindings in `void.config.ts`.
 
-They read as Outer-specific because Outer's engine keys off them, but any tooling can use the same insert points.
+Any tooling can use the same insert points; the engine's golden fixtures pin every write and every refusal.
 
 ## Templates are generic
 

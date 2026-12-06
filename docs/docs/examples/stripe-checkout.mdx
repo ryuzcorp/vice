@@ -5,6 +5,10 @@ description: One-product Stripe Checkout with a verified webhook that records pa
 
 > Template: `app` · `vice add stripe-checkout` · Nav: Checkout (`/checkout`)
 
+![Stripe checkout](/shots/stripe-checkout-light.webp)
+
+Styled with `coatx/alert`, `button`, `card` and `typography`.
+
 One-product Stripe Checkout: a Buy button sends the buyer to Stripe's hosted card page, and Stripe POSTs a signed event to `POST /webhooks/stripe`, which verifies the signature and records the paid order in D1. No card data touches the app and there is no client SDK — the secret key stays server-side in a secret.
 
 ## What it adds

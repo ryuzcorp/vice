@@ -60,11 +60,12 @@ coatx recipes first, StyleX for layout, never Tailwind:
   `colors.background`) instead of hardcoding palette values.
 - `theme(mode)` scopes light/dark to `<html>`; `themeStyle()` carries the
   brand accent. Dark mode is the `"dark"` side — there is no media-query
-  mode. See `pages/_theme.ts` and `docs-notes.md`.
-- CSS cascade: `@ui-sdk/core` base (`pages/ui-sdk-layer.css`, vendored —
-  the pinned core has no `layer.css` yet) → `coatx/styles.css` →
-  app StyleX atoms (same `priority*` layers, loaded last so the app wins
-  ties). Keep that import order in `layout.tsx`.
+  mode. See `pages/_theme.ts` and https://vice.ryuz.eu/stack/styling.
+- CSS cascade: `pages/ui-sdk-layer.css` declares `@layer ui-sdk, coatx;`
+  and nests the vendored `@ui-sdk/core` base (the pinned core has no
+  `layer.css` yet); `pages/coatx-layer.css` nests all of coatx in
+  `layer(coatx)`; the app's own StyleX layers come after and always win.
+  Keep that import order in `layout.tsx`.
 
 ## Effect
 

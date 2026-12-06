@@ -1,9 +1,9 @@
 ---
 title: Introduction
-description: VICE — Void, Ilha, Cello and Effect, styled with StyleX + coatx. One opinionated stack from idea to deploy.
+description: VICE — one opinionated stack, owned end-to-end. Void, Ilha, Cello and Effect, styled with StyleX + coatx, driven by agents.
 ---
 
-**VICE** is an opinionated web stack with four letters and one answer for styling:
+**VICE is one stack, owned end-to-end** — the framework, the UI layer, the runtime, the server logic and the styles, all built by us, all versioned together. No choosing, no adapters, no drift.
 
 <div class="vice-letters">
   <div class="vice-letter"><strong>V · Void</strong><span>Vite-based full-stack framework for Workers. One `void.config.ts` declares the Worker.</span></div>
@@ -12,24 +12,30 @@ description: VICE — Void, Ilha, Cello and Effect, styled with StyleX + coatx. 
   <div class="vice-letter"><strong>E · Effect</strong><span>Effect v4 for server logic — loaders, actions and routes that compose.</span></div>
 </div>
 
-Styling is **StyleX + [coatx](https://coatx.ilha.build)**: shadcn-style recipes returning plain class strings on [`@ilha/ui-sdk`](https://ui-sdk.dev/docs) headless parts, with app-specific styles in StyleX. No Tailwind, no daisyUI, no runtime CSS-in-JS.
+Styling is **StyleX + [coatx](https://coatx.ilha.build)**: shadcn-style recipes returning plain class strings on [`@ilha/ui-sdk`](https://ui-sdk.dev/docs) headless parts, with app-specific styles compiled alongside. No Tailwind, no daisyUI, no runtime CSS-in-JS.
 
-## Why one stack
+![The app template home page](/shots/app-home-light.webp)
 
-Choosing is the expensive part. VICE pins one framework per layer, one styling system, and one deploy shape — so agents and humans stop re-deciding and start shipping. Every VICE project has the same files in the same places, which means:
+## Agent-first
 
-- **Agents compose features.** Eight [examples](/examples) (`passkeys`, `photos`, `stripe-checkout`, …) apply onto either template with one command, and the apply engine is byte-for-byte deterministic.
-- **Docs are the contract.** `AGENTS.md` in every project, JSON mode on every CLI command, and an MCP server — the stack is built to be driven by tools.
-- **Deploy is boring.** The build emits a `dist/wrangler.json`; Cello serves it, Outer ships it, or `wrangler deploy` puts it on Cloudflare Workers.
+VICE is built to be driven by tools:
 
-## Who uses it
+- Every project ships an `AGENTS.md` — the file map, the framework rules, the check loop.
+- Every CLI command takes `--json`; `vice schema` prints the input shapes; `vice mcp` serves the same operations over stdio.
+- This site ships `llms.txt` — the whole IA in one fetchable file.
 
-- **[Outer](https://outer.now)** — every Outer app starts as a VICE template and grows by applying VICE examples.
-- **Noite** — apps and docs sites on the same templates and deploy path.
+## Quick start
+
+```bash
+bun create vice my-app --template app --examples passkeys,photos
+cd my-app && bun run dev
+```
+
+Prefer clicking? The [/new builder](/new) assembles the same command as you toggle options.
 
 ## Next steps
 
-- [Quick start](/quickstart) — scaffold your first app in a minute.
-- [Build it visually](/new) — pick a template and examples, copy the command.
-- [Browse the examples](/examples) — what each feature adds.
-- [CLI reference](/cli) — `create-vice`, `vice add`, JSON mode, MCP.
+- [App template](/templates/app) and [website template](/templates/website) — what you actually got, with screenshots.
+- [Examples](/examples) — the eight composable features, each with a screenshot.
+- [Styling](/stack/styling) — the layer model that makes it all compose.
+- [CLI reference](/cli) — every flag, JSON mode, and `vice.json`.

@@ -5,6 +5,10 @@ description: Image uploads to R2 with a caption, served through a caching route 
 
 > Template: `app` · `vice add photos` · Requires: `passkeys` · Nav: Photos (`/photos`) · Bindings: R2 (`PHOTOS`)
 
+![The photo feed](/shots/photos-light.webp)
+
+Styled with `coatx/alert`, `button`, `card`, `field`, `input` and `typography`.
+
 A photo-sharing page. Signed-in visitors upload images (JPEG, PNG, WebP, GIF or AVIF, up to 10 MB, with a caption); each upload stores the file in R2 and one row in D1, and the page shows a newest-first feed served through a caching image route. Signed-out visitors see the feed and a sign-in link; their uploads answer 403.
 
 ## What it adds

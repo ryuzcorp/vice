@@ -98,7 +98,7 @@ coatx recipes first, StyleX for layout — never Tailwind, never daisyUI:
 - App-specific layout lives in `src/styles/*.stylex.ts` via `stylex.create`
   (compiled by `@stylexjs/unplugin` with `useCSSLayers: true`). `.astro` files
   use the exported plain class strings, never `stylex.props` directly —
-  Astro frontmatter is not StyleX-transformed (see `docs-notes.md`).
+  Astro frontmatter is not StyleX-transformed (https://vice.ryuz.eu/stack/styling).
 - Brand tokens arrive as `themeStyle()` overrides on the themed root
   (`#vice-root`); `theme("light")` / `theme("dark")` scope the mode. The
   `ThemeToggle` island swaps the mode classes (listed in the root's data
@@ -107,7 +107,7 @@ coatx recipes first, StyleX for layout — never Tailwind, never daisyUI:
   second palette.
 - CSS order: `global.css` declares `@layer ui-sdk, coatx;` first, imports
   coatx nested (`layer(coatx)`), and holds the ui-sdk functional base; app
-  StyleX CSS loads after and always wins (see `docs-notes.md` — never rely
+  StyleX CSS loads after and always wins (https://vice.ryuz.eu/stack/styling — never rely
   on matching `priorityN` names across compiles). Never import
   `@ui-sdk/core/web.css` at this pin.
 

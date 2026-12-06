@@ -5,6 +5,10 @@ description: Passwordless visitor accounts — passkey sign-up and sign-in, D1 s
 
 > Template: `app` · `vice add passkeys` · Nav: Sign in (`/sign-in`), Members (`/members`)
 
+![Sign in with passkeys](/shots/passkeys-light.webp)
+
+Styled with `coatx/alert`, `button`, `card`, `field`, `input` and `segmented-control`, on the `@ilha/ui-sdk/segmented-control` part for the sign-up/sign-in switch.
+
 Visitors create an account and sign back in with a passkey (Face ID, fingerprint, hardware key) instead of a password. Sessions live in D1 behind an `HttpOnly` cookie, and `/members` is only visible signed in.
 
 There are no dependencies: verification is hand-rolled on Web Crypto (`SubtleCrypto` plus a small CBOR reader), which runs on workerd, Bun and browsers.

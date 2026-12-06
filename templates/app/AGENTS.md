@@ -32,7 +32,7 @@ There is no demo to remove and no starter code to delete.
 - `scripts/brand.mjs` — draws `public/favicon.svg` from `brand.json` at config load. Never commit generated icons.
 - `pages/layout.tsx` — wraps every page: header, desktop nav, phone tab bar, tablet footer. Stylesheet order + `stylex.create` layout blocks.
 - `void.config.ts` — Worker name, document `head` (from `brand.json`, plus the no-flash theme script), bindings. Edits take effect on the next deploy.
-- `docs-notes.md` — how the StyleX/Void wiring works. Move new conventions there as the app grows.
+- Styling internals (CSS layers, StyleX dev runtime, theme tokens): https://vice.ryuz.eu/stack/styling
 
 ## Ilha
 

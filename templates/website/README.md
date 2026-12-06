@@ -52,7 +52,7 @@ toggled by the `ThemeToggle` island and persisted to `localStorage`.
   `@ui-sdk/core` 0.1.0-beta.23 bundles its default look into `web.css`, so
   we don't import it) + `coatx/styles.css` plus a minimal reset. All layout
   styling is StyleX in `src/styles/layout.stylex.ts`, compiled by
-  ``@stylexjs/unplugin` (`useCSSLayers: true`— see`docs-notes.md`).
+  `@stylexjs/unplugin` (`useCSSLayers: true`; see https://vice.ryuz.eu/stack/styling).
 
 ## Styling rules
 

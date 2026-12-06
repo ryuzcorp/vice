@@ -215,7 +215,7 @@ export default defineConfig({
   vite: {
     // App styles compile with StyleX (`useCSSLayers: true` keeps the
     // app's own `priority1..7` top-level — after coatx's nested ones, so
-    // app rules always win; see templates/website/docs-notes.md). The
+    // app rules always win; see https://vice.ryuz.eu/stack/styling). The
     // plugin transforms every imported `.ts`/`.tsx` module, so layout
     // styles live in `src/styles/*.stylex.ts` (not in `.astro`
     // frontmatter) and islands are transformed like any other module.

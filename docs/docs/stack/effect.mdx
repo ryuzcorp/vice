@@ -1,18 +1,68 @@
 ---
 title: Effect
-description: Effect v4 for server logic — loaders, actions and routes that compose, with typed errors.
+description: "Effect v4 for server logic — the contact-form program: Schema decode, Effect.gen, typed errors to 422."
 ---
 
-[Effect](https://effect.website) (`effect@^4.2.0`) is the server-logic layer: loaders, actions and routes written as composable effects with typed errors instead of thrown exceptions.
+[Effect](https://effect.website) (`effect@^4.2.0`) is the server-logic layer: loaders, actions and routes written as composable effects with typed errors instead of thrown exceptions. Components never import it directly — they read loader data and post intents.
 
-## Where it lives
+## The shape: contact-form
 
-Server modules (`*.server.ts`, `routes/`) are the Effect boundary. Data access, validation and platform calls compose there; pages stay rendering functions over loader data. The shared-rules pattern from the examples is the model: one `_tasks.ts`-style module owns the rules, limits and messages, and the loader, action and tests all import from it — so a message changed in one place fails the tests until the others follow.
+`examples/contact-form/pages/contact.server.ts` is the pattern. The whole submission runs as one `Effect.gen` program — decode, insert, notify — and the typed failure decides the status code:
+
+```ts
+export const action = defineHandler(async (c) => {
+  const body: unknown = await c.req.json().catch(() => null);
+  const program = Effect.gen(function* () {
+    const input: ContactInput = yield* decodeContact(body);
+    yield* Effect.tryPromise({
+      try: () =>
+        database().then((db) =>
+          db
+            .prepare("INSERT INTO contact (name, email, message) VALUES (?, ?, ?)")
+            .bind(input.name, input.email, input.message)
+            .run(),
+        ),
+      catch: (cause) => ({ _tag: "ContactDbError", cause }) as const,
+    });
+    yield* Effect.tryPromise({
+      try: () => notifyOwner(input.name, input.email, input.message),
+      catch: () => ({ _tag: "ContactNotifyError" }) as const,
+    }).pipe(Effect.ignore);
+  });
+  try {
+    await Effect.runPromise(program);
+  } catch (error) {
+    // Validation becomes the 422 { errors } contract; anything else
+    // (a lost D1 write) is a 500.
+    if (isValidationError(error)) {
+      return c.json({ errors: error.errors }, 422);
+    }
+    throw error;
+  }
+});
+```
+
+`decodeContact` (in `pages/_contact.ts`) is `Schema.decodeUnknownEffect` over the wire input plus the shared field rules, failing typed as `ContactValidationError`:
+
+```ts
+export const decodeContact = (body: unknown): Effect.Effect<ContactInput, ContactValidationError> =>
+  Effect.gen(function* () {
+    const raw = yield* Schema.decodeUnknownEffect(ContactSchema)(body).pipe(
+      Effect.mapError(() => validationError(contactErrors(body))),
+    );
+    const errors = contactErrors(raw);
+    if (errors.name ?? errors.email ?? errors.message) {
+      yield* Effect.fail(validationError(errors));
+    }
+    return contactInput(raw);
+  });
+```
+
+One `_contact.ts`-style module owns the rules, limits and messages per form; the loader, action and tests all import from it — so a message changed in one place fails the tests until the others follow.
 
 ## Conventions
 
-- Parse at the boundary: actions validate the request body into one error shape (the examples use `422 { errors }` for field errors) and renderers key off that shape.
-- Never put app state in module scope — Workers isolate; the D1 row (or R2 object) is the record, with `CREATE TABLE IF NOT EXISTS` backstops where preview renders run no migrations.
-- Side effects report, never throw through rendering: notify calls and webhooks are best-effort behind the persisted write, and signature checks run before any body parsing that would destroy the raw bytes.
-
-Effect stays in server modules and shared-rules files. Components never import it directly — they read loader data and post intents.
+- **Parse at the boundary.** `c.req.json().catch(() => null)` — a non-JSON body answers 422, never throws.
+- **Typed errors, status codes from tags.** Validation → `422 { errors }` (the contract renderers key off); lost writes → 500. Best-effort side effects (`Effect.ignore`) sit behind the persisted write and never fail the request.
+- **Never put app state in module scope.** Workers sleep between requests. The D1 row (or R2 object) is the record, with `CREATE TABLE IF NOT EXISTS` backstops where preview renders run no migrations.
+- **Signatures before bodies.** Webhook routes read the raw body (`c.req.text()`): the signature covers those exact bytes, so never verify a parse-then-reserialize round trip. See [Stripe checkout](/examples/stripe-checkout).

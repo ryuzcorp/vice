@@ -1,6 +1,6 @@
 ---
 title: Examples
-description: Eight composable features that apply onto either template with one command — and compose with each other.
+description: Eight composable features with screenshots — apply any of them onto either template with one command.
 ---
 
 Examples are composable features. One command copies the files, inserts the nav line and bindings, and renumbers the migration:
@@ -10,17 +10,58 @@ vice add <name>
 vice list        # everything applicable to this project
 ```
 
-Each example ships an `example.json` declaring its `template` (`app` or `website`), optional `requires` (applied first automatically), `nav` lines, and `bindings`. The [/new builder](/new) reads that metadata and only offers compatible combinations.
+Each example ships an `example.json` declaring its `template` (`app` or `website`), optional `requires` (applied first automatically), `nav` lines, and `bindings`. The [/new builder](/new) reads that metadata and only offers compatible combinations. Applying to a pre-VICE tree refuses with the [legacy guard](/cli#the-legacy-guard).
 
-| Example | Template | Requires | What you get |
-| --- | --- | --- | --- |
-| [Blog](/examples/blog) | website | — | `/blog` journal: index, per-post pages, reading times, feed + sitemap entries |
-| [Landing sections](/examples/landing) | website | — | Hero, services grid, testimonial, FAQ, CTA — compose into home |
-| [Newsletter signup](/examples/newsletter) | website | — | Island form + D1-backed `/api/newsletter` + `/subscribe` page |
-| [Contact form](/examples/contact-form) | app | — | `/contact` saving to D1 with notify + thank-you state |
-| [List with form](/examples/list-form) | app | — | D1 to-do at `/tasks`: add, complete, edit, delete, filters |
-| [Sign in with passkeys](/examples/passkeys) | app | — | Passwordless accounts, D1 sessions, `/members` |
-| [Photo upload](/examples/photos) | app | passkeys | R2 uploads + D1 feed behind passkey sessions |
-| [Stripe checkout](/examples/stripe-checkout) | app | — | One-product Checkout with verified webhook → D1 orders |
+## Website
 
-App-template examples follow one contract: server-validated forms answering `422 { errors }`, controls disabled until hydration (an early tap waits instead of firing a native GET), 44px tap targets, labels on every control, and no app state in module scope.
+### [Blog](/examples/blog) · `vice add blog`
+
+[![The blog index](/shots/blog-light.webp)](/examples/blog)
+
+Journal: newest-first `/blog` index, one page per post, reading times, feed + sitemap entries.
+
+### [Landing sections](/examples/landing) · `vice add landing`
+
+[![Landing sections](/shots/landing-light.webp)](/examples/landing)
+
+Hero, services grid, testimonial, FAQ, CTA — compose into home.
+
+### [Newsletter signup](/examples/newsletter) · `vice add newsletter`
+
+[![The subscribe page](/shots/newsletter-light.webp)](/examples/newsletter)
+
+Island form + D1-backed `/api/newsletter` + `/subscribe` page. Adds the `DB` binding.
+
+## App
+
+### [Contact form](/examples/contact-form) · `vice add contact-form`
+
+[![The contact form](/shots/contact-form-light.webp)](/examples/contact-form)
+
+`/contact` saving to D1 with Effect validation and a thank-you state.
+
+### [List with form](/examples/list-form) · `vice add list-form`
+
+[![The tasks list](/shots/list-form-light.webp)](/examples/list-form)
+
+D1 to-do at `/tasks`: add, complete, edit, delete, filters that work without JavaScript.
+
+### [Sign in with passkeys](/examples/passkeys) · `vice add passkeys`
+
+[![Sign in with passkeys](/shots/passkeys-light.webp)](/examples/passkeys)
+
+Passwordless accounts, D1 sessions, `/members`. No dependencies — hand-rolled WebCrypto.
+
+### [Photo upload](/examples/photos) · `vice add photos` · requires `passkeys`
+
+[![The photo feed](/shots/photos-light.webp)](/examples/photos)
+
+R2 uploads + D1 feed at `/photos`, gated on passkey sessions.
+
+### [Stripe checkout](/examples/stripe-checkout) · `vice add stripe-checkout`
+
+[![Stripe checkout](/shots/stripe-checkout-light.webp)](/examples/stripe-checkout)
+
+One-product Checkout at `/checkout` with a verified webhook → D1 orders.
+
+App-template examples share one contract: server-validated forms answering `422 { errors }`, controls disabled until hydration (an early tap waits instead of firing a native GET), 44px tap targets, labels on every control, and no app state in module scope.

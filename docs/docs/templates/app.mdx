@@ -1,29 +1,38 @@
 ---
 title: App template
-description: The interactive template — Void + Ilha + Effect + D1 + PWA. Pages are files, nav lives in one place, brand in one file.
+description: The interactive template — Void + Ilha + Effect + D1 + PWA, styled with StyleX + coatx.
 ---
 
-The `app` template is for interactive apps: Void + Ilha + Effect, D1, islands, PWA.
+The `app` template is for interactive apps: Void + Ilha + Effect, D1, islands, PWA — styled with StyleX + coatx, no Tailwind.
 
 ```bash
 bun create vice my-app --template app
 ```
+
+![The app template home page](/shots/app-home-light.webp)
 
 ## Layout
 
 ```text
 my-app/
   brand.json            # the brand in one place — rename/rebrand here
-  void.config.ts        # Worker name, head, bindings (from brand.json)
-  vite.config.ts        # voidPlugin + emitCelloConfig → dist/wrangler.json
+  void.config.ts        # Worker name, head (from brand), theme classes + no-flash script, bindings
+  vite.config.ts        # voidIlha + voidPlugin + stylex (useCSSLayers) + PWA + emitCelloConfig
+  bunfig.toml           # test preload: test-setup.ts stubs stylex.create
+  test-setup.ts
   db/migrations/        # one SQL file per change, never edit an applied one
   middleware/01-not-found.ts
   pages/
-    _nav.ts             # the nav in one place (header, sidebar, phone tab bar)
+    _nav.ts             # the nav in one place (vice:nav-icons, vice:nav-items)
     _brand.ts           # reads brand.json; initials + contrast helpers
+    _theme.ts           # stored/resolve/apply theme + brandThemeStyle()
     _pwa.ts             # service-worker registration + install prompt
-    layout.tsx          # wraps every page
-    app.css             # StyleX output (coatx classes + compiled styles)
+    _virtual-modules.d.ts  # ambient types for virtual:stylex:runtime
+    layout.tsx          # wraps every page; imports ui-sdk-layer → coatx-layer → app.css
+    ui-sdk-layer.css    # @layer ui-sdk, coatx — the order declaration
+    ui-sdk-base.css     # vendored @ui-sdk/core functional core (until the pin passes beta.23)
+    coatx-layer.css     # @import "coatx/styles.css" layer(coatx)
+    app.css             # document defaults + motion + focus (unlayered)
     index.tsx           # → /
     index.server.ts     # loader + action for /
     settings.tsx / settings.server.ts
@@ -31,12 +40,17 @@ my-app/
   scripts/brand.mjs     # draws public/favicon.svg from brand.json
 ```
 
+![Settings in dark mode](/shots/app-settings-dark.webp)
+
 ## Conventions
 
-- **Routes are files.** `pages/<route>.tsx` + `pages/<route>.server.ts` (loader + action). `_`-prefixed files are helpers, never routes. List each page in `pages/_nav.ts` with a Lucide icon so it shows up in the header, sidebar and phone tab bar.
-- **Forms post intents.** One action per page; an `intent` field tells forms apart; filters are plain links so they work without JavaScript. The `list-form` example is the pattern.
+- **Routes are files.** `pages/<route>.tsx` + `pages/<route>.server.ts` (loader + action). `_`-prefixed files are helpers, never routes. List each page in `pages/_nav.ts` with a Lucide icon so it shows up in the header, sidebar and phone tab bar. `vice add` inserts at the `vice:nav-icons` / `vice:nav-items` markers.
+- **Forms post intents.** One action per page; an `intent` field tells forms apart; filters are plain links so they work without JavaScript. The [list-form](/examples/list-form) example is the pattern.
+- **Server logic is Effect.** Actions run one `Effect.gen` program: `Schema` decode → D1 writes → best-effort side effects, with typed failures mapping to `422 { errors }`. See [Effect](/stack/effect).
+- **Styling layers are load order.** `layout.tsx` imports `ui-sdk-layer.css` → `coatx-layer.css` → `app.css`, then the compiled StyleX; app rules always beat coatx. Never reorder — see [Styling](/stack/styling).
 - **Data reads `env.DB`.** Add `db/migrations/0001_<what>.sql` (renumbered past the highest, never reused) and keep any `CREATE TABLE IF NOT EXISTS` backstop in sync with it.
-- **Brand once.** Edit `brand.json`; never the generated favicon/head outputs. The accent flows into coatx tokens — see [Styling](/stack/styling).
+- **Brand once.** Edit `brand.json`; never the generated favicon/head outputs. The accent flows into coatx tokens via `brandThemeStyle()`.
+- **Theme without flash.** `void.config.ts` bakes the light `theme()` classes into `htmlAttrs` and inlines a script that swaps them from `localStorage` before first paint; `_theme.ts` keeps runtime in sync.
 
 ## Checks
 

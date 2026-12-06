@@ -5,6 +5,10 @@ description: A D1-backed to-do list at /tasks — add, complete, edit, delete, a
 
 > Template: `app` · `vice add list-form` · Nav: Tasks (`/tasks`)
 
+![The tasks list](/shots/list-form-light.webp)
+
+Styled with `coatx/badge`, `button`, `card`, `checkbox`, `empty`, `field`, `input` and `progress`, on `@ilha/ui-sdk/checkbox` and `progress` parts — the progress bar remounts via `key` because ilha's morph does not resync `value` on non-input elements.
+
 A D1-backed to-do list: add, complete, edit, delete, and all/active/done filters. Server-validated with inline errors; filtering works as plain links with no JS.
 
 ## What it adds

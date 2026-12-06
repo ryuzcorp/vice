@@ -1,35 +1,112 @@
 ---
 title: Styling
-description: StyleX + coatx on @ilha/ui-sdk parts. Class strings, one CSS order, brand tokens from brand.json, light and dark.
+description: The VICE layer model — ui-sdk base, nested coatx, app StyleX on top — plus dev wiring, theming, and the brand accent.
 ---
 
-VICE styling is **StyleX + [coatx](https://coatx.ilha.build)** (`coatx@^0.1.0-beta.2`, `@stylexjs/stylex` + `@stylexjs/unplugin@^0.19.2`). No Tailwind, no daisyUI. Recipes return plain class strings; app-specific styles compile with the StyleX plugin.
+VICE styling is **StyleX + [coatx](https://coatx.ilha.build)** (`coatx@^0.1.0-beta.2`, `@stylexjs/stylex` + `@stylexjs/unplugin@^0.19.2`). No Tailwind, no daisyUI. The rule is simple:
 
-```tsx
-import { button } from "coatx/button";
+- **Component styling is always a coatx recipe** — pre-compiled class strings: `class={button({ variant: "outline" })}` in Ilha JSX (React uses `className`; the string is the same everywhere).
+- **App layout is StyleX** — `stylex.create()` blocks next to the markup for spacing, placement and breakpoints; app StyleX never re-declares what a recipe covers.
+- **Palette comes from `coatx/tokens.stylex`** — the same CSS variables the `theme()` classes set, so tokens follow light/dark automatically.
 
-<button type="submit" class={button({ variant: "outline" })}>
-  Save
-</button>;
+## The layer model (never reorder)
+
+coatx's `dist/styles.css` is plain StyleX `useLayers: true` output: every rule sits in the standard `@layer priority1..priority7`. The app compiles the same way — but the two compiles can **not** share those layer names. StyleX numbers layers by *index of the priority groups present in each compile*, so an app missing a lower group shifts every name (the app template hit a real bug from exactly this skew: coatx's stylesheet contains a level-1 token-vars group the app lacks, so same-property competitions lose).
+
+Instead of aligning names, coatx nests under one layer declared before StyleX's top-level layers:
+
+```css
+@layer ui-sdk, coatx;
+@import "./ui-sdk-base.css" layer(ui-sdk);
+@import "coatx/styles.css" layer(coatx);
 ```
 
-In Ilha JSX the attribute is `class`. (React uses `className`; Vue `:class`; the string is the same everywhere.)
+coatx's `priority1..7` land nested underneath (`coatx.priority1`, …); the app's own top-level StyleX layers emit after this sheet, so app rules always beat coatx — the same semantics as `stylex.props(coatxStyles, appStyles)`, where the later entry wins. Never rely on matching `priorityN` names across the two stylesheets.
 
-## The CSS order
-
-Three layers, always in this order:
+In the app template this lives in `pages/ui-sdk-layer.css` + `pages/coatx-layer.css`, imported first in `layout.tsx`:
 
 ```tsx
-import "@ui-sdk/core/layer.css";
-import "coatx/styles.css";
-import "./app.css"; // your StyleX output
+import "./ui-sdk-layer.css";
+import "./coatx-layer.css";
+import "./app.css";
 ```
 
-The ui-sdk layer sits below coatx, and your compiled StyleX sits above. Do not import `@ui-sdk/core/web.css` — coatx replaces that default look. The StyleX plugin runs with `useLayers: true` so shared priority layers keep the cascade correct.
+`app.css` is plain CSS (document defaults coatx recipes assume but never set — coatx ships components, not a preflight — plus motion and focus defaults). It loads after the layers, so unlayered rules win ties against layered coatx atoms where they overlap. After `bun run build`, verify the bundle order: `@layer ui-sdk{…}`, `@layer coatx{…}` (all seven nested priorities), then the app's own top-level `@layer priority*` blocks. In the website template the same declaration opens `src/styles/global.css`, and the app's compiled StyleX loads after it.
+
+## `useCSSLayers: true` (not `useLayers`)
+
+Both templates register the plugin with `useCSSLayers: true`:
+
+```ts
+// vite.config.ts (app)
+stylex.vite({ useCSSLayers: true, devMode: "full", devPersistToDisk: true, ... })
+```
+
+```ts
+// astro.config.mjs (website)
+stylexVite({ dev: process.env.NODE_ENV !== "production", useCSSLayers: true })
+```
+
+`useLayers` is silently dropped by the unplugin, leaving app CSS unlayered — and unlayered rules beat layered ones, so a forgotten option silently inverts the model above. `useCSSLayers: true` keeps the app's own `priority1..7` top-level, after coatx's nested ones.
+
+## What the plugin transforms
+
+The unplugin is a Vite plugin: it transforms every imported `.ts`/`.tsx` module — including `@ilha/astro` islands — but **not** `.astro` frontmatter.
+
+- Layout/page-chrome styles live in compiled modules (`pages/*.tsx`, website `src/styles/*.stylex.ts`) as plain `stylex.create` calls. Keep them static and side-effect free so the plugin sees analyzable calls.
+- `.astro` files never call `stylex.props`/`stylex.attrs` — the call site would run uncompiled. `src/styles/layout.stylex.ts` resolves once into an exported `classes` record (inside the compiled module) and pages use those plain strings: `class={classes.hero}`. Merging with a recipe goes through its `class` option: `button({ variant: "ghost", class: classes.brand })`.
+- Islands (`.tsx`) are transformed like any other module, so they may call `stylex.props` directly and import coatx recipes freely.
+- Dynamic values (the brand accent) never go through `stylex.create` — they arrive as `themeStyle()` token overrides in a `style` attribute on the themed root.
+
+Tests run without the compiler: the app template's `test-setup.ts` (via `bunfig.toml` preload) stubs `create` to the identity; the real `attrs()` tolerates the raw objects. Tests assert markup, never compiled classes.
+
+## Dev wiring
+
+**App (Vite + Void).** The plugin serves collected atoms from `/virtual:stylex.css` (`devMode: "full"`; `devPersistToDisk: true` shares the collection across Void's client + SSR environments). `full` also serves the plugin's own `virtual:stylex:runtime` module. Void has no `index.html`, so the plugin cannot inject anything itself — `layout.tsx` imports the runtime dev-only, in the client-guarded block:
+
+```tsx
+if (typeof window !== "undefined") {
+  import("./_pwa");
+  if (import.meta.env.DEV) {
+    import("virtual:stylex:runtime");
+  }
+}
+```
+
+Production compiles `DEV` to `false`, dropping the branch (and the virtual chunk) from the build — `grep -r virtual:stylex dist/` must print nothing after `bun run build` (the string survives only inside unserved sourcemap `sourcesContent`). A bare `<link>` would cache the first partial collection and never refresh on client-side navigation, while the endpoint keeps growing as route modules transform. Ambient types live in `pages/_virtual-modules.d.ts` (`declare module "virtual:stylex:runtime"`).
+
+**Website (Astro).** The unplugin injects its dev stylesheet + runtime via Vite's `transformIndexHtml`, which Astro never calls (it renders `.astro` pages itself). The `vice:stylex-dev-css` integration in `astro.config.mjs` replaces that hook for dev only:
+
+```ts
+injectScript("page", 'import "virtual:stylex:runtime";');
+```
+
+The runtime pulls the collected CSS into `<style id="__stylex_virtual__">` and refreshes it over HMR, so editing `src/styles/*.stylex.ts` updates the page without a reload. Builds are unaffected.
+
+**Website prerender environment.** `astro.config.mjs` splits `prerenderEnvironment` by `NODE_ENV`: `"node"` for builds, `"workerd"` for dev. Void's generated `src/middleware.ts` (written on every dev start) statically imports `cloudflare:workers`, which only resolves when workerd backs the render — under `"node"`, every dev page 500s. And the sandbox that builds for deploys can't boot workerd, so builds stay on `"node"`.
+
+## The ui-sdk base (vendored for now)
+
+Never import `@ui-sdk/core/web.css` — it bundles the default look coatx replaces. What the parts need is only the functional core (hidden/popover rules). `@ui-sdk/core@0.1.0-beta.23` doesn't ship `layer.css` yet (it arrives in beta.24), so both templates vendor that core into their own sheets:
+
+- App: `pages/ui-sdk-base.css`, imported nested: `@import "./ui-sdk-base.css" layer(ui-sdk)`.
+- Website: the `@layer ui-sdk { … }` block at the top of `global.css`.
+
+When the pin moves past beta.23, switch to `@import "@ui-sdk/core/layer.css" layer(ui-sdk)` and delete the vendored copy.
+
+## Brand accent and light/dark
+
+The brand lives in `brand.json` (`name`, `description`, `accent`, …). The accent becomes coatx tokens via `themeStyle()` / `themeVars()` from `coatx/themes.stylex`, scoped on the layout root. The app template's `pages/_theme.ts` owns the runtime side: `brandThemeStyle()` scopes the accent to `primary`/`ring` (the hex passes through verbatim — `color-mix` derives every hover, ring, and subtle fill from it), `storedThemeMode()` / `resolveThemeMode()` / `applyThemeMode()` manage the mode, and the settings page restores the stored mode after hydration while following the OS in `system` mode.
+
+No flash: the `theme()` scope is `<html>` itself. `void.config.ts` bakes the light classes into `htmlAttrs` and inlines a dependency-free script (both modes interpolated at config load) that swaps the classes and `color-scheme` from `localStorage` before the body parses. Keep `_theme.ts`'s classList logic identical to that inline script — the website template does the same from `src/lib/theme.ts` + `Base.astro`.
+
+## CSP note
+
+`themeStyle()` / `themeVars()` render as an inline `style` attribute. Where a deployment forbids inline styles (a Content-Security-Policy without `style-src 'unsafe-inline'`), use `stylex.createTheme` in a compiled module instead and toggle the resulting class — same tokens, no inline styles.
 
 ## Headless parts
 
-Style [`@ilha/ui-sdk`](https://ui-sdk.dev/docs) parts with one static recipe class per part — parts carry `data-*` state attributes, and coatx responds to them with no wiring:
+Style [`@ilha/ui-sdk`](https://ui-sdk.dev/docs) parts with one static recipe class per part — parts carry `data-*` state attributes, and coatx responds with no wiring:
 
 ```tsx
 import { Switch, SwitchThumb } from "@ilha/ui-sdk/switch";
@@ -40,22 +117,4 @@ import { switchRoot, switchThumb } from "coatx/switch";
 </Switch>;
 ```
 
-Full pairing reference: [coatx headless-ui](https://coatx.ilha.build/headless-ui).
-
-## Brand and dark mode
-
-The brand lives in `brand.json` (`name`, `description`, `accent`, …). The accent becomes coatx tokens via `themeStyle()` / `themeVars()` from `coatx/themes.stylex`, and light/dark via the `theme(mode)` scoping class:
-
-```tsx
-import { theme, themeStyle } from "coatx/themes.stylex";
-
-<div class={theme("light")} style={themeStyle({ colors: { primary: brand.accent } })}>
-  {/* ...entire app... */}
-</div>;
-```
-
-`theme("dark")` can scope a subtree (a dark card on a light page), and `brand.json` rebrands without touching generated outputs. Details: [coatx theming](https://coatx.ilha.build/theming) and [dark mode](https://coatx.ilha.build/dark-mode).
-
-## The free badge
-
-VICE reserves the `--outer-badge-space` CSS variable so hosting badges (Outer renders a free-tier badge) have a place to sit without overlapping app chrome. Describe it neutrally: a bottom-anchored slot the host may fill; leave the variable alone and your layout survives it.
+Full pairing reference: [coatx headless-ui](https://coatx.ilha.build/headless-ui). The `--outer-badge-space` CSS variable reserves a bottom-anchored slot a hosting badge may fill; leave the variable alone and layouts survive it.

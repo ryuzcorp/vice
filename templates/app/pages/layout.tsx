@@ -11,7 +11,7 @@ import type { IconNode } from "lucide";
 import { NAV } from "./_nav.ts";
 import { appBrand, initials, onAccent } from "./_brand.ts";
 import { brandThemeStyle } from "./_theme.ts";
-// CSS order is the cascade (see `docs-notes.md`): `ui-sdk-layer.css`
+// CSS order is the cascade (https://vice.ryuz.eu/stack/styling): `ui-sdk-layer.css`
 // declares `@layer ui-sdk, coatx` first, then nests the ui-sdk base and all
 // of coatx under those layers; `app.css` holds document defaults; the app's
 // own top-level StyleX `priority*` layers emit last and sit above all of
