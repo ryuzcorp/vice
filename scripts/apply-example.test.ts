@@ -3,6 +3,7 @@
 // or an exact refusal message) plus unit tests for resolution, skips, and
 // refusals. Run: bun test scripts/apply-example.test.ts
 import { describe, expect, test } from "bun:test";
+import { readdirSync } from "node:fs";
 import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -42,26 +43,29 @@ async function writeTree(dir: string, files: Record<string, string>): Promise<vo
 }
 
 const NAV_TREE: Record<string, string> = {
-  "pages/_nav.ts": `import { House, Settings } from "lucide"; // outer:nav-icons
+  "pages/_nav.ts": `import { House, Settings } from "lucide"; // vice:nav-icons
 
 export const NAV = [
   { href: "/", label: "Home", icon: House },
-  // outer:nav-items — add_example inserts pages above this line
+  // vice:nav-items — add_example inserts pages above this line
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 `,
   "void.config.ts": `export default {
   cloudflare: {
     name: "t",
-    // outer:bindings — add_example inserts bindings above this line
+    // vice:bindings — add_example inserts bindings above this line
   },
 };
 `,
-  "package.json": `{"name": "t", "private": true}\n`,
+  "package.json": `{"name": "t", "private": true, "dependencies": {"coatx": "^0.1.0-beta.2"}}\n`,
 };
 
 describe("golden fixtures", () => {
-  const cases = ["app-combined", "binding-skip", "website-bindings", "migration-renumber", "missing-marker", "conflict"];
+  const cases = readdirSync(FIXTURES, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
   for (const name of cases) {
     test(name, async () => {
       const dir = path.join(FIXTURES, name);
@@ -88,7 +92,7 @@ describe("golden fixtures", () => {
           // Success fixture.
         }
         if (expectedError !== null) {
-          expect(error).toBe(expectedError);
+          expect(error?.trimEnd()).toBe(expectedError.trimEnd());
           expect(await snapshotTree(workdir)).toEqual(before);
           return;
         }
@@ -203,7 +207,7 @@ describe("apply", () => {
   cloudflare: {
     name: "t",
     assets: {},
-    // outer:bindings — add_example inserts bindings above this line
+    // vice:bindings — add_example inserts bindings above this line
   },
 };
 `,
@@ -258,7 +262,7 @@ describe("apply", () => {
   cloudflare: {
     name: "t",
     r2_buckets: [{ binding: "PHOTOS", bucket_name: "other" }],
-    // outer:bindings — add_example inserts bindings above this line
+    // vice:bindings — add_example inserts bindings above this line
   },
 };
 `,
@@ -295,6 +299,38 @@ describe("apply", () => {
       await expect(applyExamples({ treeDir: workdir, examplesDir, names: ["need"], template: "app" })).rejects.toThrow(
         '"dependencies" is not supported',
       );
+    } finally {
+      await rm(examplesDir, { recursive: true, force: true });
+      await rm(workdir, { recursive: true, force: true });
+    }
+  });
+
+  test("legacy trees refuse before any other check", async () => {
+    const examplesDir = await mkdtemp(path.join(tmpdir(), "apply-test-legacy-ex-"));
+    const workdir = await mkdtemp(path.join(tmpdir(), "apply-test-legacy-"));
+    const refusal =
+      'this app predates the VICE stack: package.json has no "coatx" dependency, so examples can\'t be applied. Copy the example\'s files by hand instead.';
+    try {
+      await writeTree(examplesDir, {
+        "hello/example.json": JSON.stringify({ name: "hello", title: "H", summary: "H", template: "app" }),
+        "hello/pages/hello.ts": "export const hello = 1;\n",
+      });
+      const request = { treeDir: workdir, examplesDir, names: ["hello"], template: "app" as const };
+      // Missing package.json refuses, even though the name is unknown too.
+      await writeTree(workdir, { "pages/_nav.ts": "x\n" });
+      await expect(applyExamples(request)).rejects.toThrow(refusal);
+      // Unparsable package.json refuses.
+      await writeTree(workdir, { "package.json": "not json\n" });
+      await expect(applyExamples(request)).rejects.toThrow(refusal);
+      // No coatx in either section refuses.
+      await writeTree(workdir, { "package.json": `{"name": "t", "dependencies": {"ilha": "^0.17.2"}}\n` });
+      await expect(applyExamples(request)).rejects.toThrow(refusal);
+      // A coatx devDependency passes the gate.
+      await writeTree(workdir, {
+        "package.json": `{"name": "t", "devDependencies": {"coatx": "^0.1.0-beta.2"}}\n`,
+      });
+      const result = await applyExamples(request);
+      expect(result.added).toEqual(["hello"]);
     } finally {
       await rm(examplesDir, { recursive: true, force: true });
       await rm(workdir, { recursive: true, force: true });

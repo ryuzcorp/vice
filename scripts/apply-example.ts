@@ -1,18 +1,21 @@
 // The one apply implementation: turn example names into file writes on an
-// app tree, following the contract in APPLY-EXAMPLES.md exactly. Outer's
-// Rust engine (slice O, crates/outer/src/examples/apply.rs) must produce
-// byte-identical results on the same inputs, so the formatting rules below
-// are exact and simple. The shared golden fixtures in
-// scripts/apply-fixtures/ (mirrored verbatim at
-// crates/outer/tests/fixtures/apply/) pin the writes and every refusal
+// app tree. Outer's Rust engine (draft PR ryuzcorp/outer#250,
+// crates/outer/src/examples/apply.rs) must produce byte-identical results
+// on the same inputs, so the formatting rules below are exact and simple.
+// The shared golden fixtures in scripts/apply-fixtures/ (a verbatim copy
+// of crates/outer/tests/fixtures/apply/) pin the writes and every refusal
 // message byte for byte.
 //
-// - Nav icons merge into the braces on the `// outer:nav-icons` line,
+// - A tree without a `coatx` dependency in `package.json` (missing or
+//   unparsable counts as without) predates the VICE stack and refuses
+//   up front, before any other check — even file-only examples would
+//   break its Tailwind/daisyUI build.
+// - Nav icons merge into the braces on the `// vice:nav-icons` line,
 //   deduplicated and sorted byte-wise. New items insert just above the
-//   `// outer:nav-items` line with the same indentation:
+//   `// vice:nav-items` line with the same indentation:
 //   `{ href: "/x", label: "X", icon: Icon },`. An href already in the file
 //   is skipped (nav is app-only: a website apply with nav refuses).
-// - Each binding key writes one line above the `// outer:bindings` marker
+// - Each binding key writes one line above the `// vice:bindings` marker
 //   with the marker's indentation:
 //   `r2_buckets: [{ binding: "PHOTOS", bucket_name: "photos" }],`
 //   A binding object serialises as `{ k: "v", ... }` with its keys sorted
@@ -22,14 +25,16 @@
 // - Migrations renumber to the next free numbers after the tree's highest
 //   existing `db/migrations/NNNN_*.sql`, keeping relative order.
 // - `dependencies` is not supported: an example.json carrying it is
-//   rejected, and add_example never touches package.json (merging it
+//   rejected, and neither engine touches package.json (merging it
 //   needs order-preserving edits neither engine does; re-serialising
-//   would reorder the user's file).
+//   would reorder the user's file). `package.json` is still read: the
+//   tree must carry a `coatx` dependency (see LEGACY_APP_REFUSAL),
+//   or the apply refuses up front.
 //
 // Validate everything first, then write: a refusal leaves the tree
 // untouched. `check-examples.ts` drives this for every example and the
 // combined cases; `apply-example.test.ts` pins the behaviour.
-import { copyFile, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 export class ApplyError extends Error {}
@@ -78,9 +83,9 @@ const BINDING_KEYS: Record<string, true> = { d1_databases: true, r2_buckets: tru
 const DOC_FILES: Record<string, true> = { "example.json": true, "README.md": true };
 const NAV_FILE = "pages/_nav.ts";
 const CONFIG_FILE = "void.config.ts";
-const NAV_ICONS_MARKER = "// outer:nav-icons";
-const NAV_ITEMS_MARKER = "// outer:nav-items";
-const BINDINGS_MARKER = "// outer:bindings";
+const NAV_ICONS_TAG = "vice:nav-icons";
+const NAV_ITEMS_TAG = "vice:nav-items";
+const BINDINGS_TAG = "vice:bindings";
 const MIGRATION_RE = /^db\/migrations\/\d+_(.+)\.sql$/;
 const TREE_MIGRATION_RE = /^(\d+)_.*\.sql$/;
 const MAX_DEPTH = 3;
@@ -194,8 +199,31 @@ async function collectCopyFiles(examplesDir: string, name: string): Promise<{ re
   await walk(path.join(examplesDir, name), "");
   return out;
 }
+const LEGACY_APP_REFUSAL = `this app predates the VICE stack: package.json has no "coatx" dependency, so examples can't be applied. Copy the example's files by hand instead.`;
 
-const NAV_ICONS_REFUSAL = `refusing to apply nav: ${NAV_FILE} has no ${NAV_ICONS_MARKER} marker (the nav was restructured). Add the nav lines by hand — see the example README "Without add_example"`;
+/// Whether `treeDir` proves it is a VICE app: its `package.json` names
+/// `coatx` in `dependencies` or `devDependencies`. A missing or
+/// unparsable `package.json` proves nothing, so it refuses too.
+async function hasCoatxDependency(treeDir: string): Promise<boolean> {
+  let raw: string;
+  try {
+    raw = await readFile(path.join(treeDir, "package.json"), "utf8");
+  } catch {
+    return false;
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return false;
+  }
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return false;
+  const pkg = parsed as Record<string, unknown>;
+  return ["dependencies", "devDependencies"].some((section) => {
+    const deps = pkg[section];
+    return typeof deps === "object" && deps !== null && !Array.isArray(deps) && "coatx" in deps;
+  });
+}
 async function exampleNames(examplesDir: string): Promise<string[]> {
   try {
     return (await readdir(examplesDir, { withFileTypes: true }))
@@ -339,8 +367,81 @@ function findKeyValue(lines: string[], key: string): string | null {
   return null;
 }
 
+/// Merge `items` into `navTs` at its marker lines, returning the updated
+/// text and the inserted hrefs. A missing marker refuses with the manual step.
+function editNav(navTs: string, items: ExampleNavItem[]): { updated: string; inserted: string[] } {
+  const manual = (tag: string): never =>
+    fail(
+      `refusing to apply nav: ${NAV_FILE} has no // ${tag} marker (the nav was restructured). Add the nav lines by hand — see the example README "Without add_example"`,
+    );
+  const lines = navTs.split("\n");
+  const iconsIdx = lines.findIndex((line) => line.includes(NAV_ICONS_TAG));
+  if (iconsIdx === -1) manual(NAV_ICONS_TAG);
+  const itemsIdx = lines.findIndex((line) => line.includes(NAV_ITEMS_TAG));
+  if (itemsIdx === -1) manual(NAV_ITEMS_TAG);
+  // Hrefs already in the file are skipped.
+  const have = new Set(lines.flatMap(scanHrefs));
+  const fresh = items.filter((item) => !have.has(item.href));
+  if (fresh.length === 0) return { updated: navTs, inserted: [] };
+  // Merge icons into the braces on the marker line, deduplicated + sorted.
+  const iconsLine = lines[iconsIdx!]!;
+  const open = iconsLine.indexOf("{");
+  const close = iconsLine.indexOf("}");
+  if (open === -1 || close === -1 || open >= close) manual(NAV_ICONS_TAG);
+  const current = iconsLine
+    .slice(open + 1, close)
+    .split(/[,\s]+/)
+    .filter((icon) => icon.length > 0);
+  const merged = [...new Set([...current, ...fresh.map((item) => item.icon)])].sort();
+  lines[iconsIdx!] = `${iconsLine.slice(0, open + 1)} ${merged.join(", ")} ${iconsLine.slice(close)}`;
+  // Insert items above the marker at the marker's own indentation.
+  const markerLine = lines[itemsIdx!]!;
+  const indent = markerLine.slice(0, markerLine.length - markerLine.trimStart().length);
+  lines.splice(
+    itemsIdx,
+    0,
+    ...fresh.map((item) => `${indent}{ href: "${item.href}", label: "${item.label}", icon: ${item.icon} },`),
+  );
+  return { updated: lines.join("\n"), inserted: fresh.map((item) => item.href) };
+}
+
+/// Merge `bindings` into `config` at its marker line. An existing key
+/// wins: skipped when equal, refused when different.
+function editBindings(config: string, bindings: Record<string, Record<string, string>[]>, example: string): string {
+  const lines = config.split("\n");
+  const markerIdx = lines.findIndex((line) => line.includes(BINDINGS_TAG));
+  if (markerIdx === -1)
+    fail(
+      `refusing to apply bindings: ${CONFIG_FILE} has no // ${BINDINGS_TAG} marker (the config was restructured). Add the bindings by hand — see the example README "Without add_example"`,
+    );
+  const markerLine = lines[markerIdx!]!;
+  const indent = markerLine.slice(0, markerLine.length - markerLine.trimStart().length);
+  const fresh: string[] = [];
+  for (const key of Object.keys(bindings).sort()) {
+    const rendered = `${key}: ${bindingValue(bindings[key]!)},`;
+    const have = findKeyValue(lines, key);
+    if (have === null) {
+      fresh.push(`${indent}${rendered}`);
+    } else {
+      // Compare bracket-to-bracket: the stored value against the rendered
+      // entries, ignoring surrounding whitespace.
+      const want = rendered.slice(rendered.indexOf("[") + 1).replace(/,+$/, "");
+      if (have.replace(/\s+/g, "") !== `[${want}`.replace(/\s+/g, "")) {
+        fail(
+          `refusing to apply "${example}": ${CONFIG_FILE} already declares ${key} with a different value (existing entry wins: ${have.trim()})`,
+        );
+      }
+    }
+  }
+  lines.splice(markerIdx, 0, ...fresh);
+  return lines.join("\n");
+}
+
 export async function applyExamples(request: ApplyRequest): Promise<ApplyResult> {
   const { treeDir, examplesDir, names, template } = request;
+  // The VICE gate first: a legacy tree refuses before any other check, so
+  // even file-only examples name the hand-copy path.
+  if (!(await hasCoatxDependency(treeDir))) fail(LEGACY_APP_REFUSAL);
   const resolved = await resolveExamples(examplesDir, names);
   for (const meta of resolved) {
     if (meta.template !== template)
@@ -350,194 +451,159 @@ export async function applyExamples(request: ApplyRequest): Promise<ApplyResult>
   if (navSource && template !== "app")
     fail(`example "${navSource.name}" declares nav but the "${template}" template has no nav file`);
 
-  // Plan every write before touching the tree: a refusal writes nothing.
-  interface PlannedFile {
-    rel: string;
-    abs: string;
-    example: string;
-  }
-  const planned = new Map<string, PlannedFile>();
+  // Partition into skipped (every non-migration file already identical in
+  // the tree) and fresh, then plan the fresh writes sequentially, in
+  // resolution order — the same flow as the Rust engine, so a refusal
+  // names the same file with the same message.
   const skipped: string[] = [];
-  const added: string[] = [];
+  const fresh: ExampleMeta[] = [];
+  const copies = new Map<string, { rel: string; abs: string }[]>();
   for (const meta of resolved) {
-    const copies = await collectCopyFiles(examplesDir, meta.name);
+    const files = await collectCopyFiles(examplesDir, meta.name);
+    copies.set(meta.name, files);
     let present = true;
-    for (const { rel, abs } of copies) {
+    for (const { rel, abs } of files) {
       if (migrationSuffix(rel) !== null) continue; // Migrations renumber, so they never count as applied.
       let treeContent: Buffer | null = null;
       try {
         treeContent = await readFile(path.join(treeDir, rel));
       } catch {
         present = false;
-        continue;
+        break;
       }
-      const exampleContent = await readFile(abs);
-      if (!treeContent.equals(exampleContent)) present = false;
-    }
-    if (present) {
-      skipped.push(meta.name);
-      continue;
-    }
-    added.push(meta.name);
-    for (const { rel, abs } of copies) {
-      if (migrationSuffix(rel) === null) {
-        const clash = planned.get(rel);
-        if (clash && !(await readFile(clash.abs)).equals(await readFile(abs)))
-          fail(`refusing to apply "${meta.name}": ${rel} is also shipped by "${clash.example}" with different content`);
-        if (!clash) planned.set(rel, { rel, abs, example: meta.name });
+      if (!treeContent.equals(await readFile(abs))) {
+        present = false;
+        break;
       }
     }
+    if (present) skipped.push(meta.name);
+    else fresh.push(meta);
   }
-  if (added.length === 0) {
+  if (fresh.length === 0) {
     const all = resolved.map((m) => m.name);
     fail(`${all.join(", ")} ${all.length === 1 ? "is" : "are"} already applied: every file matches, nothing to do`);
   }
-  const fresh = resolved.filter((m) => added.includes(m.name));
 
-  // Renumber migrations past the tree's highest, in resolution order.
+  // Staged writes (rel → bytes) plus which example staged each path, so a
+  // clash between two examples names both.
+  const staged = new Map<string, { text: Buffer; example: string }>();
+
+  // Copies first: plain files, then each example's migrations renumbered
+  // against the running counter shared across every example in this apply.
   let nextMigration = (await highestMigration(treeDir)) + 1;
   for (const meta of fresh) {
-    const migrations = (await collectCopyFiles(examplesDir, meta.name))
-      .filter(({ rel }) => migrationSuffix(rel) !== null)
-      .sort((a, b) => (a.rel < b.rel ? -1 : 1));
+    const plain: { rel: string; abs: string }[] = [];
+    const migrations: { rel: string; abs: string }[] = [];
+    for (const file of copies.get(meta.name)!) {
+      if (migrationSuffix(file.rel) !== null) migrations.push(file);
+      else plain.push(file);
+    }
+    for (const { rel, abs } of plain) {
+      const text = await readFile(abs);
+      let have: Buffer | null = null;
+      try {
+        have = await readFile(path.join(treeDir, rel));
+      } catch {
+        const written = staged.get(rel);
+        if (written !== undefined && !written.text.equals(text))
+          fail(`refusing to apply "${meta.name}": ${rel} is also shipped by "${written.example}" with different content`);
+        if (written === undefined) staged.set(rel, { text, example: meta.name });
+        continue;
+      }
+      if (!have.equals(text)) {
+        const first = staged.get(rel);
+        if (first !== undefined)
+          fail(`refusing to apply "${meta.name}": ${rel} is also shipped by "${first.example}" with different content`);
+        fail(`refusing to apply "${meta.name}": ${rel} already exists with different content (delete or merge it by hand, then re-run)`);
+      }
+    }
+    migrations.sort((a, b) => (a.rel < b.rel ? -1 : 1));
     for (const { rel, abs } of migrations) {
+      const text = await readFile(abs);
       const renamed = `db/migrations/${String(nextMigration).padStart(4, "0")}_${migrationSuffix(rel)}.sql`;
       nextMigration += 1;
-      const clash = planned.get(renamed);
-      if (clash) fail(`refusing to apply "${meta.name}": ${renamed} collides (also shipped by "${clash.example}")`);
-      planned.set(renamed, { rel: renamed, abs, example: meta.name });
+      const written = staged.get(renamed);
+      if (written !== undefined) {
+        if (!written.text.equals(text))
+          fail(`refusing to apply "${meta.name}": ${renamed} collides (also shipped by "${written.example}")`);
+        continue;
+      }
+      let treeContent: Buffer | null = null;
+      try {
+        treeContent = await readFile(path.join(treeDir, renamed));
+      } catch {
+        // Missing: stage it below.
+      }
+      if (treeContent !== null && !treeContent.equals(text))
+        fail(`refusing to apply "${meta.name}": ${renamed} already exists with different content (delete or merge it by hand, then re-run)`);
+      if (treeContent === null) staged.set(renamed, { text, example: meta.name });
     }
   }
 
-  // A file already in the tree with different content refuses, naming it.
-  for (const { rel, abs, example } of planned.values()) {
-    let treeContent: Buffer | null = null;
-    try {
-      treeContent = await readFile(path.join(treeDir, rel));
-    } catch {
-      continue;
-    }
-    if (!treeContent.equals(await readFile(abs)))
-      fail(`refusing to apply "${example}": ${rel} already exists with different content (delete or merge it by hand, then re-run)`);
-  }
-
-  // Nav edits: icons merge sorted into the marker line, items insert above
-  // their marker. An href already in the file is skipped. Each example
-  // reads the previous example's edits, so shared hrefs insert once.
+  // Nav next, then bindings: every fresh example reads the accumulated
+  // writes, so shared hrefs insert once and shared keys compare equal.
   // Only fresh examples participate: skipped ones are already applied.
-  const wantsNav = fresh.some((m) => (m.nav ?? []).length > 0);
-  let navInitial: string | null = null;
-  let navWorking: string | null = null;
   const insertedNav: string[] = [];
-  if (wantsNav) {
-    let initial: string;
-    try {
-      initial = await readFile(path.join(treeDir, NAV_FILE), "utf8");
-    } catch {
-      fail(`refusing to apply nav: ${NAV_FILE} is missing (add the nav lines by hand — see the example README "Without add_example")`);
-    }
-    const first = initial.split("\n");
-    if (!first.some((line) => line.includes(NAV_ICONS_MARKER))) fail(NAV_ICONS_REFUSAL);
-    if (!first.some((line) => line.includes(NAV_ITEMS_MARKER)))
-      fail(`refusing to apply nav: ${NAV_FILE} has no ${NAV_ITEMS_MARKER} marker (the nav was restructured). Add the nav lines by hand — see the example README "Without add_example"`);
-    navInitial = initial;
-    navWorking = initial;
-    for (const meta of fresh) {
-      const have = new Set(navWorking.split("\n").flatMap(scanHrefs));
-      const items = (meta.nav ?? []).filter((item) => !have.has(item.href));
-      if (items.length === 0) continue;
-      const lines = navWorking.split("\n");
-      const wanted = [...new Set(items.map((item) => item.icon))];
-      const at = lines.findIndex((line) => line.includes(NAV_ICONS_MARKER));
-      const line = lines[at]!;
-      const open = line.indexOf("{");
-      const close = line.indexOf("}");
-      if (open === -1 || close === -1 || open >= close) fail(NAV_ICONS_REFUSAL);
-      const current = line
-        .slice(open + 1, close)
-        .split(",")
-        .map((icon) => icon.trim())
-        .filter(Boolean);
-      const merged = [...new Set([...current, ...wanted])].sort();
-      lines[at] = `${line.slice(0, open + 1)} ${merged.join(", ")} ${line.slice(close)}`;
-      const marker = lines.findIndex((line) => line.includes(NAV_ITEMS_MARKER));
-      const markerLine = lines[marker]!;
-      const indent = markerLine.slice(0, markerLine.length - markerLine.trimStart().length);
-      lines.splice(
-        marker,
-        0,
-        ...items.map((item) => `${indent}{ href: "${item.href}", label: "${item.label}", icon: ${item.icon} },`),
-      );
-      insertedNav.push(...items.map((item) => item.href));
-      navWorking = lines.join("\n");
-    }
-  }
-
-  // Binding edits: one line per key above the marker, keys in byte-wise
-  // order per example. An equal entry skips; a different one refuses.
-  const wantsBindings = fresh.some((m) => Object.keys(m.bindings ?? {}).length > 0);
-  let configInitial: string | null = null;
-  let configWorking: string | null = null;
-  if (wantsBindings) {
-    let initial: string;
-    try {
-      initial = await readFile(path.join(treeDir, CONFIG_FILE), "utf8");
-    } catch {
-      fail(`refusing to apply bindings: ${CONFIG_FILE} is missing (add the bindings by hand — see the example README "Without add_example")`);
-    }
-    if (!initial.split("\n").some((line) => line.includes(BINDINGS_MARKER)))
-      fail(`refusing to apply bindings: ${CONFIG_FILE} has no ${BINDINGS_MARKER} marker (the config was restructured). Add the bindings by hand — see the example README "Without add_example"`);
-    configInitial = initial;
-    configWorking = initial;
-    for (const meta of fresh) {
-      for (const key of Object.keys(meta.bindings ?? {}).sort()) {
-        const value = meta.bindings![key]!;
-        const expected = `${key}: ${bindingValue(value)},`;
-        const lines = configWorking.split("\n");
-        const have = findKeyValue(lines, key);
-        if (have === null) {
-          const at = lines.findIndex((line) => line.includes(BINDINGS_MARKER));
-          const markerLine = lines[at]!;
-          const indent = markerLine.slice(0, markerLine.length - markerLine.trimStart().length);
-          lines.splice(at, 0, `${indent}${expected}`);
-          configWorking = lines.join("\n");
-        } else if (have.replace(/\s+/g, "") !== bindingValue(value).replace(/\s+/g, "")) {
-          fail(
-            `refusing to apply "${meta.name}": ${CONFIG_FILE} already declares ${key} with a different value (existing entry wins: ${have.trim()})`,
-          );
+  let navText: string | null = null;
+  for (const meta of fresh) {
+    const items = meta.nav ?? [];
+    if (items.length === 0) continue;
+    if (navText === null) {
+      const written = staged.get(NAV_FILE);
+      if (written !== undefined) {
+        navText = written.text.toString("utf8");
+      } else {
+        try {
+          navText = await readFile(path.join(treeDir, NAV_FILE), "utf8");
+        } catch {
+          fail(`refusing to apply nav: ${NAV_FILE} is missing (add the nav lines by hand — see the example README "Without add_example")`);
         }
       }
     }
+    const edited = editNav(navText, items);
+    navText = edited.updated;
+    if (edited.inserted.length > 0) {
+      staged.set(NAV_FILE, { text: Buffer.from(navText, "utf8"), example: meta.name });
+      insertedNav.push(...edited.inserted);
+    }
+  }
+
+  let configText: string | null = null;
+  for (const meta of fresh) {
+    const bindings = meta.bindings ?? {};
+    if (Object.keys(bindings).length === 0) continue;
+    if (configText === null) {
+      const written = staged.get(CONFIG_FILE);
+      if (written !== undefined) {
+        configText = written.text.toString("utf8");
+      } else {
+        try {
+          configText = await readFile(path.join(treeDir, CONFIG_FILE), "utf8");
+        } catch {
+          fail(`refusing to apply bindings: ${CONFIG_FILE} is missing (add the bindings by hand — see the example README "Without add_example")`);
+        }
+      }
+    }
+    configText = editBindings(configText, bindings, meta.name);
+    staged.set(CONFIG_FILE, { text: Buffer.from(configText, "utf8"), example: meta.name });
   }
 
   // All validation passed: write.
-  const files: string[] = [];
-  for (const { rel, abs } of planned.values()) {
+  const files = [...staged.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  for (const rel of files) {
     const dest = path.join(treeDir, rel);
+    const text = staged.get(rel)!.text;
     let treeContent: Buffer | null = null;
     try {
       treeContent = await readFile(dest);
     } catch {
       // Missing: write it below.
     }
-    if (treeContent !== null && treeContent.equals(await readFile(abs))) continue;
+    if (treeContent !== null && treeContent.equals(text)) continue;
     await mkdir(path.dirname(dest), { recursive: true });
-    await copyFile(abs, dest);
-    files.push(rel);
+    await writeFile(dest, text);
   }
-
-  if (navWorking !== null && navInitial !== null && navWorking !== navInitial) {
-    await writeFile(path.join(treeDir, NAV_FILE), navWorking);
-    files.push(NAV_FILE);
-  }
-
-  if (configWorking !== null && configWorking !== configInitial) {
-    await writeFile(path.join(treeDir, CONFIG_FILE), configWorking);
-    files.push(CONFIG_FILE);
-  }
-
-  files.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
-  return { added, skipped, files, nav: insertedNav };
+  return { added: fresh.map((m) => m.name), skipped, files, nav: insertedNav };
 }
 
 // Minimal CLI for debugging and end-to-end runs:

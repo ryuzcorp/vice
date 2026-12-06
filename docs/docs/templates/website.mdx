@@ -33,7 +33,7 @@ my-site/
 ## Conventions
 
 - **Static first.** Pages prerender; islands hydrate only where interaction lives (`client:load`, `client:visible`). Island props are JSON only — never forward an Astro `<slot />` into one.
-- **Asset-only until data.** The shell declares no Worker bindings (an asset-only project with bindings fails its first Cello deploy). The first example that needs data — `newsletter` — adds the D1 binding back via the `// outer:bindings` insert point.
+- **Asset-only until data.** The shell declares no Worker bindings (an asset-only project with bindings fails its first Cello deploy). The first example that needs data — `newsletter` — adds the D1 binding back via the `// vice:bindings` insert point.
 - **Feeds follow content.** New posts appear in `/blog`, the RSS feed and the sitemap with no further wiring, as long as frontmatter carries `title`, `description` and `date`.
 - **Brand once.** Same `brand.json` contract as the [app template](/templates/app).
 

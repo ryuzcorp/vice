@@ -26,8 +26,8 @@ vice/
 
 Two markers coordinate machine edits; both live in template files:
 
-- `// outer:nav-icons` / `// outer:nav-items` — where `vice add` inserts an example's nav line in `pages/_nav.ts` (app) or layout links (website).
-- `// outer:bindings` — where `vice add` inserts an example's D1/R2 bindings in `void.config.ts`.
+- `// vice:nav-icons` / `// vice:nav-items` — where `vice add` inserts an example's nav line in `pages/_nav.ts` (app) or layout links (website).
+- `// vice:bindings` — where `vice add` inserts an example's D1/R2 bindings in `void.config.ts`.
 
 They read as Outer-specific because Outer's engine keys off them, but any tooling can use the same insert points.
 
