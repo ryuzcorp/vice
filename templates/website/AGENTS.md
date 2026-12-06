@@ -14,11 +14,12 @@ There is no demo to remove and no starter copy to delete.
   the D1 binding in `void.config.ts` — see the `newsletter` example. Add
   `db/migrations/0001_<what>.sql` (never edit an applied migration).
 - Rename or rebrand only in `brand.json`.
-- Commit small and check the result with `bun run check` and `bun run build`.
+- Commit small. `bun run check` (install, typecheck, lint, tests) and
+  `bun run build` must pass before anything ships; verify in a browser.
 
-You edit this site with file edits and shell commands — there is no commit
-tool here. Run `bun run check` (install, typecheck, lint, and tests) before
-shipping, and verify in a browser.
+If your host gives you tools instead of a shell (Outer's MCP `check`,
+`commit`, `ship`, `look_at_app`), use those: they run the same scripts, and
+the host's own rules above this guide win.
 
 ## Which template?
 

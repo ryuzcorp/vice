@@ -11,9 +11,11 @@ There is no demo to remove and no starter code to delete.
   https://lucide.dev/icons and import it in `pages/_nav.ts`.
 - Data: add `db/migrations/0001_<what>.sql` (never edit an applied migration); read it with `env.DB`.
 - Rename or rebrand only in `brand.json`.
-- Shell: `bun run dev` to look at it, `bun run check` (typecheck, lint,
-  format check, tests) before you call anything done, `bun run build` /
-  `bun run preview` for the production bundle.
+- Checks: `bun run check` (typecheck, lint, format check, tests) before you
+  call anything done; `bun run dev` to look at it, `bun run build` /
+  `bun run preview` for the production bundle. If your host gives you tools
+  instead of a shell (Outer's MCP `check`, `commit`, `ship`), use those: they
+  run the same scripts, and the host's own rules above this guide win.
 
 ## Files
 
