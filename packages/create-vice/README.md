@@ -25,11 +25,9 @@ install, git init plus an initial commit.
 - `vice schema [--name create|add|all]` — JSON Schemas for those payloads.
 - `vice mcp` — stdio MCP server with `list`, `create`, `add`, `schema` tools.
 
-Append `--json` to `create`/`add`/`list` for machine-readable output.
-
-## Layout
-
 Templates and examples are bundled at build time (`bun run build`
 copies `../../templates` and `../../examples`, minus node_modules,
-dist, and lockfiles) so a CLI version pins a stack version. The apply
+dist, and lockfiles) so a CLI version pins a stack version. Template and
+example `.gitignore` files travel as `_gitignore` (npm strips dot-gitignore
+files from tarballs) and are restored on create/add. The apply
 engine is shared with `scripts/apply-example.ts` — bundled, never forked.

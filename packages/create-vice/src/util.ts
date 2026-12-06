@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { cp, mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, rename, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 export class CliError extends Error {
@@ -82,6 +82,20 @@ export async function copyTemplateTree(src: string, dest: string): Promise<void>
       return true;
     },
   });
+}
+
+/** Rename every bundled `_gitignore` back to `.gitignore` (npm strips
+ * dot-gitignore files from published tarballs, so the bundle ships them
+ * under a name that survives). Runs on create and add, before git init. */
+export async function restoreGitignores(root: string): Promise<void> {
+  const entries = await readdir(root, { withFileTypes: true });
+  entries.sort((a, b) => (a.name < b.name ? -1 : 1));
+  for (const entry of entries) {
+    const full = path.join(root, entry.name);
+    if (entry.isDirectory()) await restoreGitignores(full);
+    else if (entry.isFile() && entry.name === "_gitignore")
+      await rename(full, path.join(root, ".gitignore"));
+  }
 }
 
 export function runCommand(cmd: string, args: string[], cwd: string): Promise<void> {

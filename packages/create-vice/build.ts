@@ -45,7 +45,10 @@ async function copyFiltered(src: string, dest: string): Promise<number> {
         await walk(s, d);
       } else if (entry.isFile()) {
         if (SKIP_FILES[entry.name]) continue;
-        await cp(s, d);
+        // npm strips `.gitignore` from published tarballs, so bundle it
+        // under a name that survives; create/add restores it on copy.
+        const destName = entry.name === ".gitignore" ? "_gitignore" : entry.name;
+        await cp(s, path.join(to, destName));
         count += 1;
       }
     }

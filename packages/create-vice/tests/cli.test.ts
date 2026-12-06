@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile, readdir } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { applyExamples } from "../../../scripts/apply-example.ts";
@@ -16,7 +16,7 @@ import {
   parseAddPayload,
   parseCreatePayload,
 } from "../src/schemas.ts";
-import { CliError, fileExists, sanitizePackageName } from "../src/util.ts";
+import { CliError, fileExists, restoreGitignores, sanitizePackageName } from "../src/util.ts";
 
 const PKG = path.resolve(import.meta.dir, "..");
 
@@ -152,6 +152,18 @@ describe("payload schemas", () => {
     expect(sanitizePackageName("/tmp/My_Cool App!")).toBe("my-cool-app");
     expect(sanitizePackageName("/x/")).not.toBe("");
   });
+
+  test("restoreGitignores renames every _gitignore", async () => {
+    const dir = await tempDir("vice-gitignore-");
+    await mkdir(path.join(dir, "nested"), { recursive: true });
+    await writeFile(path.join(dir, "_gitignore"), "node_modules\n");
+    await writeFile(path.join(dir, "nested", "_gitignore"), "dist\n");
+    await restoreGitignores(dir);
+    expect(await fileExists(path.join(dir, ".gitignore"))).toBe(true);
+    expect(await fileExists(path.join(dir, "_gitignore"))).toBe(false);
+    expect(await fileExists(path.join(dir, "nested", ".gitignore"))).toBe(true);
+    expect(await fileExists(path.join(dir, "nested", "_gitignore"))).toBe(false);
+  });
 });
 
 describe("create and add", () => {
@@ -176,6 +188,9 @@ describe("create and add", () => {
     expect(typeof vice["version"]).toBe("string");
     expect(await fileExists(path.join(dir, "node_modules"))).toBe(false);
     expect(await fileExists(path.join(dir, ".git"))).toBe(false);
+    // The bundle ships `.gitignore` as `_gitignore`; create restores it.
+    expect(await fileExists(path.join(dir, ".gitignore"))).toBe(true);
+    expect(await fileExists(path.join(dir, "_gitignore"))).toBe(false);
   });
 
   test("create refuses a non-empty directory", async () => {
@@ -276,7 +291,10 @@ describe("bundled assets", () => {
       const out: string[] = [];
       async function walk(dir: string, rel: string): Promise<void> {
         for (const entry of await readdir(dir, { withFileTypes: true })) {
-          const relPath = rel === "" ? entry.name : `${rel}/${entry.name}`;
+          // The bundle stores `.gitignore` as `_gitignore` (npm strips
+          // dot-gitignore files); compare under the restored name.
+          const name = entry.name === "_gitignore" ? ".gitignore" : entry.name;
+          const relPath = rel === "" ? name : `${rel}/${name}`;
           if (entry.isDirectory()) {
             if (skipDirs[entry.name]) continue;
             await walk(path.join(dir, entry.name), relPath);

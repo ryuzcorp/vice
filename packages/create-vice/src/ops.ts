@@ -12,6 +12,7 @@ import {
   fileExists,
   info,
   readJsonFile,
+  restoreGitignores,
   runCommand,
   sanitizePackageName,
   writeJsonFile,
@@ -48,10 +49,21 @@ async function readViceJson(dir: string): Promise<ViceJson | null> {
     $schema: typeof raw["$schema"] === "string" ? raw["$schema"] : VICE_JSON_SCHEMA_URL,
     template: raw["template"],
     examples,
-    version: typeof raw["version"] === "string" ? raw["version"] : "0.0.0-dev",
   };
 }
 
+/** vice.json in oxfmt's JSON style (scalar arrays stay on one line), so a
+ * created project's `bun run check` passes its `oxfmt --check`. */
+async function writeViceJson(dir: string, value: ViceJson): Promise<void> {
+  const examples =
+    value.examples.length === 0
+      ? "[]"
+      : `[${value.examples.map((example) => JSON.stringify(example)).join(", ")}]`;
+  await writeFile(
+    path.join(dir, "vice.json"),
+    `{\n  "$schema": ${JSON.stringify(value.$schema)},\n  "template": ${JSON.stringify(value.template)},\n  "examples": ${examples},\n  "version": ${JSON.stringify(value.version)}\n}\n`,
+  );
+}
 /** Template of an existing project: vice.json wins, then tree markers. */
 export async function detectTemplate(dir: string, override?: Template): Promise<Template> {
   if (override) return override;
@@ -151,6 +163,9 @@ export async function runCreate(
   const src = templateDir(options.template);
   if (!quiet) info(`creating ${options.template} project in ${dest}`);
   await copyTemplateTree(src, dest);
+  // The bundle ships `.gitignore` as `_gitignore` (npm strips dot-gitignore
+  // files); restore before git init so the commit ignores build output.
+  await restoreGitignores(dest);
 
   const oldPkg = await readJsonFile<{ name?: unknown }>(path.join(dest, "package.json"));
   const oldName = typeof oldPkg.name === "string" ? oldPkg.name : "";
@@ -176,12 +191,12 @@ export async function runCreate(
     options.examples.length > 0
       ? (await resolveExamples(examplesDir(), options.examples)).map((m) => m.name)
       : [];
-  await writeJsonFile(path.join(dest, "vice.json"), {
+  await writeViceJson(dest, {
     $schema: VICE_JSON_SCHEMA_URL,
     template: options.template,
     examples: resolved,
     version: await cliVersion(),
-  } satisfies ViceJson);
+  });
 
   let installed = false;
   if (options.install) {
@@ -222,6 +237,8 @@ export async function runAdd(options: AddOptions, opts?: { quiet?: boolean }): P
     names: options.examples,
     template,
   });
+  // An example may ship `_gitignore` (see create); restore it too.
+  await restoreGitignores(dir);
   if (!opts?.quiet)
     info(
       `applied examples: ${[...result.added, ...result.skipped].join(", ")} (${result.files.length} files)`,
@@ -231,12 +248,12 @@ export async function runAdd(options: AddOptions, opts?: { quiet?: boolean }): P
   const resolved = (
     await resolveExamples(examplesDir(), [...(previous?.examples ?? []), ...options.examples])
   ).map((m) => m.name);
-  await writeJsonFile(path.join(dir, "vice.json"), {
+  await writeViceJson(dir, {
     $schema: VICE_JSON_SCHEMA_URL,
     template,
     examples: resolved,
     version: await cliVersion(),
-  } satisfies ViceJson);
+  });
   return {
     dir,
     template,

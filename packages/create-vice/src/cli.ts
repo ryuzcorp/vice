@@ -1,4 +1,5 @@
 import * as clack from "@clack/prompts";
+import { realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { listData } from "./list.ts";
@@ -403,8 +404,10 @@ async function main(argv: string[]): Promise<void> {
   await runPlan(plan);
 }
 
-const invoked = process.argv[1] ? path.resolve(process.argv[1]) : "";
-const here = fileURLToPath(import.meta.url);
+// Package managers run bins through symlinks (node_modules/.bin/create-vice),
+// so compare real paths, not the invoked path.
+const invoked = process.argv[1] ? realpathSync(path.resolve(process.argv[1])) : "";
+const here = realpathSync(fileURLToPath(import.meta.url));
 if (invoked === here) {
   try {
     await main(process.argv.slice(2));

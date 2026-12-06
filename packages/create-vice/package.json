@@ -21,10 +21,29 @@
     "dist",
     "templates",
     "examples",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
-  "license": "MIT-0",
+  "homepage": "https://vice.ryuz.eu",
+  "keywords": [
+    "vice",
+    "create",
+    "scaffold",
+    "void",
+    "ilha",
+    "cello",
+    "effect",
+    "stylex",
+    "coatx",
+    "mcp"
+  ],
+  "license": "MIT",
   "name": "create-vice",
+  "repository": {
+    "directory": "packages/create-vice",
+    "type": "git",
+    "url": "git+https://github.com/ryuzcorp/vice.git"
+  },
   "scripts": {
     "build": "bun build.ts",
     "check": "bun run build && bun run test && bunx oxlint src build.ts tests && bunx oxfmt --check src build.ts tests",
