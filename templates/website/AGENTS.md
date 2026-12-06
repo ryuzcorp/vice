@@ -96,7 +96,7 @@ coatx recipes first, StyleX for layout — never Tailwind, never daisyUI:
   part — static classes keep SSR and hydration in sync. `class={(state) =>
   …}` callbacks stay available for JS-driven variants (e.g. `highlighted`).
 - App-specific layout lives in `src/styles/*.stylex.ts` via `stylex.create`
-  (compiled by `@stylexjs/unplugin` with `useLayers: true`). `.astro` files
+  (compiled by `@stylexjs/unplugin` with `useCSSLayers: true`). `.astro` files
   use the exported plain class strings, never `stylex.props` directly —
   Astro frontmatter is not StyleX-transformed (see `docs-notes.md`).
 - Brand tokens arrive as `themeStyle()` overrides on the themed root

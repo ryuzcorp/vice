@@ -1,7 +1,7 @@
 # Astro + StyleX wiring
 
 `@stylexjs/unplugin` compiles app styles; `astro.config.mjs` registers its
-vite export with `useLayers: true`:
+vite export with `useCSSLayers: true`:
 
 ```ts
 import { vite as stylexVite } from "@stylexjs/unplugin";
@@ -11,13 +11,13 @@ export default defineConfig({
   vite: {
     plugins: [
       voidPlugin(),
-      stylexVite({ dev: process.env.NODE_ENV !== "production", useLayers: true }),
+      stylexVite({ dev: process.env.NODE_ENV !== "production", useCSSLayers: true }),
     ],
   },
 });
 ```
 
-## Why `useLayers: true`, and why coatx sits in its own layer
+## Why `useCSSLayers: true`, and why coatx sits in its own layer
 
 coatx's `dist/styles.css` is plain StyleX `useLayers: true` output: every
 rule sits in the standard `@layer priority1..priority7`. Compiling the app
@@ -53,6 +53,32 @@ module — including `@ilha/astro` islands. It does **not** transform
 - Dynamic values (the brand accent) never go through `stylex.create`:
   `Base.astro` passes them as `themeStyle()` token overrides in a `style`
   attribute on the themed root.
+
+## Local dev (`bun run dev`)
+
+Two dev-only behaviors live in `astro.config.mjs` — builds are unaffected:
+
+- `prerenderEnvironment` splits by `NODE_ENV`: `"node"` for builds
+  (Outer’s sandbox can’t boot workerd), `"workerd"` for dev. Void’s
+  generated `src/middleware.ts` (the `/__void` dev-trigger interceptor,
+  written on every dev start) statically imports `cloudflare:workers`,
+  which only resolves when workerd backs the render — under `"node"`,
+  every dev page 500s with `Failed to load url cloudflare:workers`
+  (void 1.12–1.13, `@astrojs/cloudflare` 14; reproduced on the untouched
+  `outer-templates` checkout by flipping the option back).
+- The `vice:stylex-dev-css` integration runs
+  `injectScript("page", 'import "virtual:stylex:runtime";')` for
+  `command === "dev"`. Background: the unplugin serves dev CSS from
+  `/virtual:stylex.css` but injects its `<link>` + runtime via Vite’s
+  `transformIndexHtml`, which Astro never calls (it renders `.astro`
+  pages itself — `grep transformIndexHtml node_modules/astro/dist`
+  returns nothing). Without this, dev-mode StyleX rules are collected
+  but never reach the page. The runtime pulls the collected CSS into a
+  `<style id="__stylex_virtual__">` tag and refreshes it over HMR, so
+  editing `src/styles/*.stylex.ts` updates the page without a reload.
+  (Also fixed here: the option is `useCSSLayers`, not `useLayers` —
+  the latter is silently dropped by the unplugin, leaving app CSS
+  unlayered.)
 
 ## CSS order
 

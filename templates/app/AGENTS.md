@@ -26,7 +26,8 @@ There is no demo to remove and no starter code to delete.
 - `middleware/01.not-found.ts` — the 404 page for unknown URLs (a middleware rewrite, so dev sources keep serving).
 - `pages/_brand.ts` — reads `brand.json`; initials and contrast helpers.
 - `pages/_pwa.ts` — service-worker registration + install-prompt hook.
-- `pages/_stylex-dev.ts` — dev-only StyleX stylesheet link (no index.html to inject into).
+- `pages/_virtual-modules.d.ts` — ambient types for the dev-only
+  `virtual:stylex:runtime` import (the unplugin serves it under `vite dev`).
 - `pages/ui-sdk-layer.css` — vendored `@ui-sdk/core` base layer (the pinned core lacks `layer.css`).
 - `scripts/brand.mjs` — draws `public/favicon.svg` from `brand.json` at config load. Never commit generated icons.
 - `pages/layout.tsx` — wraps every page: header, desktop nav, phone tab bar, tablet footer. Stylesheet order + `stylex.create` layout blocks.

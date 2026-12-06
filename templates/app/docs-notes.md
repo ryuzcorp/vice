@@ -48,44 +48,31 @@ under one layer declared before StyleX's top-level layers:
    base rules are vendored from `@ui-sdk/core@0.1.0-beta.24`,
    Apache-2.0 — the pinned `0.1.0-beta.23` does not ship `layer.css` yet.
    Delete the wrapper once the pin moves past `0.1.0-beta.23`.)
-2. `pages/coatx-layer.css` — `@import "coatx/styles.css" layer(coatx)`.
-   All of coatx becomes `coatx.priority1…7`, preserving its internal
-   ordering.
-3. `pages/app.css` — plain unlayered document defaults (font, overscroll
-   canvas, focus, reduced motion). Unlayered rules win ties against
-   layered atoms — keep this file to things that must win.
-4. App StyleX atoms — top-level `priority*` layers emitted last, sitting
-   above all of coatx.
-
-Every app rule therefore beats every coatx rule on the same element —
-the `stylex.props(coatxStyles, appStyles)` semantics, shorthands included.
-`void.config.ts` cannot emit the leading declaration (no `style` slot in
-the head descriptor), so the first-imported stylesheet carries it:
-`@layer` may legally precede `@import`, and the final bundle keeps import
-order. Do not compile the app with `useLayers: false`: an unlayered copy
-of an atom would outrank coatx's layered longhands on the same element.
 
 ## Dev (HMR)
 
 - The plugin serves collected atoms from the `/virtual:stylex.css`
-  endpoint (`devMode: "css-only"`); `devPersistToDisk: true` shares the
-  collected rules across Void's client + SSR environments.
-- Void has no `index.html`, so the plugin cannot inject anything and no
-  vite.config plugin can remove the need for client code: the CSS has to
-  be placed in the page and refreshed as the endpoint grows, and only app
-  code runs in the page. `pages/_stylex-dev.ts` (`setupStylexDev()`,
-  called from the client-guarded block in `layout.tsx`) fetches the
-  endpoint into an inline `<style>` element — once on startup, once after
-  load, and on every `stylex:css-update` HMR event — and stays a no-op in
-  production (`import.meta.env.DEV` compiles to `false`).
-- Why inline, not a `<link>`: a link caches the first (partial) collection
+  endpoint (`devMode: "full"`); `devPersistToDisk: true` shares the
+  collected rules across Void's client + SSR environments. `full` (not
+  `css-only`) also serves the plugin's own `virtual:stylex:runtime`
+  module, which pulls the endpoint into `<style
+  id="__stylex_virtual__">` and refreshes it on `stylex:css-update`.
+- Void has no `index.html`, so the plugin cannot inject anything itself.
+  `layout.tsx` imports the runtime dev-only, in the client-guarded block:
+  `if (import.meta.env.DEV) { import("virtual:stylex:runtime"); }`.
+  Production compiles `DEV` to `false`, dropping the branch (and the
+  virtual chunk) from the build — `grep -r virtual:stylex dist/`
+  `--include='*.js'` must print nothing after `bun run build` (the string
+  survives only inside unserved sourcemap `sourcesContent`).
+- Why not a bare `<link>`: a link caches the first (partial) collection
   and never refreshes on client-side navigation, while the endpoint keeps
-  growing as route modules transform.
-- Why no timers: every collection change bumps the shared version, the
-  dev server polls it every 150ms and emits `stylex:css-update`, so every
-  post-startup change pushes an event; the load fetch always runs after
-  the initial module graph settles. The two fetches plus the event cover
-  every state — timers only added redundant refetches.
+  growing as route modules transform. The runtime's fetch + HMR refresh
+  converge on every state instead.
+- Why no vite.config plugin instead: `transformIndexHtml` has no document
+  to transform (no index.html), a virtual-module import still needs app
+  code to import it, and the serving middleware already exists in the
+  unplugin. Placing the CSS in the page and refreshing it inherently
+  requires client code — the one dev-only import is that code.
 - Regular stylesheet imports (`coatx/styles.css` via the layer import,
   `app.css`) hot-reload through Vite's own CSS HMR; both paths work
   together.

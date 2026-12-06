@@ -179,13 +179,13 @@ export default defineConfig({
     // `useCSSLayers` joins coatx's pre-compiled `priority1..7` layers, so
     // StyleX shorthand/longhand ordering holds across both stylesheets and
     // the app wins ties by loading after coatx (see `layout.tsx` import
-    // order). In dev the atoms are served from `/virtual:stylex.css`
-    // (`devMode: "css-only"` — there is no index.html for auto-injection,
-    // so `pages/_stylex-dev.ts` adds the link on the client);
+    // order). In dev the atoms are served from `/virtual:stylex.css` and
+    // pulled in by the plugin's own `virtual:stylex:runtime` module
+    // (`devMode: "full"`, imported dev-only in `layout.tsx`);
     // `devPersistToDisk` shares the collected rules across Void's client +
     // SSR environments. Production appends the atoms into the client's CSS
     // asset — one stylesheet, linked through Void's document head.
-    stylex.vite({ useCSSLayers: true, devMode: "css-only", devPersistToDisk: true }),
+    stylex.vite({ useCSSLayers: true, devMode: "full", devPersistToDisk: true }),
     // PWA: https://vite-pwa-org.netlify.app/guide/ — manifest, service
     // worker and icons are owned here; the SSR app has no index.html, so
     // registration is manual (see pages/_pwa.ts).

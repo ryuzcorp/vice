@@ -11,7 +11,6 @@ import type { IconNode } from "lucide";
 import { NAV } from "./_nav.ts";
 import { appBrand, initials, onAccent } from "./_brand.ts";
 import { brandThemeStyle } from "./_theme.ts";
-import { setupStylexDev } from "./_stylex-dev.ts";
 // CSS order is the cascade (see `docs-notes.md`): `ui-sdk-layer.css`
 // declares `@layer ui-sdk, coatx` first, then nests the ui-sdk base and all
 // of coatx under those layers; `app.css` holds document defaults; the app's
@@ -22,7 +21,14 @@ import "./coatx-layer.css";
 import "./app.css";
 if (typeof window !== "undefined") {
   import("./_pwa");
-  setupStylexDev();
+  // Dev-only StyleX: the unplugin's own runtime pulls `/virtual:stylex.css`
+  // into `<style id="__stylex_virtual__">` and refreshes it over HMR.
+  // `import.meta.env.DEV` compiles to `false` in production, dropping the
+  // branch (and the virtual chunk) from the build — verify with
+  // `grep -r __stylex_virtual__ dist/` after `bun run build`.
+  if (import.meta.env.DEV) {
+    import("virtual:stylex:runtime");
+  }
 }
 
 // Layout, in StyleX: flex column on phones (header, content, tab bar),

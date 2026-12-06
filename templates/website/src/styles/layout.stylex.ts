@@ -1,4 +1,4 @@
-// Page chrome in StyleX: the unplugin (`useLayers: true` in
+// Page chrome in StyleX: the unplugin (`useCSSLayers: true` in
 // `astro.config.mjs`) compiles this module into the shared `priority1..7`
 // layers, so these rules order correctly against coatx's pre-compiled
 // stylesheet. Dynamic values (the brand accent) stay out — they arrive as

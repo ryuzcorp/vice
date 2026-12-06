@@ -10,6 +10,26 @@ import { voidPlugin } from "void";
 
 import { writeBrandAssets } from "./scripts/brand.mjs";
 
+// `astro dev` never runs Vite's `transformIndexHtml`, which is where
+// `@stylexjs/unplugin` injects its dev stylesheet + runtime (see
+// `node_modules/@stylexjs/unplugin/lib/vite.js`: `transformIndexHtml`
+// only handles plain-Vite `index.html`). Without it, dev-mode StyleX
+// rules are collected but never reach the page. Load the plugin's own
+// runtime module on every page in dev instead: it pulls the collected
+// CSS from `/virtual:stylex.css` (served by the plugin's dev middleware)
+// into a `<style>` tag and refreshes it over HMR. Builds are unaffected
+// (this only runs for `command === "dev"`, and prod CSS is a real file).
+const stylexDevCss = () => ({
+  name: "vice:stylex-dev-css",
+  hooks: {
+    "astro:config:setup": ({ command, injectScript }) => {
+      if (command === "dev") {
+        injectScript("page", 'import "virtual:stylex:runtime";');
+      }
+    },
+  },
+});
+
 // The brand in one place: `brand.json` names the site. Regenerate the
 // favicon and OG card from it on every load, so the committed static files
 // are gone and the icons always match the name and accent.
@@ -191,16 +211,17 @@ export default defineConfig({
     configPath: "./.void-wrangler.jsonc",
     prerenderEnvironment: process.env.NODE_ENV === "production" ? "node" : "workerd",
   }),
-  integrations: [ilha(), emitCelloConfig()],
+  integrations: [ilha(), stylexDevCss(), emitCelloConfig()],
   vite: {
-    // App styles compile with StyleX (`useLayers: true` joins coatx's
-    // `priority1..7` layers — see templates/website/docs-notes.md). The
+    // App styles compile with StyleX (`useCSSLayers: true` keeps the
+    // app's own `priority1..7` top-level — after coatx's nested ones, so
+    // app rules always win; see templates/website/docs-notes.md). The
     // plugin transforms every imported `.ts`/`.tsx` module, so layout
     // styles live in `src/styles/*.stylex.ts` (not in `.astro`
     // frontmatter) and islands are transformed like any other module.
     plugins: [
       voidPlugin(),
-      stylexVite({ dev: process.env.NODE_ENV !== "production", useLayers: true }),
+      stylexVite({ dev: process.env.NODE_ENV !== "production", useCSSLayers: true }),
     ],
     build: {
       // No sourcemaps in production builds: cello uploads all of dist/,
