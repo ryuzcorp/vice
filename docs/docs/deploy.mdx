@@ -1,0 +1,29 @@
+---
+title: Deploy
+description: One build, three destinations — Outer, self-hosted Cello/Noite, or Cloudflare Workers via the emitted wrangler.json.
+---
+
+The template build emits a deploy root — `dist/wrangler.json` for apps (derived from `void.config.ts` by `emitCelloConfig`), plus assets. That file is the whole deploy contract, and all three destinations consume it.
+
+```bash
+bun run build   # → dist/ + dist/wrangler.json
+```
+
+## Outer
+
+Push the project to a GitHub repo and create the app in [Outer](https://outer.now) (or let Outer's MCP tools do it). Outer applies the committed `db/migrations/*.sql` files before the new code goes live, provisions the declared D1/R2 bindings on first deploy, and serves the result from its Cello fleet. Secrets (`STRIPE_SECRET_KEY`, …) go through secrets management, never env files.
+
+## Cello / Noite self-hosted
+
+Point a Cello instance (or Noite self-hosted, which runs apps on Cello) at the built `dist/`: it serves the Worker entry with the bindings from `dist/wrangler.json`, behind a Cloudflare Tunnel with no public origin ports. Apply `db/migrations/*.sql` to the project's D1 before switching traffic — the same order Outer uses.
+
+## Cloudflare Workers
+
+The emitted `dist/wrangler.json` deploys directly:
+
+```bash
+bun run build
+wrangler deploy --config dist/wrangler.json
+```
+
+Create the D1 database and R2 buckets named in the config first (or let `wrangler` create them), then apply `db/migrations/*.sql` with `wrangler d1 migrations apply`. Compatibility flags and `compatibility_date` travel in the emitted file, so Workers runs the same Worker Cello does.

@@ -1,0 +1,71 @@
+---
+title: Quick start
+description: Scaffold a VICE app with bun create vice, run it locally, and ship it.
+---
+
+You need [Bun](https://bun.sh) 1.2 or later. Everything else arrives with the template.
+
+## Create
+
+```bash
+bun create vice my-app
+```
+
+Answer two questions (or skip them — see non-interactive below) and you get a complete project: template, examples applied, dependencies installed, git initialized, and a `vice.json` recording what was chosen.
+
+Pick a template up front, and add features at the same time:
+
+```bash
+bun create vice my-app --template app --examples passkeys,photos
+```
+
+Prefer clicking? The [/new builder](/new) assembles the same command (and the equivalent `vice create-json` payload) as you toggle options.
+
+Non-interactive (CI, agents):
+
+```bash
+bun create vice my-app --template website --examples newsletter,blog --yes
+```
+
+`--yes` accepts every default and never prompts. Pair it with `--no-install` / `--no-git` when the runner handles those steps, or `--json` for a machine-readable result.
+
+## Run
+
+The `app` template is Vite + Void:
+
+```bash
+cd my-app
+bun run dev
+```
+
+The `website` template is Astro:
+
+```bash
+cd my-site
+bun run dev
+```
+
+Both print a local URL. Edits hot-reload; D1 migrations in `db/migrations/` apply on dev-server startup.
+
+## Add a feature
+
+```bash
+vice add stripe-checkout
+```
+
+`vice add` copies the example's files onto the right paths, inserts its nav line and bindings, and renumbers its migration past yours. `vice list` shows everything applicable; `vice add --json` reports what changed for agents.
+
+## Check and ship
+
+```bash
+bun run check
+bun run build
+```
+
+`check` runs typecheck, lint, format check and tests — the same gate CI runs. `build` emits the deploy root (`dist/wrangler.json` for apps). From there: [deploy to Outer, Cello/Noite, or Cloudflare Workers](/deploy).
+
+## Next steps
+
+- [App template](/templates/app) and [website template](/templates/website) — what you actually got.
+- [Examples](/examples) — the eight composable features.
+- [CLI reference](/cli) — every flag, JSON mode, and `vice.json`.

@@ -1,0 +1,18 @@
+---
+title: Cello
+description: Our self-hosted Workers-compatible runtime. It serves the built dist/wrangler.json — the same file wrangler deploys.
+---
+
+[Cello](https://github.com/ryuzcorp/cello) is the runtime: a self-hosted, Workers-compatible server that runs what the templates build. VICE targets it by default so apps never depend on a specific cloud to run.
+
+## The deploy contract
+
+The template build emits a deploy root at `dist/wrangler.json` (derived from `void.config.ts` by `emitCelloConfig`). That file is the whole contract: bindings, assets, entrypoint. Cello serves it; `wrangler deploy` sends the same file to Cloudflare Workers. One build, two destinations — see [Deploy](/deploy).
+
+## Where it runs
+
+- **Outer** deploys every app onto Cello and applies `db/migrations/*.sql` before the new code goes live.
+- **Noite self-hosted** runs apps on Cello behind a Cloudflare Tunnel, with no public origin ports.
+- **Locally**, the dev servers (Vite, Astro) stand in for it; the Worker-compat surface is what keeps the three consistent.
+
+Cello is the reason VICE templates need no environment-specific code: if it runs under `bun run dev` against D1-backed loaders, it runs on Cello unchanged.

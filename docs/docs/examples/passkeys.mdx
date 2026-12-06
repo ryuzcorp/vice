@@ -1,0 +1,29 @@
+---
+title: Sign in with passkeys
+description: Passwordless visitor accounts — passkey sign-up and sign-in, D1 sessions, and a members-only page.
+---
+
+> Template: `app` · `vice add passkeys` · Nav: Sign in (`/sign-in`), Members (`/members`)
+
+Visitors create an account and sign back in with a passkey (Face ID, fingerprint, hardware key) instead of a password. Sessions live in D1 behind an `HttpOnly` cookie, and `/members` is only visible signed in.
+
+There are no dependencies: verification is hand-rolled on Web Crypto (`SubtleCrypto` plus a small CBOR reader), which runs on workerd, Bun and browsers.
+
+## What it adds
+
+- `pages/*` — sign-in + members pages and server modules, `_session.ts`, `_webauthn.ts`, `_ceremony.ts`, `_webauthn.test.ts`
+- `db/migrations/0001_accounts.sql` (renumbered past yours) and both nav lines (`KeyRound`, `Users`)
+
+## How it works
+
+`sign-in.server.ts` runs each ceremony step as an `intent`. Starts store a challenge in D1 (5-minute expiry, deleted on first use); finishes verify the device response and set the session cookie. `_webauthn.ts` checks challenge, origin and rpId, accepts attestation `none`, and verifies ES256/RS256 signatures — rpId and origin come from the request host, so deploys and custom domains just work. `_session.ts` owns cookies and sessions: the cookie holds a random token, D1 keeps only its SHA-256 hash. `getViewer` is the who-am-I helper other pages import.
+
+## Customise
+
+Rewrite the sign-in and members copy. Gate your own pages like `members.server.ts` does: read the viewer with `getViewer(db, …)` and `return c.redirect("/sign-in")` when null. Sign out with `POST /sign-in` intent `sign-out` (`signOut()` in `pages/_ceremony.ts`).
+
+## Gotchas
+
+- The cookie is `Secure` everywhere except plain-http loopback. Clearing a cookie needs the same flags it was set with, so sign-out derives `Secure` from the request the same way — keep the two in sync.
+- Challenge rows are single-use: restarting a ceremony (or double-tapping) invalidates the old one. The page starts a fresh challenge per attempt, so just try again.
+- Sign-up says "name taken" and sign-in says "no account" on purpose, so one cannot probe for the other.

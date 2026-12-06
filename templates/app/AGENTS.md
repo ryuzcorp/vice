@@ -2,41 +2,36 @@
 
 ## Start here
 
-This app is an empty, branded shell — build what your user asked for.
+This app is an empty, branded VICE shell — build what your user asked for.
 There is no demo to remove and no starter code to delete.
 
-- To add a feature, call `add_example {app, name}` (list them with
-  `examples`); it commits working pages you then customise. Write custom
-  code with `commit` for everything else.
-- Pages are `pages/<route>.tsx` + `pages/<route>.server.ts` (loader + action). List each page
-  in `pages/_nav.ts` so it shows up in the header, sidebar, and phone tab bar.
+- Adding a page is one route file plus one line in `pages/_nav.ts` so it
+  shows up in the header, sidebar, and phone tab bar.
 - Icons: nav items carry a Lucide icon node — pick any name from
   https://lucide.dev/icons and import it in `pages/_nav.ts`.
 - Data: add `db/migrations/0001_<what>.sql` (never edit an applied migration); read it with `env.DB`.
 - Rename or rebrand only in `brand.json`.
-- Commit small and check the result with `look_at_app`.
-
-You edit this app through Outer's MCP tools — you have no shell. Put file
-contents in `commit` (ships at once) or `stage` them, then run `check`
-(install, typecheck, lint, and tests in Outer's sandbox), then `ship`.
-Outer applies `db/migrations/*.sql` on deploy and returns `success` with
-the URL, `failed` with the log, or `blocked` with the lines to fix. After
-touching server code, read `app_logs`; verify visuals with `look_at_app`
-and console errors with `app_errors`.
+- Shell: `bun run dev` to look at it, `bun run check` (typecheck, lint,
+  format check, tests) before you call anything done, `bun run build` /
+  `bun run preview` for the production bundle.
 
 ## Files
 
 - `brand.json` — the brand in one place. Edit it to rename or rebrand; never the generated outputs (see `## Brand`).
 - `pages/index.tsx` → `/`. The file path is the route; `_`-prefixed files are helpers, never routes.
-- `pages/index.server.ts` — the head tags for `/`. Pages with data add a loader + action here (see `list-form`).
+- `pages/index.server.ts` — the head tags for `/`. Pages with data add a loader + action here.
 - `pages/_nav.ts` — the nav in one place. A new page is one route file plus one line here.
-- `pages/settings.tsx` → `/settings` — theme switch, install button, about.
+- `pages/settings.tsx` → `/settings` — theme picker (segmented control), install button, about.
+- `pages/_theme.ts` — theme modes, persistence, `applyThemeMode`, brand token overrides.
 - `middleware/01.not-found.ts` — the 404 page for unknown URLs (a middleware rewrite, so dev sources keep serving).
 - `pages/_brand.ts` — reads `brand.json`; initials and contrast helpers.
 - `pages/_pwa.ts` — service-worker registration + install-prompt hook.
+- `pages/_stylex-dev.ts` — dev-only StyleX stylesheet link (no index.html to inject into).
+- `pages/ui-sdk-layer.css` — vendored `@ui-sdk/core` base layer (the pinned core lacks `layer.css`).
 - `scripts/brand.mjs` — draws `public/favicon.svg` from `brand.json` at config load. Never commit generated icons.
-- `pages/layout.tsx` — wraps every page: header, desktop nav, phone tab bar, tablet footer. `app.css` is Tailwind + daisyUI.
-- `void.config.ts` — Worker name, document `head` (from `brand.json`), bindings. Edits take effect on the next deploy.
+- `pages/layout.tsx` — wraps every page: header, desktop nav, phone tab bar, tablet footer. Stylesheet order + `stylex.create` layout blocks.
+- `void.config.ts` — Worker name, document `head` (from `brand.json`, plus the no-flash theme script), bindings. Edits take effect on the next deploy.
+- `docs-notes.md` — how the StyleX/Void wiring works. Move new conventions there as the app grows.
 
 ## Ilha
 
@@ -59,15 +54,16 @@ export default function Counter({ start = 0 }: { start?: number }) {
 }
 ```
 
-- Island pages are `*.island.tsx`, imported with `import X from "./_x" with { island: "visible" }`; props are JSON
-  only; island pages use `useIslandForm()`, not `useForm()`. Test with `renderHtml` from `ilha/test`.
+- Test with `renderHtml` from `ilha/test`. `bun test` preloads
+  `test-setup.ts`, which stubs `stylex.create` to the identity — tests assert
+  markup, never compiled class names.
 - Every Ilha error carries a code (`ILHA002`), a `Fix:` line, and a link.
 
 ## Void
 
-The `list-form` example is the pattern to copy: a loader reading D1, one
-action with an `intent` per form, one `useForm` per form. Filter tabs are
-plain links, so they work without JavaScript.
+A loader reading D1 plus one action with an `intent` per form, one
+`useForm` per form. Filter tabs are plain links, so they work without
+JavaScript.
 
 ```ts
 // pages/items.server.ts
@@ -93,22 +89,41 @@ Page `title` is the short page name only (`Home`, `Settings`):
 `void.config.ts` already appends `| <app name>` through `titleTemplate`.
 Repeating the app name in a page title doubles it in the browser tab.
 
-## daisyUI
+## Styling
 
-Use daisyUI components (https://daisyui.com/components/), not hand-rolled
-utilities: `navbar`, `card card-body card-title`, `btn btn-primary
-btn-ghost`, `input`, `join join-item`, `list list-row`, `badge`, `alert
-alert-soft`, `fieldset`, `link`, `text-error`. Tailwind is for layout only
-(`flex`, `gap-*`, `max-w-*`). Faint text is `opacity-70` — never gray
-utilities, which break the `dark` theme.
+coatx recipes first, StyleX for layout, never Tailwind:
+
+- Surfaces are recipes: `class={button({ variant: "outline" })}`,
+  `card()` / `cardHeader()` / `cardTitle()` / `cardDescription()` /
+  `cardContent()`, `segmentedControl()` / `segmentedControlItem({ checked })`.
+  Never hand-roll StyleX for what a recipe covers.
+- Behavior is `@ilha/ui-sdk` (`SegmentedControl`, `Switch`, `Dialog`,
+  `Menu`, … on https://ui-sdk.dev/docs): one recipe class per part, static
+  strings so server HTML and hydration match; `class={(state) => …}`
+  callbacks only for state-driven variants.
+- Layout is small `stylex.create` blocks next to the markup
+  (`{...stylex.attrs(styles.x)}`, or the recipe's `class` option to merge).
+  Palette comes from `coatx/tokens.stylex` (`colors.background`, …) —
+  never hardcoded hex outside `brand.json`.
+- Brand tokens: `brandThemeStyle()` in `pages/_theme.ts` scopes the
+  `brand.json` accent to `primary`/`ring`. Dark mode is `theme("dark")` on
+  `<html>`; the `light` default bakes into `htmlAttrs` and an inline script
+  restores the saved mode before first paint (no flash). `applyThemeMode`
+  keeps it in sync; `THEME_STORAGE_KEY` is the localStorage key.
+- Stylesheet order in `layout.tsx` is the cascade: `ui-sdk-layer.css`
+  (declares `@layer ui-sdk, coatx`, nests the ui-sdk base) →
+  `coatx-layer.css` (all of coatx nested under `coatx`) → `app.css`
+  (document defaults only) → app StyleX atoms (top-level layers, above all
+  of coatx). Never reorder; every app rule beats every coatx rule.
+- Faint text is the `cardDescription()` recipe or `colors.mutedForeground` —
+  never raw gray utilities, which break the `dark` theme.
 
 ## Phones first
 
 Every page must work at 360px wide before it looks good on desktop: keep
 `charset` + `viewport` first in `head`; stack by default, spread out from
-`sm:` up; no fixed widths wider than the screen (`truncate`,
-`break-words`, `overflow-x-auto` for tables); `btn`-sized tap targets and
-full-width inputs; `min-h-dvh`, not `min-h-screen`.
+`40rem`/`64rem` up; no fixed widths wider than the screen; `2.75rem`
+tap targets and full-width inputs; `100dvh`, not `100vh`.
 
 ## cello
 
@@ -120,8 +135,8 @@ downloads instead of buffering them.
 
 ## D1
 
-`env.DB` is on by default; Outer provisions it on first deploy. Schema changes ride the deploy as committed files
-in `db/migrations/` (`void db generate` writes `NNNN_name.sql`): Outer applies pending migrations before the new
+`env.DB` is on by default; the platform provisions it on first deploy. Schema changes ride the deploy as committed files
+in `db/migrations/` (`void db generate` writes `NNNN_name.sql`): the deploy applies pending migrations before the new
 code goes live, and a failing migration fails the deploy. Never edit an applied migration — add a new one, expanding
 first (new tables, nullable columns), because the migration runs while the old code serves.
 `prepare()` takes one statement; `bind(...)` fills `?`.
@@ -137,9 +152,16 @@ console lists instances but can't show their contents.
 ## Brand
 
 `brand.json` is the one place naming the app. The build renders it into the document head, the PWA manifest, the
-header and footer, and the favicon (`scripts/brand.mjs` draws `public/favicon.svg` at config load; `pwaAssets`
-regenerates PNGs every build). After changing it, ship again so the icons and manifest pick it up. Free apps show an `outer.now` badge: keep
-fixed bottom UI clear of it with `var(--outer-badge-space, 0px)`; never hide or restyle `#outer-badge`.
+header and footer, the `primary`/`ring` tokens, and the favicon (`scripts/brand.mjs` draws `public/favicon.svg` at config load; `pwaAssets`
+regenerates PNGs every build). After changing it, rebuild so the icons and manifest pick it up. Free apps show a badge:
+keep fixed bottom UI clear of it with `var(--outer-badge-space, 0px)`; never hide or restyle the badge element.
+
+## Effect
+
+Keep `effect` at the server boundary: loaders and actions run `Effect`
+programs (typed errors, retries, resource handling) and return plain data.
+Client interactivity stays in Ilha atoms — never `Effect` in components.
+`attachModelRecorder`-style observability is opt-in per feature, not global.
 
 ## PWA
 

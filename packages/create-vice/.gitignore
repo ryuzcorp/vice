@@ -1,0 +1,6 @@
+/dist/
+/templates/
+/examples/
+/node_modules/
+/bun.lock
+/bun.lockb

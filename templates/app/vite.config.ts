@@ -1,8 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-
 import { voidIlha } from "@ilha/void/plugin";
-import tailwindcss from "@tailwindcss/vite";
+import stylex from "@stylexjs/unplugin";
 import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vite";
 import type { Plugin } from "vite";
@@ -168,15 +167,25 @@ export default defineConfig({
   },
   environments: {
     // Browser bundles get hidden maps (no `sourceMappingURL` comment).
-    // Outer's deploy moves every `*.map` out of the served upload and
-    // keeps it privately, to symbolicate browser errors in `app_errors`
-    // and the console; visitors can never download them.
+    // The deploy moves every `*.map` out of the served upload and keeps it
+    // privately, to symbolicate browser errors; visitors can never download
+    // them.
     client: { build: { sourcemap: "hidden" } },
   },
   plugins: [
     voidPlugin(),
     voidIlha(),
-    tailwindcss(),
+    // StyleX (@stylexjs/unplugin): compiles `stylex.create()` in app code.
+    // `useCSSLayers` joins coatx's pre-compiled `priority1..7` layers, so
+    // StyleX shorthand/longhand ordering holds across both stylesheets and
+    // the app wins ties by loading after coatx (see `layout.tsx` import
+    // order). In dev the atoms are served from `/virtual:stylex.css`
+    // (`devMode: "css-only"` — there is no index.html for auto-injection,
+    // so `pages/_stylex-dev.ts` adds the link on the client);
+    // `devPersistToDisk` shares the collected rules across Void's client +
+    // SSR environments. Production appends the atoms into the client's CSS
+    // asset — one stylesheet, linked through Void's document head.
+    stylex.vite({ useCSSLayers: true, devMode: "css-only", devPersistToDisk: true }),
     // PWA: https://vite-pwa-org.netlify.app/guide/ — manifest, service
     // worker and icons are owned here; the SSR app has no index.html, so
     // registration is manual (see pages/_pwa.ts).

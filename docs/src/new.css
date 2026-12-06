@@ -1,0 +1,163 @@
+/* Layer order for the whole document: this stylesheet loads before Blume's
+   widget CSS, so first declaration wins. Preflight (`base`) must sit below
+   coatx's `priority*` recipe layers, with `utilities` on top as usual. */
+@layer theme, base, components, properties, priority1, priority2, priority3, priority4, priority5, priority6, priority7, utilities;
+
+/* /new builder page. Plain CSS over coatx tokens — no compiler pass. */
+
+.vice-new-page {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 4rem;
+}
+
+.vice-new-page h1 {
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.5rem;
+}
+
+.vice-new-page > p {
+  opacity: 0.75;
+  max-width: 44rem;
+  margin: 0 0 1.75rem;
+}
+
+.vice-new {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.vice-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.vice-field:last-child {
+  margin-bottom: 0;
+}
+
+.vice-radio-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+}
+
+.vice-radio {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vice-radio input,
+.vice-check input,
+.vice-example-label input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: #555de3;
+}
+
+.vice-hint {
+  font-weight: 400;
+  font-size: 0.85rem;
+  opacity: 0.65;
+}
+
+.vice-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+  margin-top: 0.25rem;
+}
+
+.vice-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.vice-examples {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.vice-example {
+  border: 1px solid light-dark(#e2e4ea, #2a2d38);
+  border-radius: 0.6rem;
+  padding: 0.7rem 0.9rem;
+  background: light-dark(#fff, #1a1d27);
+}
+
+.vice-example.vice-disabled {
+  opacity: 0.55;
+}
+
+.vice-example-label {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.vice-example-label input {
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+
+.vice-example.vice-disabled .vice-example-label {
+  cursor: not-allowed;
+}
+
+.vice-example-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 650;
+}
+
+.vice-example-summary {
+  display: block;
+  font-size: 0.9rem;
+  opacity: 0.75;
+  margin-top: 0.2rem;
+}
+
+.vice-example-note {
+  display: block;
+  font-size: 0.82rem;
+  opacity: 0.65;
+  margin-top: 0.2rem;
+}
+
+.vice-cmd {
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: light-dark(#101219, #0b0d13);
+  color: #e8eaf2;
+  border-radius: 0.6rem;
+  padding: 0.9rem 1rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  margin: 0 0 0.25rem;
+}
+
+.vice-cta-row {
+  margin: 0.5rem 0 1.25rem;
+}
+
+.vice-cta-row:last-child {
+  margin-bottom: 0;
+}

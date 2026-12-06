@@ -1,0 +1,26 @@
+---
+title: Blog
+description: A journal for website projects — newest-first index, one page per post, reading times, feed and sitemap entries.
+---
+
+> Template: `website` · `vice add blog`
+
+A journal for your site: a `/blog` index (newest first, with reading times), one static page per post, two sample posts, and sitemap entries. Your RSS feed needs no changes — it lists every non-draft post on its own.
+
+## What it adds
+
+- `src/content/posts/*.md` — two sample posts
+- `src/pages/blog/index.astro` — the index, with an empty state
+- `src/pages/blog/[...slug].astro` — one page per post
+- `src/lib/blog.ts` — reading-time helpers, plus `src/lib/blog.test.ts`
+- `src/styles/article.css` — readable Markdown styling for post pages
+
+## Customise
+
+Rewrite the two sample posts (or delete them and write your own with the same frontmatter: `title`, `description`, `date`). Add a `/blog` link next to the `links` array in `src/layouts/Base.astro` so visitors reach the journal from the header and footer.
+
+## Gotchas
+
+- A missing `date` fails the build. Slugs come from filenames (`hello.md` → `/blog/hello`): lowercase with dashes, and never rename a published file.
+- `draft: true` hides a post from the index, feed, sitemap and its own URL (the slug route returns 404).
+- Reading time counts prose at 200 words per minute, skips code blocks, never shows less than one minute. Zero posts renders "No posts yet" instead of failing — keep that state until you publish.

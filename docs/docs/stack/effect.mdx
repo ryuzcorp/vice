@@ -1,0 +1,18 @@
+---
+title: Effect
+description: Effect v4 for server logic — loaders, actions and routes that compose, with typed errors.
+---
+
+[Effect](https://effect.website) (`effect@^4.2.0`) is the server-logic layer: loaders, actions and routes written as composable effects with typed errors instead of thrown exceptions.
+
+## Where it lives
+
+Server modules (`*.server.ts`, `routes/`) are the Effect boundary. Data access, validation and platform calls compose there; pages stay rendering functions over loader data. The shared-rules pattern from the examples is the model: one `_tasks.ts`-style module owns the rules, limits and messages, and the loader, action and tests all import from it — so a message changed in one place fails the tests until the others follow.
+
+## Conventions
+
+- Parse at the boundary: actions validate the request body into one error shape (the examples use `422 { errors }` for field errors) and renderers key off that shape.
+- Never put app state in module scope — Workers isolate; the D1 row (or R2 object) is the record, with `CREATE TABLE IF NOT EXISTS` backstops where preview renders run no migrations.
+- Side effects report, never throw through rendering: notify calls and webhooks are best-effort behind the persisted write, and signature checks run before any body parsing that would destroy the raw bytes.
+
+Effect stays in server modules and shared-rules files. Components never import it directly — they read loader data and post intents.

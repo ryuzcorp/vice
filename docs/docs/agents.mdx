@@ -1,0 +1,28 @@
+---
+title: Agents
+description: The AGENTS.md convention, JSON mode, schemas, the vice MCP server, and llms.txt.
+---
+
+VICE is agent-first: the docs, the CLI and every generated project assume a tool is driving. Three surfaces, pick the one that fits.
+
+## AGENTS.md convention
+
+Every template and every created project ships an `AGENTS.md` at the root: start-here instructions, file map, framework rules (Ilha primitives, Void loaders/actions), and the check-then-ship loop. Outer layers its MCP-specific instructions on top at sync time; the VICE original stays host-neutral.
+
+When editing a project as an agent: read its `AGENTS.md` first, change the smallest files that satisfy the request, and run `bun run check` before calling it done.
+
+## JSON mode
+
+Every CLI command takes `--json` and prints a machine-readable result (or a structured error on failure, with a non-zero exit). `vice schema [--name create|add|all]` prints the JSON Schema for the `create-json` / `add-json` payloads. Validate first, then send one `--json '<payload>'` object — never hand-build shell flags.
+
+## MCP server
+
+```bash
+vice mcp
+```
+
+A stdio MCP server exposing tools `list`, `create`, `add` and `schema` — the CLI operations without a shell. Register it in your MCP client config and call `create` with a template plus examples, or `add` with example names; `schema` returns the input shapes.
+
+## llms.txt
+
+This site ships `llms.txt` (and the full `llms-full.txt`) from Blume, regenerated on every build: the whole IA in one fetchable file. Point a context-limited agent at `https://vice.ryuz.eu/llms.txt` and it sees every page, every example, and the CLI contract without crawling.

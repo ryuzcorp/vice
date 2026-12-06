@@ -1,0 +1,45 @@
+---
+title: Void
+description: The Vite-based full-stack framework for Workers. One void.config.ts declares the Worker, bindings, and document head.
+---
+
+[Void](https://void.cloud) (`void@^1.13.1`, `@ilha/void@^0.1.9`) is the application framework: file-routed pages with server loaders and actions, built by Vite, running on Workers.
+
+## One file declares the Worker
+
+`void.config.ts` holds the Worker name, document `head`, D1/R2 bindings, and compatibility flags in one typed file. The build emits the deploy config from it, so there is no separate `wrangler.toml` to keep in sync:
+
+```ts
+import { defineConfig } from "void/config";
+import brand from "./brand.json";
+
+export default defineConfig({
+  head: {
+    title: brand.name,
+    meta: [
+      { charset: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "description", content: brand.description },
+    ],
+  },
+  cloudflare: {
+    name: "my-app",
+    d1_databases: [
+      { binding: "DB", database_name: "app-db", migrations_dir: "db/migrations" },
+    ],
+  },
+  worker: { compatibility_date: "2026-09-01" },
+});
+```
+
+The `// outer:bindings` marker is where `vice add` inserts an example's bindings (D1, R2) — describe it neutrally in your own tooling as the bindings insert point.
+
+## Pages are files
+
+In the `app` template, `pages/index.tsx` is `/`, `pages/index.server.ts` holds its loader and action, and `_`-prefixed files are helpers, never routes. The `list-form` example is the pattern to copy: one action per page, one `intent` field per form, filters as plain links so they work without JavaScript.
+
+In the `website` template the same role is played by Astro routes under `src/pages/`, with Void providing the Cloudflare adapter and runtime helpers (`void/*` needs the `nodejs_als` compatibility flag).
+
+## What the build emits
+
+`vite build` (app) or `astro build` (website) produces the client assets plus a Worker entry, and `emitCelloConfig` derives the deploy-root `dist/wrangler.json` that [Cello](/stack/cello) serves. The same file deploys to Cloudflare Workers with `wrangler deploy`. See [Deploy](/deploy).

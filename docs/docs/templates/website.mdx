@@ -1,0 +1,46 @@
+---
+title: Website template
+description: The content template — Astro + @ilha/astro, prerendered pages, feed and sitemap, islands where needed.
+---
+
+The `website` template is for content sites: Astro + `@ilha/astro`, prerendered pages, a journal, feed and sitemap entries.
+
+```bash
+bun create vice my-site --template website
+```
+
+## Layout
+
+```text
+my-site/
+  brand.json            # the brand in one place
+  void.config.ts        # Worker name, assets, 404 handling (no bindings — asset-only)
+  astro.config.mjs      # @ilha/astro + Cloudflare adapter via void.config
+  db/migrations/        # empty until the first example needs D1
+  src/
+    layouts/Base.astro  # shell: head (from brand), header, footer
+    pages/
+      index.astro       # home
+      404.astro         # served with a real 404 (assets.not_found_handling)
+      rss.xml.ts        # feed — picks up new posts on its own
+      sitemap.xml.ts    # sitemap — same
+    content/posts/      # the journal (see blog example)
+    islands/            # Ilha islands (ThemeToggle, NewsletterForm, …)
+    lib/                # brand, posts, site, theme helpers
+    styles/global.css   # StyleX output
+```
+
+## Conventions
+
+- **Static first.** Pages prerender; islands hydrate only where interaction lives (`client:load`, `client:visible`). Island props are JSON only — never forward an Astro `<slot />` into one.
+- **Asset-only until data.** The shell declares no Worker bindings (an asset-only project with bindings fails its first Cello deploy). The first example that needs data — `newsletter` — adds the D1 binding back via the `// outer:bindings` insert point.
+- **Feeds follow content.** New posts appear in `/blog`, the RSS feed and the sitemap with no further wiring, as long as frontmatter carries `title`, `description` and `date`.
+- **Brand once.** Same `brand.json` contract as the [app template](/templates/app).
+
+## Checks
+
+```bash
+bun run dev      # astro dev
+bun run check    # typecheck + lint + fmt:check + test
+bun run build    # → dist/ + dist/wrangler.json
+```

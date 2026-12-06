@@ -5,10 +5,8 @@
 This site is an empty, branded shell — build what your user asked for.
 There is no demo to remove and no starter copy to delete.
 
-- To add a feature, call `add_example {app, name}` (list them with
-  `examples`); it commits working pages you then customise. Write custom
-  code with `commit` for everything else.
-- Pages are files: `src/pages/index.astro` → `/`. A new page is a new file.
+- To add a feature, copy the matching example over it and customise it.
+  Pages are files: `src/pages/index.astro` → `/`. A new page is a new file.
 - This is a static site until you add a server route: pages prerender and
   `void.config.ts` declares no Worker bindings.
 - Data: a server route opts out with `export const prerender = false` and
@@ -16,15 +14,11 @@ There is no demo to remove and no starter copy to delete.
   the D1 binding in `void.config.ts` — see the `newsletter` example. Add
   `db/migrations/0001_<what>.sql` (never edit an applied migration).
 - Rename or rebrand only in `brand.json`.
-- Commit small and check the result with `look_at_app`.
+- Commit small and check the result with `bun run check` and `bun run build`.
 
-You edit this site through Outer's MCP tools — you have no shell. Put file
-contents in `commit` (ships at once) or `stage` them, then run `check`
-(install, typecheck, lint, and tests in Outer's sandbox), then `ship`.
-Outer applies `db/migrations/*.sql` on deploy and returns `success` with
-the URL, `failed` with the log, or `blocked` with the lines to fix. After
-touching server code, read `app_logs`; verify visuals with `look_at_app`
-and console errors with `app_errors`.
+You edit this site with file edits and shell commands — there is no commit
+tool here. Run `bun run check` (install, typecheck, lint, and tests) before
+shipping, and verify in a browser.
 
 ## Which template?
 
@@ -34,11 +28,10 @@ and console errors with `app_errors`.
 - **App** (the `app` template): anything with accounts, live state,
   dashboards, or more than one database table.
 
-If the site grows accounts or live collaboration, say so: it wants the app
-template, not more islands.
-
-- `brand.json` — the brand in one place. Edit it to rebrand; never the
-  generated outputs (see `## Brand`).
+- `src/styles/global.css` — the ui-sdk functional base plus
+  `coatx/styles.css` and a minimal reset (see the file header for why
+  `web.css` stays out at this pin). `src/styles/layout.stylex.ts` —
+  page chrome in StyleX, compiled by `@stylexjs/unplugin`.
 - `src/pages/` → routes. Files, not config, are the router. `rss.xml.ts`
   → `/rss.xml`, `sitemap.xml.ts` → `/sitemap.xml`, `404.astro` → unknown
   URLs. List new pages in `sitemap.xml.ts`.
@@ -50,7 +43,9 @@ template, not more islands.
 - `src/islands/*.tsx` — interactive Ilha components, hydrated where the page says (`client:load`, `client:idle`,
   `client:visible`).
 - `src/layouts/Base.astro` — wraps every page: head tags, header, footer.
-- `src/styles/global.css` — Tailwind + daisyUI (`light` + `dark`).
+- `src/styles/global.css` — import order (`@ui-sdk/core/layer.css` →
+  `coatx/styles.css`) plus a minimal reset. `src/styles/layout.stylex.ts` —
+  page chrome in StyleX, compiled by `@stylexjs/unplugin`.
 
 An island is a plain Ilha component (same `atom`/`watch` rules as ever:
 primitives at the top level, in the same order every render — never in
@@ -89,22 +84,41 @@ Declare new bindings on `Cloudflare.Env` in `src/env.d.ts`. Keep server
 routes few and small: one D1 database, one R2 bucket per site. Anything
 shaped like an app belongs in the app template.
 
-## daisyUI
+## Styling
 
-Use daisyUI components (https://daisyui.com/components/), not hand-rolled
-utilities: `navbar`, `card card-body card-title`, `btn btn-primary
-btn-ghost`, `input`, `join join-item`, `list list-row`, `badge`, `alert
-alert-soft`, `link`, `text-error`. Tailwind is for layout only (`flex`,
-`gap-*`, `max-w-*`). Faint text is `opacity-70` — never gray utilities,
-which break the `dark` theme.
+coatx recipes first, StyleX for layout — never Tailwind, never daisyUI:
+
+- One coatx recipe class per element (`button()`, `card()`, `badge()`,
+  `separator()`, typography, `navigation-menu*`, `menu*`). Recipes return
+  plain class strings: `class={button({ variant: "outline" })}` in Ilha JSX
+  and Astro attributes alike.
+- Headless behavior comes from `@ilha/ui-sdk` parts with one recipe per
+  part — static classes keep SSR and hydration in sync. `class={(state) =>
+  …}` callbacks stay available for JS-driven variants (e.g. `highlighted`).
+- App-specific layout lives in `src/styles/*.stylex.ts` via `stylex.create`
+  (compiled by `@stylexjs/unplugin` with `useLayers: true`). `.astro` files
+  use the exported plain class strings, never `stylex.props` directly —
+  Astro frontmatter is not StyleX-transformed (see `docs-notes.md`).
+- Brand tokens arrive as `themeStyle()` overrides on the themed root
+  (`#vice-root`); `theme("light")` / `theme("dark")` scope the mode. The
+  `ThemeToggle` island swaps the mode classes (listed in the root's data
+  attributes) and persists to `localStorage`; the pre-paint script in
+  `Base.astro` applies the saved mode before first paint. Never hardcode a
+  second palette.
+- CSS order: `global.css` declares `@layer ui-sdk, coatx;` first, imports
+  coatx nested (`layer(coatx)`), and holds the ui-sdk functional base; app
+  StyleX CSS loads after and always wins (see `docs-notes.md` — never rely
+  on matching `priorityN` names across compiles). Never import
+  `@ui-sdk/core/web.css` at this pin.
 
 ## Phones first
 
 Every page must work at 360px wide before it looks good on desktop: keep
 `charset` + `viewport` first in `head`; stack by default, spread out from
-`sm:` up; no fixed widths wider than the screen (`truncate`,
-`break-words`); `btn`-sized tap targets and full-width inputs; `min-h-dvh`,
-not `min-h-screen`.
+`sm:`-equivalent breakpoints up; no fixed widths wider than the screen;
+generous tap targets and full-width inputs; `min-height: 100dvh` shell.
+The header shows the `navigation-menu` links on roomy screens and the
+`MobileNav` menu island below them on phones.
 
 ## cello
 
@@ -118,12 +132,12 @@ Stream large downloads instead of buffering them.
 
 ## D1
 
-`env.DB` is on by default; Outer provisions it on first deploy. Schema
+`env.DB` is on by default; the host provisions it on first deploy. Schema
 changes ride the deploy as committed files in `db/migrations/` (`void db
-generate` writes `NNNN_name.sql`): Outer applies pending migrations before
-the new code goes live, and a failing migration fails the deploy. Never
-edit an applied migration — add a new one, expanding first (new tables,
-nullable columns), because the migration runs while the old code serves.
+generate` writes `NNNN_name.sql`): pending migrations apply before the new
+code goes live, and a failing migration fails the deploy. Never edit an
+applied migration — add a new one, expanding first (new tables, nullable
+columns), because the migration runs while the old code serves.
 `prepare()` takes one statement; `bind(...)` fills `?`.
 
 ## Brand
@@ -142,7 +156,7 @@ Shipping builds the site: prerendered pages and a root `dist/wrangler.json`
 derived from the adapter output — `dist/server/wrangler.json` once a server
 route exists (`prerender = false`), otherwise `dist/client/wrangler.json`.
 With no server route there is no Worker bundle and no `main` to look for.
-Outer deploys `dist/` with cello. Never hand-write `dist/wrangler.json`
+The host deploys `dist/` with cello. Never hand-write `dist/wrangler.json`
 and never commit `.void-wrangler.jsonc` (generated from `void.config.ts`).
 
 ## Page text

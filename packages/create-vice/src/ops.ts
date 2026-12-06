@@ -1,0 +1,248 @@
+import { spawn } from "node:child_process";
+import { readdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { applyExamples, resolveExamples } from "../../../scripts/apply-example.ts";
+import { examplesDir, packageJsonPath, templateDir } from "./paths.ts";
+import { type AddOptions, type CreateOptions, type Template } from "./schemas.ts";
+import {
+  CliError,
+  commandExists,
+  copyTemplateTree,
+  displayName,
+  fileExists,
+  info,
+  readJsonFile,
+  runCommand,
+  sanitizePackageName,
+  writeJsonFile,
+} from "./util.ts";
+
+export const VICE_JSON_SCHEMA_URL = "https://vice.ryuz.eu/schemas/vice.json";
+
+async function cliVersion(): Promise<string> {
+  try {
+    const pkg = await readJsonFile<{ version?: unknown }>(packageJsonPath());
+    if (typeof pkg.version === "string" && pkg.version.length > 0) return pkg.version;
+  } catch {
+    // A bundled dist without a sibling package.json still works.
+  }
+  return "0.0.0-dev";
+}
+
+export interface ViceJson {
+  $schema: string;
+  template: Template;
+  examples: string[];
+  version: string;
+}
+
+async function readViceJson(dir: string): Promise<ViceJson | null> {
+  const file = path.join(dir, "vice.json");
+  if (!(await fileExists(file))) return null;
+  const raw = await readJsonFile<Record<string, unknown>>(file);
+  if (raw["template"] !== "app" && raw["template"] !== "website") return null;
+  const examples = Array.isArray(raw["examples"])
+    ? raw["examples"].filter((e) => typeof e === "string")
+    : [];
+  return {
+    $schema: typeof raw["$schema"] === "string" ? raw["$schema"] : VICE_JSON_SCHEMA_URL,
+    template: raw["template"],
+    examples,
+    version: typeof raw["version"] === "string" ? raw["version"] : "0.0.0-dev",
+  };
+}
+
+/** Template of an existing project: vice.json wins, then tree markers. */
+export async function detectTemplate(dir: string, override?: Template): Promise<Template> {
+  if (override) return override;
+  const recorded = await readViceJson(dir);
+  if (recorded) return recorded.template;
+  if (await fileExists(path.join(dir, "astro.config.mjs"))) return "website";
+  if (await fileExists(path.join(dir, "pages", "_nav.ts"))) return "app";
+  throw new CliError(
+    `cannot detect the template of ${dir}: no vice.json, astro.config.mjs, or pages/_nav.ts — pass --template app|website`,
+  );
+}
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** Rewrite package.json name, brand.json name, and the worker name. */
+async function personalize(
+  dir: string,
+  pkgName: string,
+  humanName: string,
+  oldName: string,
+): Promise<void> {
+  const pkgFile = path.join(dir, "package.json");
+  const pkg = await readJsonFile<Record<string, unknown>>(pkgFile);
+  await writeJsonFile(pkgFile, { ...pkg, name: pkgName });
+
+  const brandFile = path.join(dir, "brand.json");
+  if (await fileExists(brandFile)) {
+    const brand = await readJsonFile<Record<string, unknown>>(brandFile);
+    await writeJsonFile(brandFile, { ...brand, name: humanName });
+  }
+
+  const configFile = path.join(dir, "void.config.ts");
+  if (await fileExists(configFile)) {
+    const config = await readFile(configFile, "utf8");
+    const renamed = config.replace(
+      new RegExp(`name:\\s*"${escapeRegExp(oldName)}"`),
+      `name: "${pkgName}"`,
+    );
+    if (renamed !== config) await writeFile(configFile, renamed);
+  }
+}
+
+export interface CreateResult {
+  dir: string;
+  template: Template;
+  /** Resolved examples, requires first — the same order the engine applied. */
+  examples: string[];
+  files: string[];
+  installed: boolean;
+  git: boolean;
+}
+async function runInstall(pm: string, cwd: string, quiet: boolean): Promise<void> {
+  if (!quiet) {
+    await runCommand(pm, ["install"], cwd);
+    return;
+  }
+  const { promise, resolve, reject } = Promise.withResolvers<void>();
+  const child = spawn(pm, ["install"], { cwd, stdio: ["ignore", "pipe", "pipe"], shell: false });
+  let log = "";
+  child.stdout?.on("data", (chunk) => (log += String(chunk)));
+  child.stderr?.on("data", (chunk) => (log += String(chunk)));
+  child.on("error", (error) => reject(new CliError(`cannot run ${pm} install: ${error.message}`)));
+  child.on("close", (code) => {
+    if (code === 0) resolve();
+    else
+      reject(
+        new CliError(
+          `${pm} install failed with exit code ${code}\n${log.split("\n").slice(-20).join("\n")}`,
+        ),
+      );
+  });
+  await promise;
+}
+
+async function runGitInit(dir: string): Promise<void> {
+  if (!(await commandExists("git"))) {
+    info("warning: git not found, skipping git init");
+    return;
+  }
+  await runCommand("git", ["init"], dir);
+  await runCommand("git", ["add", "-A"], dir);
+  await runCommand("git", ["commit", "-m", "Initial commit from create-vice"], dir);
+}
+
+export async function runCreate(
+  options: CreateOptions,
+  opts?: { quiet?: boolean },
+): Promise<CreateResult> {
+  const quiet = opts?.quiet ?? false;
+  const dest = path.resolve(options.dir);
+  if (await fileExists(dest)) {
+    const entries = await readdir(dest);
+    if (entries.length > 0) throw new CliError(`target ${dest} exists and is not empty`);
+  }
+  const src = templateDir(options.template);
+  if (!quiet) info(`creating ${options.template} project in ${dest}`);
+  await copyTemplateTree(src, dest);
+
+  const oldPkg = await readJsonFile<{ name?: unknown }>(path.join(dest, "package.json"));
+  const oldName = typeof oldPkg.name === "string" ? oldPkg.name : "";
+  const pkgName = sanitizePackageName(dest);
+  await personalize(dest, pkgName, displayName(dest), oldName);
+
+  let files: string[] = [];
+  if (options.examples.length > 0) {
+    const result = await applyExamples({
+      treeDir: dest,
+      examplesDir: examplesDir(),
+      names: options.examples,
+      template: options.template,
+    });
+    files = result.files;
+    if (!quiet)
+      info(
+        `applied examples: ${[...result.added, ...result.skipped].join(", ")} (${files.length} files)`,
+      );
+  }
+
+  const resolved =
+    options.examples.length > 0
+      ? (await resolveExamples(examplesDir(), options.examples)).map((m) => m.name)
+      : [];
+  await writeJsonFile(path.join(dest, "vice.json"), {
+    $schema: VICE_JSON_SCHEMA_URL,
+    template: options.template,
+    examples: resolved,
+    version: await cliVersion(),
+  } satisfies ViceJson);
+
+  let installed = false;
+  if (options.install) {
+    if (await commandExists(options.pm)) {
+      if (!quiet) info(`installing dependencies with ${options.pm}`);
+      await runInstall(options.pm, dest, quiet);
+      installed = true;
+    } else {
+      info(
+        `warning: ${options.pm} not found, skipping install (run "${options.pm} install" by hand)`,
+      );
+    }
+  }
+  let git = false;
+  if (options.git) {
+    await runGitInit(dest);
+    git = true;
+  }
+  return { dir: dest, template: options.template, examples: resolved, files, installed, git };
+}
+
+export interface AddResult {
+  dir: string;
+  template: Template;
+  added: string[];
+  skipped: string[];
+  files: string[];
+  nav: string[];
+}
+
+export async function runAdd(options: AddOptions, opts?: { quiet?: boolean }): Promise<AddResult> {
+  const dir = path.resolve(options.dir);
+  if (!(await fileExists(dir))) throw new CliError(`directory not found: ${dir}`);
+  const template = await detectTemplate(dir, options.template);
+  const result = await applyExamples({
+    treeDir: dir,
+    examplesDir: examplesDir(),
+    names: options.examples,
+    template,
+  });
+  if (!opts?.quiet)
+    info(
+      `applied examples: ${[...result.added, ...result.skipped].join(", ")} (${result.files.length} files)`,
+    );
+
+  const previous = await readViceJson(dir);
+  const resolved = (
+    await resolveExamples(examplesDir(), [...(previous?.examples ?? []), ...options.examples])
+  ).map((m) => m.name);
+  await writeJsonFile(path.join(dir, "vice.json"), {
+    $schema: VICE_JSON_SCHEMA_URL,
+    template,
+    examples: resolved,
+    version: await cliVersion(),
+  } satisfies ViceJson);
+  return {
+    dir,
+    template,
+    added: result.added,
+    skipped: result.skipped,
+    files: result.files,
+    nav: result.nav,
+  };
+}

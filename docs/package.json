@@ -1,0 +1,26 @@
+{
+  "name": "vice-docs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "blume dev",
+    "build": "blume build",
+    "preview": "blume preview",
+    "validate": "blume validate",
+    "cleanup": "rimraf .astro .blume dist node_modules"
+  },
+  "dependencies": {
+    "@ilha/astro": "^0.4.5",
+    "astro": "^7.4.13",
+    "coatx": "^0.1.0-beta.2",
+    "ilha": "^0.17.2"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "blume": "2.2.7",
+    "rimraf": "^6.1.4",
+    "typescript": "^7",
+    "vite": "^8.4.0"
+  }
+}

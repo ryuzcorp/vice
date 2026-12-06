@@ -1,0 +1,35 @@
+# create-vice
+
+Scaffold VICE projects — Void + Ilha + Cello + Effect, styled with StyleX + coatx.
+
+```sh
+bunx create-vice my-shop --template app --examples passkeys,photos
+```
+
+Without flags it prompts (template, examples, package manager, install,
+git). `--yes` takes the defaults: app template, no examples, bun,
+install, git init plus an initial commit.
+
+## Commands
+
+- `create-vice [dir]` — scaffold; copies the template, sets the package
+  and brand names from the directory, applies examples (`requires`
+  resolve depth-first, validate-all-then-write), installs, inits git.
+  Writes a `vice.json` recording template, examples, and CLI version.
+- `vice add <example...> [--dir .]` — apply examples to an existing
+  project (template from `vice.json`, else `astro.config.mjs`, else
+  `pages/_nav.ts`).
+- `vice list [--json]` — templates and examples.
+- `vice create-json --json '<payload>'` / `vice add-json --json '<payload>'`
+  — non-interactive JSON in/JSON out for agents.
+- `vice schema [--name create|add|all]` — JSON Schemas for those payloads.
+- `vice mcp` — stdio MCP server with `list`, `create`, `add`, `schema` tools.
+
+Append `--json` to `create`/`add`/`list` for machine-readable output.
+
+## Layout
+
+Templates and examples are bundled at build time (`bun run build`
+copies `../../templates` and `../../examples`, minus node_modules,
+dist, and lockfiles) so a CLI version pins a stack version. The apply
+engine is shared with `scripts/apply-example.ts` — bundled, never forked.

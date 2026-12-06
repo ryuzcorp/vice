@@ -1,0 +1,14 @@
+---
+title: Changelog
+description: What changed in VICE, newest first.
+---
+
+## 0.1.0 (unreleased)
+
+The first VICE release: two generic templates, eight examples, an npm CLI and these docs.
+
+- **Templates** — `app` (Void + Ilha + Effect + D1 + PWA) and `website` (Astro + `@ilha/astro`), rebranded from Outer-specific starters to host-neutral VICE projects with `brand.json` theming.
+- **Styling** — Tailwind + daisyUI dropped everywhere. coatx recipes (`coatx@0.1.0-beta.2`) on `@ilha/ui-sdk` parts, app styles in StyleX (`useLayers: true`), brand accent from `brand.json` via `themeStyle()` / `themeVars()`, light/dark via `theme(mode)`.
+- **Examples** — `blog`, `landing`, `newsletter` (website); `contact-form`, `list-form`, `passkeys`, `photos` (requires `passkeys`), `stripe-checkout` (app). Each declares `template`, `requires`, `nav` and `bindings` in `example.json`.
+- **CLI** — `create-vice [dir]` with `--template/--examples/--pm/--no-install/--no-git/--yes/--json`; `vice add/list/create-json/add-json/schema/mcp`; `vice.json` recorded at the project root.
+- **Docs** — this site: introduction, quick start, stack pages, templates, per-example pages, CLI reference, agents, deploy, structure, and the [/new](/new) stack builder.

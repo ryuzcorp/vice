@@ -1,0 +1,82 @@
+---
+title: CLI reference
+description: create-vice and vice — every command, every flag, JSON mode, and vice.json.
+---
+
+Two CLIs: `create-vice` scaffolds (`bun create vice my-app`), and `vice` manages a project once it exists. Every command takes `--json` and exits non-zero with a JSON error on failure.
+
+## create-vice
+
+```bash
+create-vice [dir] [--template app|website] [--examples a,b] [--pm bun|npm|pnpm] [--no-install] [--no-git] [--yes] [--json]
+```
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `[dir]` | prompted | Project directory (also the default app name) |
+| `--template` | `app` | `app` (Void + Ilha + D1 + PWA) or `website` (Astro + `@ilha/astro`) |
+| `--examples` | none | Comma-separated examples, applied in order (`photos` pulls in `passkeys`) |
+| `--pm` | `bun` | Package manager the project uses |
+| `--no-install` | install | Skip dependency install |
+| `--no-git` | init + commit | Skip git init / initial commit |
+| `--yes` | prompted | Accept every default, never prompt (CI, agents) |
+| `--json` | text | Emit the result (or error) as JSON |
+
+```bash
+bun create vice my-app --template app --examples passkeys,photos
+```
+
+## vice add
+
+```bash
+vice add <example...> [--dir .] [--json]
+```
+
+Copies each example's files onto the right paths, inserts its nav line and bindings (at the bindings insert point in `void.config.ts`), and renumbers its migration past yours. Requirements apply automatically (`vice add photos` brings `passkeys`). Template-mismatched examples are refused — `vice add blog` inside an `app` project errors instead of scattering Astro files.
+
+## vice list
+
+```bash
+vice list [--json]
+```
+
+Every example applicable to the current project: name, title, summary, template, requires, and whether it is already applied (read from `vice.json`).
+
+## JSON plumbing
+
+```bash
+vice create-json --json '<payload>'
+vice add-json --json '<payload>'
+vice schema [--name create|add|all]
+```
+
+`create-json` / `add-json` take the same options as `create-vice` / `vice add`, as one JSON object:
+
+```bash
+vice create-json --json '{"dir":"my-app","template":"app","examples":["passkeys","photos"],"pm":"bun","install":true,"git":true}'
+```
+
+`vice schema` prints the JSON Schema for those payloads (`--name create` or `add`; `all` prints both). Agents: validate against the schema, then send the payload — never shell-quoting hand-built flags.
+
+## vice mcp
+
+```bash
+vice mcp
+```
+
+Stdio MCP server with tools `list`, `create`, `add` and `schema` — the same operations, callable by any MCP client. See [Agents](/agents).
+
+## vice.json
+
+Every created project records its choices at the root:
+
+```json
+{
+  "$schema": "https://vice.ryuz.eu/schema/vice.json",
+  "template": "app",
+  "examples": ["passkeys", "photos"],
+  "version": "0.1.0"
+}
+```
+
+`vice list` and `vice add` read it; do not edit it by hand — it mirrors what the CLI did, and a lie here confuses every later command.

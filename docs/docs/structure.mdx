@@ -1,0 +1,45 @@
+---
+title: Project structure
+description: The vice repo layout — templates, examples, the apply engine, the CLI, and these docs.
+---
+
+```text
+vice/
+  templates/app/        # interactive template (Void + Ilha + Effect + D1 + PWA)
+  templates/website/    # content template (Astro + @ilha/astro)
+  examples/<name>/      # the eight composable features
+    example.json        # name, title, summary, template, requires?, nav?, bindings?
+    README.md           # what it adds, customise, gotchas
+    ...files            # copied verbatim onto the target project
+  scripts/
+    apply-example.ts    # THE apply engine: example.json + files → patched project
+    apply-fixtures/     # golden fixtures — Outer's Rust engine mirrors them byte-for-byte
+    check-examples.ts   # applies every example to a scratch project and runs its checks
+  packages/             # create-vice + vice (scaffold, add, list, JSON, MCP)
+  docs/                 # this site (package: vice-docs)
+  .github/workflows/
+    check.yml           # templates + examples gate
+    pages.yml           # docs → https://vice.ryuz.eu
+```
+
+## Markers
+
+Two markers coordinate machine edits; both live in template files:
+
+- `// outer:nav-icons` / `// outer:nav-items` — where `vice add` inserts an example's nav line in `pages/_nav.ts` (app) or layout links (website).
+- `// outer:bindings` — where `vice add` inserts an example's D1/R2 bindings in `void.config.ts`.
+
+They read as Outer-specific because Outer's engine keys off them, but any tooling can use the same insert points.
+
+## Templates are generic
+
+Templates ship as VICE, not Outer: no Outer copy, no Outer-only behavior. Outer layers its MCP-specific `AGENTS.md` additions on top at sync time. Keep it that way — host specifics belong in the host, and every host-specific line in a template is a line every other host trips over.
+
+## Checks
+
+```bash
+bun run check-examples   # every example, scratch project, full gate
+bun test scripts/apply-example.test.ts
+```
+
+`check-examples.ts` is the executable contract: if an example applies and passes there, `vice add` will do the same in a real project.

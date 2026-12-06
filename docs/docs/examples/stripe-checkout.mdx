@@ -1,0 +1,37 @@
+---
+title: Stripe checkout
+description: One-product Stripe Checkout with a verified webhook that records paid orders in D1.
+---
+
+> Template: `app` · `vice add stripe-checkout` · Nav: Checkout (`/checkout`)
+
+One-product Stripe Checkout: a Buy button sends the buyer to Stripe's hosted card page, and Stripe POSTs a signed event to `POST /webhooks/stripe`, which verifies the signature and records the paid order in D1. No card data touches the app and there is no client SDK — the secret key stays server-side in a secret.
+
+## What it adds
+
+- `pages/_stripe.ts` — product constants, price formatting, signature check
+- `pages/checkout.tsx`, `pages/checkout.server.ts` — product page, loader + Buy action
+- `routes/webhooks/stripe.ts` — the verified endpoint
+- `pages/_stripe.test.tsx`, `db/migrations/0001_stripe.sql`, Checkout nav line (`CreditCard` icon)
+
+## Secrets, then the webhook
+
+Keys live outside the code and apply on the next deploy:
+
+1. In the Stripe Dashboard, grab the test secret key (`sk_test_…`; live keys start `sk_live_…`).
+2. Set it: `set_secret {app, key: "STRIPE_SECRET_KEY", value: "sk_test_…"}` (MCP), or Console → Secrets.
+3. Add the endpoint in the Dashboard under Developers → Webhooks: `https://<slug>.outer.now/webhooks/stripe`, listening to `checkout.session.completed`. Stripe shows the signing secret (`whsec_…`) for that endpoint.
+4. Set it as `STRIPE_WEBHOOK_SECRET`.
+5. Deploy, open `/checkout`, and pay with card `4242 4242 4242 4242` (any future date, any CVC). The success redirect lands back on `/checkout?paid=1`; the paid order lands in the `orders` table.
+
+For local work, forward events with the Stripe CLI (`stripe listen --forward-to localhost:<port>/webhooks/stripe`) and use the printed `whsec_…`.
+
+## Customise
+
+Change the product in `pages/_stripe.ts` (`PRODUCT` name, integer-cent `unitAmount`, `currency`): page price, Checkout Session and recorded order follow. Update the wording pinned in `pages/_stripe.test.tsx` alongside. Success and cancel pages are `success_url`/`cancel_url` in `pages/checkout.server.ts`; the D1 row is the record, the `?paid=1` note is a courtesy.
+
+## Gotchas
+
+- The webhook reads the raw body: Stripe signs those exact bytes, so never verify a parse-then-reserialize round trip. Every signature check is mandatory — timestamp within 5 minutes, constant-time compare, 400 on failure — because the visitor gate lets machine POSTs to `/webhooks/` through on gated apps.
+- Stripe retries an event until the route answers 2xx: the insert is `INSERT OR IGNORE` on the unique session id, so a duplicate delivery records once.
+- The buy action posts to `"/checkout"`; `422 { errors }` is the form-field contract and action failures (`{ error }`) render above the button.

@@ -1,0 +1,27 @@
+---
+title: List with form
+description: A D1-backed to-do list at /tasks — add, complete, edit, delete, and filters that work without JavaScript.
+---
+
+> Template: `app` · `vice add list-form` · Nav: Tasks (`/tasks`)
+
+A D1-backed to-do list: add, complete, edit, delete, and all/active/done filters. Server-validated with inline errors; filtering works as plain links with no JS.
+
+## What it adds
+
+- `pages/_tasks.ts` — shared rules, labels, `MAX_TEXT`
+- `pages/tasks.tsx` — the list page
+- `pages/tasks.server.ts` — loader + action
+- `pages/_tasks.test.tsx` — rules + render tests
+- `db/migrations/0001_tasks.sql` (renumbered past yours) and the Tasks line in `pages/_nav.ts` (`ListChecks` icon)
+
+## Customise
+
+Rename the page, fields and validation messages in `pages/_tasks.ts` — rules, labels and tests all read from that one file. Change which page is home, or link the list from it.
+
+## Gotchas
+
+- Forms post to `"/tasks"` and filter links point at `/tasks?filter=…` — the shell owns `/`, never point them back at `/`.
+- The `422 { errors: { text } }` shape is the contract. The edit Save button closes optimistically; on validation failure the 422 errors survive on the form, so reopening Edit shows them. Do not "fix" this into a pending-gated close.
+- The `Progress` bar remounts via `key` on every count change — ilha's morph does not resync `value` on non-input elements. Do not remove the key.
+- Controls render `disabled` until hydration (`mounted` atom); inputs keep `maxlength={MAX_TEXT}`, labels on every control, 44px tap targets.

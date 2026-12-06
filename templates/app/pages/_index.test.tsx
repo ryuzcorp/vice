@@ -15,6 +15,7 @@ test("the home page shows the brand name and description", async () => {
   expect(html).toContain(escapeText(appBrand.name));
   expect(html).toContain(escapeText(appBrand.description));
   expect(html).toContain("Nothing here yet");
+  expect(html).toContain('href="/settings"');
 });
 
 test("brand initials take the first letter or two", () => {

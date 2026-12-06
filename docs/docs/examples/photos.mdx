@@ -1,0 +1,23 @@
+---
+title: Photo upload
+description: Image uploads to R2 with a caption, served through a caching route into a newest-first D1 feed.
+---
+
+> Template: `app` · `vice add photos` · Requires: `passkeys` · Nav: Photos (`/photos`) · Bindings: R2 (`PHOTOS`)
+
+A photo-sharing page. Signed-in visitors upload images (JPEG, PNG, WebP, GIF or AVIF, up to 10 MB, with a caption); each upload stores the file in R2 and one row in D1, and the page shows a newest-first feed served through a caching image route. Signed-out visitors see the feed and a sign-in link; their uploads answer 403.
+
+## What it adds
+
+Applies `passkeys` first (uploads are gated on its sessions), then in one commit: `pages/photos.tsx`, `pages/photos.server.ts` (loader, gated upload action), `routes/photos/[key].ts` (image route), `db/migrations/0001_photos.sql` (renumbered past yours), the Photos nav line (`Camera` icon), and the `PHOTOS` R2 bucket in `void.config.ts`.
+
+## Customise
+
+Rewrite the page copy. Change the 10 MB cap or accepted types in `IMAGE_TYPES` — both checks run on the server, so update the magic-byte check to match. Point the sign-in link and 403 message at your own auth if you ever replace `passkeys`.
+
+## Gotchas
+
+- Size and type checks run on the server — the picker and `accept` list are conveniences, not security. A renamed script is rejected even when the browser claims it is an image.
+- Image URLs contain a random key per upload, so the route caches them for a year. Re-uploading the same picture creates a new URL.
+- If the `PHOTOS` binding is missing, the page shows a setup message and uploads answer 500 instead of crashing.
+- The image route only serves keys recorded in D1, so nobody can use it to probe other bucket contents.

@@ -2,13 +2,29 @@
 // defaults in one typed file. `voidPlugin()` reads it (edits need a dev
 // server restart) and the build emits `dist/ssr/wrangler.json`, from which
 // `vite.config.ts` (`emitCelloConfig`) derives the deploy-root
-// `dist/wrangler.json` that Outer deploys with cello.
+// `dist/wrangler.json` that ships to cello.
+import { theme } from "coatx/themes.stylex";
 import { defineConfig } from "void/config";
 
 // The brand in one place: `brand.json` at the repo root names the app, and
 // this head renders it into every page (title, meta, Open Graph, icons).
 // Edit brand.json to rebrand — never the generated outputs.
 import brand from "./brand.json";
+
+// coatx scopes its light/dark tokens with `theme(mode)` classes. The scope
+// is `<html>` itself, so the no-flash script below (which runs before the
+// body parses) can swap the mode before first paint. The classes are
+// deterministic per coatx version: bake the light default into `htmlAttrs`
+// and interpolate both modes into the script.
+const lightThemeClass = theme("light");
+const darkThemeClass = theme("dark");
+
+// No-flash theme restore: reads the saved mode (`vice-theme`, written by
+// `pages/_theme.ts`) and swaps the `theme()` classes on `<html>` before the
+// body parses. Falls back to the OS preference, matching `storedThemeMode`
+// / `resolveThemeMode`. Keep the classList logic identical to
+// `applyThemeMode` — this string is the only copy that runs before paint.
+const themeScript = `(function(){try{var L=${JSON.stringify(lightThemeClass)},D=${JSON.stringify(darkThemeClass)};var m=null;try{m=localStorage.getItem("vice-theme")}catch(e){}var dark=m==="dark"||(m!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;var keep=(dark?D:L).split(" "),drop=(dark?L:D).split(" ");for(var i=0;i<drop.length;i++){if(keep.indexOf(drop[i])<0)r.classList.remove(drop[i])}for(var j=0;j<keep.length;j++)r.classList.add(keep[j]);r.style.colorScheme=dark?"dark":"light"}catch(e){}})();`;
 
 export default defineConfig({
   // Document head for every page. Void's document shell adds none of these
@@ -20,7 +36,8 @@ export default defineConfig({
   head: {
     title: brand.name,
     titleTemplate: `%s | ${brand.name}`,
-    htmlAttrs: { lang: "en" },
+    htmlAttrs: { lang: "en", class: lightThemeClass },
+    script: [{ innerHTML: themeScript }],
     meta: [
       { charset: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -41,13 +58,13 @@ export default defineConfig({
     ],
   },
   cloudflare: {
-    // The Worker name cello serves the app as.
-    name: "outer-app",
-    // The app's D1 database, provisioned by Outer on first deploy. Read it
+    // The Worker name the app is served as.
+    name: "vice-app",
+    // The app's D1 database, provisioned on first deploy. Read it
     // in server modules with `env.DB` from `cloudflare:workers`.
     // `migrations_dir` is the repo folder `void db generate` writes and
-    // `void db migrate` (and dev-server startup) applies locally; Outer
-    // applies the committed files on deploy before the new code goes live.
+    // `void db migrate` (and dev-server startup) applies locally; the
+    // deploy applies the committed files before the new code goes live.
     d1_databases: [{ binding: "DB", database_name: "app-db", migrations_dir: "db/migrations" }],
     // outer:bindings — add_example inserts bindings above this line
   },

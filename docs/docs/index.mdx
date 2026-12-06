@@ -1,0 +1,35 @@
+---
+title: Introduction
+description: VICE — Void, Ilha, Cello and Effect, styled with StyleX + coatx. One opinionated stack from idea to deploy.
+---
+
+**VICE** is an opinionated web stack with four letters and one answer for styling:
+
+<div class="vice-letters">
+  <div class="vice-letter"><strong>V · Void</strong><span>Vite-based full-stack framework for Workers. One `void.config.ts` declares the Worker.</span></div>
+  <div class="vice-letter"><strong>I · Ilha</strong><span>Our island UI framework. Fine-grained reactivity, JSON-props islands, server-first.</span></div>
+  <div class="vice-letter"><strong>C · Cello</strong><span>Our self-hosted Workers-compatible runtime. It serves the built app.</span></div>
+  <div class="vice-letter"><strong>E · Effect</strong><span>Effect v4 for server logic — loaders, actions and routes that compose.</span></div>
+</div>
+
+Styling is **StyleX + [coatx](https://coatx.ilha.build)**: shadcn-style recipes returning plain class strings on [`@ilha/ui-sdk`](https://ui-sdk.dev/docs) headless parts, with app-specific styles in StyleX. No Tailwind, no daisyUI, no runtime CSS-in-JS.
+
+## Why one stack
+
+Choosing is the expensive part. VICE pins one framework per layer, one styling system, and one deploy shape — so agents and humans stop re-deciding and start shipping. Every VICE project has the same files in the same places, which means:
+
+- **Agents compose features.** Eight [examples](/examples) (`passkeys`, `photos`, `stripe-checkout`, …) apply onto either template with one command, and the apply engine is byte-for-byte deterministic.
+- **Docs are the contract.** `AGENTS.md` in every project, JSON mode on every CLI command, and an MCP server — the stack is built to be driven by tools.
+- **Deploy is boring.** The build emits a `dist/wrangler.json`; Cello serves it, Outer ships it, or `wrangler deploy` puts it on Cloudflare Workers.
+
+## Who uses it
+
+- **[Outer](https://outer.now)** — every Outer app starts as a VICE template and grows by applying VICE examples.
+- **Noite** — apps and docs sites on the same templates and deploy path.
+
+## Next steps
+
+- [Quick start](/quickstart) — scaffold your first app in a minute.
+- [Build it visually](/new) — pick a template and examples, copy the command.
+- [Browse the examples](/examples) — what each feature adds.
+- [CLI reference](/cli) — `create-vice`, `vice add`, JSON mode, MCP.

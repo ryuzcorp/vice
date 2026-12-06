@@ -6,24 +6,30 @@
 // examples. Copy them over when the site needs them.
 import Base from "../layouts/Base.astro";
 import { pageTitle, siteBrand } from "../lib/brand.ts";
+import { classes } from "../styles/layout.stylex.ts";
+import { badge } from "coatx/badge";
+import { card, cardContent, cardDescription, cardHeader, cardTitle } from "coatx/card";
+import { separator } from "coatx/separator";
+import { h1, lead, muted } from "coatx/typography";
 ---
 
 <Base title={pageTitle()} description={siteBrand.description}>
-  <div class="flex flex-col gap-6">
-    <section class="card bg-base-100 shadow-sm">
-      <div class="card-body items-center gap-3 py-12 text-center sm:py-16">
-        <h1 class="max-w-xl text-4xl leading-[1.05] font-extrabold tracking-tight sm:text-5xl">
-          {siteBrand.name}
-        </h1>
-        <p class="max-w-lg text-lg opacity-70">{siteBrand.description}</p>
+  <div class={classes.stack}>
+    <section class={card()}>
+      <div class={`${cardHeader()} ${classes.hero}`}>
+        <p class={badge({ variant: "secondary" })}>Coming soon</p>
+        <h1 class={h1()}>{siteBrand.name}</h1>
+        <p class={lead()}>{siteBrand.description}</p>
       </div>
     </section>
-    <section aria-label="Coming soon" class="card bg-base-100 shadow-sm">
-      <div class="card-body items-center gap-2 py-8 text-center">
-        <p role="status" class="text-lg font-medium">Nothing here yet</p>
-        <p class="max-w-xs text-sm opacity-70">
+    <div class={separator()} role="separator"></div>
+    <section aria-label="Coming soon" class={card()}>
+      <div class={`${cardContent()} ${classes.hero}`}>
+        <h2 class={cardTitle()}>Nothing here yet</h2>
+        <p class={cardDescription()}>
           This site is just getting started — check back soon to see what it becomes.
         </p>
+        <p class={muted()}>New posts will show up in the feed automatically.</p>
       </div>
     </section>
   </div>

@@ -1,0 +1,23 @@
+---
+title: Landing sections
+description: Marketing home page sections — hero, services, testimonial, FAQ and CTA — composing into one page.
+---
+
+> Template: `website` · `vice add landing`
+
+Five copyable sections: an accent-wash hero, a services grid, a testimonial, an FAQ, and a contact call-to-action. A `/landing` page composing all five ships with the example, so the result renders as soon as it is applied.
+
+## What it adds
+
+- `src/components/landing/*.astro` — the five section components
+- `src/pages/landing.astro` — the example page composing them
+
+## Customise
+
+Rewrite every word — the services, FAQ answers and hero headline are the previous site's copy, not yours. Point the hero buttons (`/blog`, `/about`) and the CTA link (`/contact`) at pages you actually have, or create those pages first. Make it the home page by moving the composition into `src/pages/index.astro`, replacing the shell's placeholder page.
+
+## Gotchas
+
+- The testimonial is a placeholder (`Placeholder Client — founder, Example Company`): replace the quote and the name before launch, never ship it.
+- The CTA links to `/contact`, which does not exist yet — point `contactHref` at a real page, or swap this section for the [newsletter](/examples/newsletter) form.
+- The FAQ assumes the CTA sits right below it; keep that order or reword the answers that point at it.

@@ -1,0 +1,48 @@
+---
+title: App template
+description: The interactive template — Void + Ilha + Effect + D1 + PWA. Pages are files, nav lives in one place, brand in one file.
+---
+
+The `app` template is for interactive apps: Void + Ilha + Effect, D1, islands, PWA.
+
+```bash
+bun create vice my-app --template app
+```
+
+## Layout
+
+```text
+my-app/
+  brand.json            # the brand in one place — rename/rebrand here
+  void.config.ts        # Worker name, head, bindings (from brand.json)
+  vite.config.ts        # voidPlugin + emitCelloConfig → dist/wrangler.json
+  db/migrations/        # one SQL file per change, never edit an applied one
+  middleware/01-not-found.ts
+  pages/
+    _nav.ts             # the nav in one place (header, sidebar, phone tab bar)
+    _brand.ts           # reads brand.json; initials + contrast helpers
+    _pwa.ts             # service-worker registration + install prompt
+    layout.tsx          # wraps every page
+    app.css             # StyleX output (coatx classes + compiled styles)
+    index.tsx           # → /
+    index.server.ts     # loader + action for /
+    settings.tsx / settings.server.ts
+    *.island.tsx        # hydrating islands (JSON props only)
+  scripts/brand.mjs     # draws public/favicon.svg from brand.json
+```
+
+## Conventions
+
+- **Routes are files.** `pages/<route>.tsx` + `pages/<route>.server.ts` (loader + action). `_`-prefixed files are helpers, never routes. List each page in `pages/_nav.ts` with a Lucide icon so it shows up in the header, sidebar and phone tab bar.
+- **Forms post intents.** One action per page; an `intent` field tells forms apart; filters are plain links so they work without JavaScript. The `list-form` example is the pattern.
+- **Data reads `env.DB`.** Add `db/migrations/0001_<what>.sql` (renumbered past the highest, never reused) and keep any `CREATE TABLE IF NOT EXISTS` backstop in sync with it.
+- **Brand once.** Edit `brand.json`; never the generated favicon/head outputs. The accent flows into coatx tokens — see [Styling](/stack/styling).
+
+## Checks
+
+```bash
+bun run dev      # vite
+bun run check    # typecheck + lint + fmt:check + test
+bun run build    # → dist/ + dist/wrangler.json
+bun run preview  # vite preview
+```

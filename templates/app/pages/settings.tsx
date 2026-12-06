@@ -1,84 +1,110 @@
+import { SegmentedControl, SegmentedControlItem } from "@ilha/ui-sdk/segmented-control";
+import * as stylex from "@stylexjs/stylex";
+import { button } from "coatx/button";
+import { card, cardContent, cardDescription, cardHeader, cardTitle } from "coatx/card";
+import { segmentedControl, segmentedControlItem } from "coatx/segmented-control";
+import { colors } from "coatx/tokens.stylex";
 import { atom, watch } from "ilha";
 
 import { installApp, installReady, onInstallReady } from "./_pwa.ts";
 import { appBrand } from "./_brand.ts";
+import { applyThemeMode, storedThemeMode, THEME_STORAGE_KEY, type AppThemeMode } from "./_theme.ts";
 
-type ThemeMode = "system" | "light" | "dark";
+// Page chrome in StyleX (stack, page title); surfaces and controls are coatx.
+const styles = stylex.create({
+  stack: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "1rem",
+  },
+  title: {
+    margin: 0,
+    fontSize: "1.5rem",
+    lineHeight: 1.25,
+    fontWeight: 700,
+    letterSpacing: "-0.01em",
+    color: colors.foreground,
+  },
+  aboutName: {
+    margin: 0,
+    fontSize: "1.125rem",
+    fontWeight: 600,
+    color: colors.foreground,
+  },
+});
 
-const MODES: readonly { value: ThemeMode; label: string }[] = [
+const MODES: readonly { value: AppThemeMode; label: string }[] = [
   { value: "system", label: "System" },
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
 ];
 
-function storedMode(): ThemeMode {
-  try {
-    const saved = window.localStorage.getItem("theme");
-    return saved === "light" || saved === "dark" || saved === "system" ? saved : "system";
-  } catch {
-    // Storage blocked (private mode, denied cookies): follow the OS.
-    return "system";
-  }
-}
-
-// Apply the mode to daisyUI: an explicit `light`/`dark` wins, `system`
-// follows the OS preference. Runs in the browser only.
-function applyMode(mode: ThemeMode) {
-  const dark =
-    mode === "dark" ||
-    (mode === "system" && window.matchMedia?.("(prefers-color-scheme: dark)").matches === true);
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
-}
-
-function ThemeControl() {
-  const mode = atom<ThemeMode>("system");
-  const mounted = atom(false);
+// The appearance picker: a segmented control with one segment per mode,
+// styled with the coatx segmented-control recipe. Controlled: the checked
+// segment follows the `mode` atom, and picking a segment persists the choice
+// and swaps the `theme()` classes on `<html>` (see `_theme.ts`). The server
+// renders the `system` default; the client restores the stored mode after
+// hydration — same as every other atom-backed control.
+function AppearanceControl() {
+  const mode = atom<AppThemeMode>("system");
   watch.once(() => {
     if (typeof window === "undefined") {
       return;
     }
-    mode.set(storedMode());
-    applyMode(mode());
-    mounted.set(true);
+    mode.set(storedThemeMode());
+    applyThemeMode(mode());
     const media = window.matchMedia?.("(prefers-color-scheme: dark)");
     const follow = () => {
       if (mode() === "system") {
-        applyMode("system");
+        applyThemeMode("system");
       }
     };
     media?.addEventListener("change", follow);
     return () => media?.removeEventListener("change", follow);
   });
 
-  function choose(next: ThemeMode) {
+  function choose(next: AppThemeMode | null) {
+    if (next !== "system" && next !== "light" && next !== "dark") {
+      return;
+    }
     mode.set(next);
     try {
-      window.localStorage.setItem("theme", next);
+      window.localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {
       // Persistence unavailable; the document theme still applies.
     }
-    applyMode(next);
+    applyThemeMode(next);
   }
 
   return (
-    <div class="flex flex-col gap-2">
-      <h2 class="card-title text-xl">Appearance</h2>
-      <div role="group" aria-label="Theme" class="join">
-        {MODES.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            disabled={!mounted()}
-            aria-pressed={mode() === option.value}
-            onclick={() => choose(option.value)}
-            class={`btn join-item ${mode() === option.value ? "btn-primary" : "btn-ghost"}`}
-          >
-            {option.label}
-          </button>
-        ))}
+    <section aria-labelledby="appearance-heading" class={card()}>
+      <div class={cardHeader()}>
+        <h2 id="appearance-heading" class={cardTitle()}>
+          Appearance
+        </h2>
+        <p class={cardDescription()}>
+          System follows your phone or computer. Saved on this device.
+        </p>
       </div>
-      <p class="text-sm opacity-70">System follows your phone or computer. Saved on this device.</p>
-    </div>
+      <div class={cardContent()}>
+        <SegmentedControl
+          aria-label="Theme"
+          value={mode()}
+          onValueChange={(next) => choose(next)}
+          class={segmentedControl()}
+        >
+          {MODES.map((option) => (
+            <SegmentedControlItem
+              key={option.value}
+              value={option.value}
+              class={(state) => segmentedControlItem({ checked: state.checked })}
+            >
+              {option.label}
+            </SegmentedControlItem>
+          ))}
+        </SegmentedControl>
+      </div>
+    </section>
   );
 }
 
@@ -100,29 +126,31 @@ function InstallControl() {
     return null;
   }
   return (
-    <section class="card bg-base-100 shadow-sm">
-      <div class="card-body gap-2">
-        <h2 class="card-title text-xl">Install</h2>
-        <div>
-          <button
-            type="button"
-            disabled={busy()}
-            onclick={async () => {
-              busy.set(true);
-              try {
-                await installApp();
-              } finally {
-                busy.set(false);
-              }
-            }}
-            class="btn btn-primary"
-          >
-            {busy() ? "Installing…" : "Install app"}
-          </button>
-        </div>
-        <p class="text-sm opacity-70">
+    <section aria-labelledby="install-heading" class={card()}>
+      <div class={cardHeader()}>
+        <h2 id="install-heading" class={cardTitle()}>
+          Install
+        </h2>
+        <p class={cardDescription()}>
           Adds {appBrand.name} to your home screen for offline starts.
         </p>
+      </div>
+      <div class={cardContent()}>
+        <button
+          type="button"
+          disabled={busy()}
+          onclick={async () => {
+            busy.set(true);
+            try {
+              await installApp();
+            } finally {
+              busy.set(false);
+            }
+          }}
+          class={button()}
+        >
+          {busy() ? "Installing…" : "Install app"}
+        </button>
       </div>
     </section>
   );
@@ -130,19 +158,19 @@ function InstallControl() {
 
 export default function Settings() {
   return (
-    <div class="flex flex-col gap-4">
-      <h1 class="card-title text-2xl">Settings</h1>
-      <section class="card bg-base-100 shadow-sm">
-        <div class="card-body">
-          <ThemeControl />
-        </div>
-      </section>
+    <div class={stylex.attrs(styles.stack).class}>
+      <h1 class={stylex.attrs(styles.title).class}>Settings</h1>
+      <AppearanceControl />
       <InstallControl />
-      <section class="card bg-base-100 shadow-sm">
-        <div class="card-body gap-2">
-          <h2 class="card-title text-xl">About</h2>
-          <p class="text-lg font-medium">{appBrand.name}</p>
-          <p class="text-sm opacity-70">{appBrand.description}</p>
+      <section aria-labelledby="about-heading" class={card()}>
+        <div class={cardHeader()}>
+          <h2 id="about-heading" class={cardTitle()}>
+            About
+          </h2>
+        </div>
+        <div class={cardContent()}>
+          <p class={stylex.attrs(styles.aboutName).class}>{appBrand.name}</p>
+          <p class={cardDescription()}>{appBrand.description}</p>
         </div>
       </section>
     </div>

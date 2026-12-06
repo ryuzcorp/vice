@@ -1,15 +1,14 @@
-# Outer Website
+# VICE Website
 
-An [Outer](https://outer.now) website template: prerendered
+A [VICE](https://github.com/ryuzcorp/vice) website template: prerendered
 [Astro](https://astro.build) pages with [Ilha](https://ilha.build) islands,
-deployed the [Void](https://void.cloud) way on cello.
+styled with [coatx](https://coatx.ilha.build) recipes on
+[@ilha/ui-sdk](https://github.com/ilhajs/ilha) headless parts, deployed the
+[Void](https://void.cloud) way on cello.
 
-Every site starts as a copy of this repo (Outer’s `create_app` tool with
-`template: "website"`). Agents change code with Outer’s `commit` tool —
-there is no `git push to deploy`. Outer builds (`bun install` +
-`bun run build`) and deploys the result to cello; the tool call returns
-`success` plus the URL, `failed` plus the log tail, or `blocked` plus the
-offending lines to fix.
+Every site starts as a copy of this template. Agents change code with file
+edits — there is no `git push to deploy`. The host builds (`bun install` +
+`bun run build`) and deploys the result to cello.
 
 Pick this template for content sites: landing pages, portfolios, blogs,
 event pages. Pick the `app` template for anything with accounts, live
@@ -33,6 +32,10 @@ favicon + link-preview card (regenerated from it at config load — never
 commit `public/favicon.svg` or `public/og.svg`). Edit it to rebrand; run
 `bun run build` so the icons pick it up.
 
+The accent becomes the coatx `primary`/`ring` token via `themeStyle()`
+(see `src/layouts/Base.astro`); light/dark comes from coatx `theme(mode)`,
+toggled by the `ThemeToggle` island and persisted to `localStorage`.
+
 ## Pages
 
 - `src/pages/index.astro` — the `/` page: a branded landing with a neutral
@@ -42,10 +45,29 @@ commit `public/favicon.svg` or `public/og.svg`). Edit it to rebrand; run
   sitemap, prerendered (set `SITE_URL` when the site has its own domain).
   The `blog` example fills them with posts.
 - `src/islands/` — interactive Ilha components, hydrated with `client:*`.
+  `ThemeToggle` flips the coatx theme; `MobileNav` is the phone-size menu.
 - `src/layouts/Base.astro` — wraps every page: brand head tags (charset
   and viewport first), header with the brand mark, footer.
-- `src/styles/global.css` — Tailwind + daisyUI (`light` by default, `dark`
-  for `prefers-color-scheme`); the accent becomes the primary color.
+- `src/styles/global.css` — the ui-sdk functional base (hidden-part rules;
+  `@ui-sdk/core` 0.1.0-beta.23 bundles its default look into `web.css`, so
+  we don't import it) + `coatx/styles.css` plus a minimal reset. All layout
+  styling is StyleX in `src/styles/layout.stylex.ts`, compiled by
+  `@stylexjs/unplugin` (`useLayers: true` — see `docs-notes.md`).
+
+## Styling rules
+
+coatx recipes first, StyleX for layout, never Tailwind:
+
+- One coatx recipe class per element: `class={button({ variant: "outline" })}`,
+  `class={card()}`, `class={badge()}`, `class={separator()}`,
+  typography (`h1()`, `lead()`, `muted()`), `navigation-menu*` for the
+  desktop nav, `menu*` on `@ilha/ui-sdk` parts for the mobile menu.
+- App-specific layout goes in `src/styles/*.stylex.ts` via `stylex.create`
+  (see `layout.stylex.ts`); `.astro` files use the exported plain class
+  strings, never `stylex.props` directly.
+- Brand tokens arrive as `themeStyle()` overrides on the themed root;
+  `theme("light")` / `theme("dark")` scope the mode. Never hardcode a
+  second palette.
 
 ## Content
 
@@ -64,20 +86,23 @@ migrations_dir: "db/migrations" }]` inside `cloudflare:` — see the
 binding in a server route with `env.DB` from `cloudflare:workers`. Never
 edit an applied migration — add a new one with `void db generate`.
 
-Secrets: set them as env vars on the site (Outer passes them to the build
-and the fleet), never in `void.config.ts`.
+Secrets: set them as env vars on the site (the host passes them to the
+build and the fleet), never in `void.config.ts`.
 
 ## Stack
 
-| Piece               | Version |
-| ------------------- | ------- |
-| astro               | ^7      |
-| ilha                | ^0.17.1 |
-| @ilha/astro         | ^0.4.5  |
-| @astrojs/cloudflare | ^14     |
-| void                | ^1.12.2 |
-| daisyUI             | ^5      |
-| effect              | ^4      |
+| Piece              | Version       |
+| ------------------ | ------------- |
+| astro              | ^7            |
+| ilha               | ^0.17.2       |
+| @ilha/astro        | ^0.4.5        |
+| @ilha/ui-sdk       | 0.1.0-beta.1  |
+| @ui-sdk/core       | 0.1.0-beta.23 |
+| @stylexjs/stylex   | ^0.19.2       |
+| @stylexjs/unplugin | ^0.19.2       |
+| void               | ^1.13.1       |
+| coatx              | ^0.1.0-beta.2 |
+| effect             | ^4            |
 
 ## License
 

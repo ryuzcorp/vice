@@ -1,6 +1,7 @@
 import { atom, watch } from "ilha";
 
 import { readStoredTheme, resolveTheme, writeStoredTheme } from "../lib/theme.ts";
+import { button } from "coatx/button";
 
 // `window.localStorage` itself can throw (storage blocked by browser
 // policy), before the guarded read/write helpers run. Without storage the
@@ -13,6 +14,34 @@ function storage(): Storage | null {
   }
 }
 
+// The themed root carries both mode class lists in its own data attributes
+// (coatx hashes them at build time), so the toggle swaps classes without
+// knowing their values — mirroring the pre-paint script in `Base.astro`.
+function themedRoot(): HTMLElement | null {
+  if (typeof document === "undefined") {
+    return null;
+  }
+  return document.getElementById("vice-root");
+}
+
+function applyMode(mode: "light" | "dark"): void {
+  const root = themedRoot();
+  if (!root) {
+    return;
+  }
+  const light = (root.dataset.themeLight ?? "").split(" ").filter(Boolean);
+  const dark = (root.dataset.themeDark ?? "").split(" ").filter(Boolean);
+  const remove = mode === "dark" ? light : dark;
+  const add = mode === "dark" ? dark : light;
+  for (const name of remove) {
+    root.classList.remove(name);
+  }
+  for (const name of add) {
+    root.classList.add(name);
+  }
+  root.dataset.mode = mode;
+}
+
 function SunIcon() {
   return (
     <svg
@@ -22,7 +51,8 @@ function SunIcon() {
       stroke="currentColor"
       stroke-width="1.8"
       stroke-linecap="round"
-      class="h-5 w-5"
+      width="20"
+      height="20"
     >
       <circle cx="12" cy="12" r="4" />
       <path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
@@ -40,7 +70,8 @@ function MoonIcon() {
       stroke-width="1.8"
       stroke-linecap="round"
       stroke-linejoin="round"
-      class="h-5 w-5"
+      width="20"
+      height="20"
     >
       <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
     </svg>
@@ -48,9 +79,9 @@ function MoonIcon() {
 }
 
 // A theme toggle island: reads the saved theme after mount (never during
-// server render — `localStorage` doesn't exist there) and flips the
-// daisyUI theme between `light` and `dark`. An icon, not a word: the
-// `aria-label` names the action for assistive tech.
+// server render — `localStorage` doesn't exist there) and flips the coatx
+// theme between `light` and `dark`. An icon, not a word: the `aria-label`
+// names the action for assistive tech.
 export default function ThemeToggle() {
   const theme = atom("light");
   const mounted = atom(false);
@@ -62,14 +93,14 @@ export default function ThemeToggle() {
     const prefersDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
     const effective = resolveTheme(readStoredTheme(storage()), prefersDark);
     theme.set(effective);
-    document.documentElement.dataset.theme = effective;
+    applyMode(effective);
   });
 
   function toggle() {
     const next = theme() === "light" ? "dark" : "light";
     theme.set(next);
     if (typeof window !== "undefined" && typeof document !== "undefined") {
-      document.documentElement.dataset.theme = next;
+      applyMode(next);
       writeStoredTheme(storage(), next);
     }
   }
@@ -80,7 +111,7 @@ export default function ThemeToggle() {
       type="button"
       onclick={toggle}
       disabled={!mounted()}
-      class="btn btn-ghost btn-square min-h-11 min-w-11"
+      class={button({ variant: "ghost", size: "icon" })}
       aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
       title={dark ? "Light theme" : "Dark theme"}
     >

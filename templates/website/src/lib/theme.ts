@@ -6,7 +6,7 @@ export type Theme = "light" | "dark";
 // The effective theme: a saved "light"/"dark" wins; otherwise the OS
 // preference decides. The toggle starts from this (not from a hardcoded
 // "light") so its first click always switches — with no saved theme on a
-// dark-mode OS, daisyUI already renders dark.
+// dark-mode OS, the page already renders dark.
 export function resolveTheme(saved: unknown, prefersDark: boolean): Theme {
   if (saved === "light" || saved === "dark") {
     return saved;

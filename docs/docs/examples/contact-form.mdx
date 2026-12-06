@@ -1,0 +1,31 @@
+---
+title: Contact form
+description: A public contact form at /contact that saves to D1, notifies the owner, and lands on a thank-you state.
+---
+
+> Template: `app` · `vice add contact-form` · Nav: Contact (`/contact`)
+
+A public contact form: name, email and message save a row to D1, then the server notifies the app's owner and subscribed collaborators. Server-validated with inline errors; a successful send flips the page to a thank-you state.
+
+## What it adds
+
+- `pages/_contact.ts` — shared rules (`MAX_…` limits live here)
+- `pages/contact.tsx` — the form page
+- `pages/contact.server.ts` — loader + action
+- `pages/_contact.test.tsx` — rules + render tests
+- `db/migrations/0001_contact.sql` (renumbered past yours) and the Contact line in `pages/_nav.ts` (`Mail` icon)
+
+## The notify call
+
+The action inserts the message first — the D1 row is the record — then POSTs to the platform-provided notify endpoint with its bearer token (those Worker env vars arrive on every deploy; never set them as secrets and never commit them). Recipients are never caller-controlled. The notification is best effort: a failed send never fails the submission, because the message is already saved.
+
+## Customise
+
+Change the fields and validation messages in `pages/_contact.ts`, the visible labels in `pages/contact.tsx`, and the expected messages in `pages/_contact.test.tsx` — the tests pin the exact wording, so a message changed only in `_contact.ts` fails them. Change the notify subject and text in `pages/contact.server.ts` (one line — the endpoint refuses control characters). The thank-you state keys off the form's `wasSuccessful`.
+
+## Gotchas
+
+- Forms post to `"/contact"` — the shell owns `/`, never point them back at `/`.
+- The `CREATE TABLE IF NOT EXISTS contact` backstop in `contact.server.ts` is for preview renders that run no migrations. Keep it in sync with the migration file; never put app state in module scope.
+- The `422 { errors }` shape is the contract: return anything else and inline errors stop rendering.
+- Controls render `disabled` until hydration (`mounted` atom). Inputs keep `maxlength={MAX_…}` mirroring the rule, labels on every control, 44px (`min-h-11`) tap targets.

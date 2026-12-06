@@ -3,9 +3,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import cloudflare from "@astrojs/cloudflare";
+import { vite as stylexVite } from "@stylexjs/unplugin";
 import { defineConfig } from "astro/config";
 import ilha from "@ilha/astro";
-import tailwindcss from "@tailwindcss/vite";
 import { voidPlugin } from "void";
 
 import { writeBrandAssets } from "./scripts/brand.mjs";
@@ -167,10 +167,17 @@ const emitCelloConfig = () => ({
 // declare a SESSION KV namespace the site never uses; if the site needs
 // sessions later, drop this and declare the KV namespace in
 // `void.config.ts`.
-// `prerenderEnvironment: "node"` renders the static pages with Node at
-// build time instead of booting workerd: Outer's build sandbox can't run
-// workerd (the build hangs at "prerendering static routes"). Server routes
-// (`prerender = false`) still run in the Worker runtime as usual.
+// Prerendering splits by command. Builds use `"node"`: Outer's build
+// sandbox can't run workerd (the build hangs at "prerendering static
+// routes"). Dev uses `"workerd"`: Void's generated `src/middleware.ts`
+// (the `/__void` dev-trigger interceptor, written on every dev start)
+// statically imports `cloudflare:workers`, which only resolves when the
+// workerd runtime backs the render — under `"node"`, dev 500s on every
+// page with `Failed to load url cloudflare:workers` (void 1.12–1.13,
+// `@astrojs/cloudflare` 14; reproducible on the untouched template).
+// Server routes (`prerender = false`) run in the Worker runtime as usual
+// either way. (`astro dev` sets `NODE_ENV=development`, `astro build`
+// sets `production`, so this tracks the command, not user env.)
 // `build.format: "file"` writes `blog.html` and `blog/hello.html` (not
 // `blog/index.html`), and `trailingSlash: "never"` keeps every link and
 // route on the no-slash spelling. Outer's runtime serves `/blog` from
@@ -180,10 +187,21 @@ export default defineConfig({
   trailingSlash: "never",
   build: { format: "file" },
   session: false,
-  adapter: cloudflare({ configPath: "./.void-wrangler.jsonc", prerenderEnvironment: "node" }),
+  adapter: cloudflare({
+    configPath: "./.void-wrangler.jsonc",
+    prerenderEnvironment: process.env.NODE_ENV === "production" ? "node" : "workerd",
+  }),
   integrations: [ilha(), emitCelloConfig()],
   vite: {
-    plugins: [voidPlugin(), tailwindcss()],
+    // App styles compile with StyleX (`useLayers: true` joins coatx's
+    // `priority1..7` layers — see templates/website/docs-notes.md). The
+    // plugin transforms every imported `.ts`/`.tsx` module, so layout
+    // styles live in `src/styles/*.stylex.ts` (not in `.astro`
+    // frontmatter) and islands are transformed like any other module.
+    plugins: [
+      voidPlugin(),
+      stylexVite({ dev: process.env.NODE_ENV !== "production", useLayers: true }),
+    ],
     build: {
       // No sourcemaps in production builds: cello uploads all of dist/,
       // so maps would ship to every deploy for no benefit.

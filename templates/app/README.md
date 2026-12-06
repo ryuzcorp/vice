@@ -1,30 +1,25 @@
-# Outer App
+# Vice App
 
-An [Outer](https://outer.now) app template: server-rendered
-[Ilha](https://ilha.build) pages on [Void](https://void.cloud), built with
-Vite and served by cello.
+A [VICE](https://vice.ryuz.eu) app: server-rendered [Ilha](https://ilha.build)
+pages on [Void](https://void.cloud), built with Vite and served by cello.
 
-Every app starts as a copy of this repo (Outer’s `create_app` tool).
-Agents change code with Outer’s `commit` tool — there is no `git push to
-deploy`. Outer builds (`bun install` + `bun run build`) and deploys the
-result to cello; the tool call returns `success` plus the URL, `failed`
-plus the log tail, or `blocked` plus the offending lines to fix.
-
-## Local development
+Every VICE app starts as a copy of this template. Local shell:
 
 ```sh
 bun install
-bun run dev        # Vite dev server on http://localhost:5173
-bun run fmt        # format with oxfmt
+bun run dev        # Vite dev server
 bun run check      # typecheck + lint + format check + tests
 bun run build      # production build: dist/ + dist/wrangler.json
+bun run preview    # serve the production build locally
+bun run fmt        # format with oxfmt
 ```
 
 ## Brand
 
 `brand.json` at the repo root is the one place that names the app. The
 build renders it into the document head, the PWA manifest, the header and
-footer, and the favicon (regenerated from it at config load — never commit
+footer, the `primary`/`ring` coatx tokens (see `pages/_theme.ts`), and the
+favicon (regenerated from it at config load — never commit
 `public/favicon.svg` or icon PNGs). Edit it to rebrand; run
 `bun run build` so the icons and manifest pick it up.
 
@@ -38,23 +33,45 @@ footer, and the favicon (regenerated from it at config load — never commit
 - `middleware/01.not-found.ts` — the 404 page for unknown URLs (a
   middleware rewrite, so dev component sources keep serving).
 - `pages/layout.tsx` — wraps every page: brand header, desktop nav, phone
-  bottom tab bar (clears the Free `outer.now` badge via
-  `--outer-badge-space`), tablet footer with the copyright line.
-- `pages/app.css` — Tailwind + daisyUI (`light` by default, `dark` for
-  `prefers-color-scheme`); the accent becomes the primary color.
-- `void.config.ts` — the Worker: name, compatibility date, document
-  `head` (rendered from `brand.json`: title, meta, Open Graph tags, PWA
-  icon links, theme color), bindings.
+  bottom tab bar, tablet footer. Imports the stylesheets in cascade order
+  (`ui-sdk-layer.css`, `coatx/styles.css`, `app.css`); layout itself is
+  `stylex.create` blocks.
+- `pages/_theme.ts` — theme modes, persistence, and the runtime swap of the
+  `theme()` classes on `<html>`; `brandThemeStyle()` scopes the brand accent.
+- `pages/app.css` — document defaults only (font, overscroll canvas, focus,
+  reduced motion). Never add component styles here; never Tailwind.
+- `void.config.ts` — the Worker: name, document `head` (rendered from
+  `brand.json`, plus the no-flash theme script), bindings.
 
-## PWA
+## Styling
 
-Every app is installable on phones by default. `vite-plugin-pwa`
-(`registerType: 'autoUpdate'`, `generateSW`) owns the manifest, the service
-worker, and all icons: they build into `dist/client/` (`/manifest.webmanifest`,
-`/sw.js`) from the brand icon, which the build regenerates from
-`brand.json` — no committed icon files. The service worker
-precaches only hashed client assets + icons; navigations always go to the
-network, so reloads show fresh D1 data. Rename the app in `brand.json`.
+coatx recipes first, StyleX for layout, never Tailwind:
+
+- One recipe class per part: `class={button({ variant: "outline" })}`.
+  Component surfaces (`card`, `button`, `segmented-control`, …) always come
+  from a coatx recipe — never hand-rolled StyleX for what a recipe covers.
+- Headless behavior comes from `@ilha/ui-sdk` parts (`SegmentedControl`,
+  `Switch`, …). Static recipe strings keep server HTML and the hydrated DOM
+  in sync; `class={(state) => …}` callbacks stay available for state-driven
+  variants. See https://coatx.ilha.build and https://ui-sdk.dev/docs.
+- App-specific layout lives in small `stylex.create` blocks next to the
+  markup, spread with `{...stylex.attrs(styles.x)}` or merged via the
+  recipe's `class` option. Import tokens from `coatx/tokens.stylex` (e.g.
+  `colors.background`) instead of hardcoding palette values.
+- `theme(mode)` scopes light/dark to `<html>`; `themeStyle()` carries the
+  brand accent. Dark mode is the `"dark"` side — there is no media-query
+  mode. See `pages/_theme.ts` and `docs-notes.md`.
+- CSS cascade: `@ui-sdk/core` base (`pages/ui-sdk-layer.css`, vendored —
+  the pinned core has no `layer.css` yet) → `coatx/styles.css` →
+  app StyleX atoms (same `priority*` layers, loaded last so the app wins
+  ties). Keep that import order in `layout.tsx`.
+
+## Effect
+
+`effect` is the async story: use it in server modules (loaders, actions,
+migrations-time scripts) for typed errors, retries, and resource handling —
+never for client interactivity (Ilha atoms own that). Keep `Effect` at the
+server boundary: run it and return plain data the page can render.
 
 ## Bindings
 
@@ -64,25 +81,28 @@ its migration. Run `bun run build` after editing bindings (they are read
 from the built config):
 
 ```ts
-d1_databases: [{ binding: "DB", database_name: "app-db" }],
+d1_databases: [{ binding: "DB", database_name: "app-db" }];
 ```
 
-The platform provisions the database per app on first deploy. Outer applies
-the committed `db/migrations/` files on deploy before the new code goes
+The platform provisions the database per app on first deploy. The deploy
+applies the committed `db/migrations/` files before the new code goes
 live — never edit an applied migration, add a new one. Read the binding in
 a server module with `env` from `cloudflare:workers`.
 
-Secrets: set them as env vars on the app (Outer passes them to the build
-and the fleet), never in `void.config.ts`.
+Secrets: set them as env vars on the app (the deploy passes them to the
+build and the fleet), never in `void.config.ts`.
 
 ## Stack
 
 | Piece             | Version          |
 | ----------------- | ---------------- |
-| ilha / @ilha/void | ^0.17.1 / ^0.1.9 |
-| void              | ^1.12.2          |
-| daisyUI           | ^5               |
-| effect            | ^4               |
+| ilha / @ilha/void | ^0.17.2 / ^0.1.9 |
+| void              | ^1.13.1          |
+| coatx             | ^0.1.0-beta.2    |
+| @ilha/ui-sdk      | 0.1.0-beta.1     |
+| @ui-sdk/core      | 0.1.0-beta.23    |
+| @stylexjs         | ^0.19.2          |
+| effect            | ^4.2.0           |
 | vite              | ^8               |
 | vite-plugin-pwa   | ^2               |
 

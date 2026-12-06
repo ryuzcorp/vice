@@ -1,1 +1,14 @@
-{"name":"outer-templates","private":true,"type":"module","scripts":{"check-examples":"bun scripts/check-examples.ts","test":"bun test scripts/apply-example.test.ts"}}
+{
+  "name": "vice",
+  "private": true,
+  "scripts": {
+    "build": "bun packages/create-vice/build.ts",
+    "check": "bun run build && bun run test",
+    "check-examples": "bun scripts/check-examples.ts",
+    "test": "bun test scripts/ packages/create-vice/tests/"
+  },
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ]
+}

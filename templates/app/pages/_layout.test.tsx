@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { renderHtml } from "ilha/test";
 
 import { NAV } from "./_nav.ts";
+import { appBrand } from "./_brand.ts";
 import Layout from "./layout.tsx";
 
 // The header, sidebar, and phone tab bar render the same NAV as siblings,
@@ -26,6 +27,9 @@ test("the layout renders every nav list with unique keys", async () => {
     for (const { href } of NAV) {
       expect(html).toContain(`href="${href}"`);
     }
+    // The brand accent scopes onto the layout root as coatx primary/ring
+    // overrides, so rebranding stays a `brand.json` edit.
+    expect(html).toContain(appBrand.accent);
   } finally {
     console.warn = origWarn;
   }

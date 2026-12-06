@@ -36,3 +36,14 @@ jobs:
         run: |
           bun install
           bun run check-examples
+      - name: create-vice
+        run: |
+          bun run check
+          cd packages/create-vice
+          bun run check
+      - name: docs
+        run: |
+          cd docs
+          bun install --frozen-lockfile
+          bun run validate
+          bun run build

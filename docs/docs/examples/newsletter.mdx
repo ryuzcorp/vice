@@ -1,0 +1,27 @@
+---
+title: Newsletter signup
+description: Email signup island with a D1-backed API route, a subscribe page, migration, and tests.
+---
+
+> Template: `website` · `vice add newsletter` · Bindings: D1 (`DB` / `site-db`)
+
+An email signup: a `NewsletterForm` island, one shared validator, a D1-backed `/api/newsletter` route, a `/subscribe` page rendering the form, a migration, and tests.
+
+## What it adds
+
+- `src/islands/NewsletterForm.tsx` — the form island
+- `src/lib/newsletter.ts` — all wording lives here, never separately in island and route
+- `src/pages/api/newsletter.ts` — the D1-backed route
+- `src/pages/subscribe.astro`, `src/newsletter.test.tsx`
+- `db/migrations/0001_newsletter.sql` (renumbered past yours) plus the D1 binding in `void.config.ts` (`DB` / `site-db`), which the shell omits
+
+## Customise
+
+Rewrite the form copy and success message in `src/lib/newsletter.ts`. Render the form where you want signups (`<NewsletterForm client:load />` from a page one level under `src/pages/`). Make `/subscribe` the linked page, or move the form onto your home page.
+
+## Gotchas
+
+- Without the D1 binding the route has no database: `env.DB` is undefined and subscribes fail. The binding step is required, not optional.
+- Island props are JSON only; the button stays disabled until hydration, so a submit can never fall back to a GET that leaks the address into history and logs.
+- The route only stores the address behind a same-origin check — before sending mail, confirm it with double opt-in. Never bulk-send to stored addresses unverified.
+- An address already on the list still answers success: confirming a signup must not reveal who signed up.

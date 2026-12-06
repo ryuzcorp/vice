@@ -1,0 +1,61 @@
+---
+title: Styling
+description: StyleX + coatx on @ilha/ui-sdk parts. Class strings, one CSS order, brand tokens from brand.json, light and dark.
+---
+
+VICE styling is **StyleX + [coatx](https://coatx.ilha.build)** (`coatx@^0.1.0-beta.2`, `@stylexjs/stylex` + `@stylexjs/unplugin@^0.19.2`). No Tailwind, no daisyUI. Recipes return plain class strings; app-specific styles compile with the StyleX plugin.
+
+```tsx
+import { button } from "coatx/button";
+
+<button type="submit" class={button({ variant: "outline" })}>
+  Save
+</button>;
+```
+
+In Ilha JSX the attribute is `class`. (React uses `className`; Vue `:class`; the string is the same everywhere.)
+
+## The CSS order
+
+Three layers, always in this order:
+
+```tsx
+import "@ui-sdk/core/layer.css";
+import "coatx/styles.css";
+import "./app.css"; // your StyleX output
+```
+
+The ui-sdk layer sits below coatx, and your compiled StyleX sits above. Do not import `@ui-sdk/core/web.css` — coatx replaces that default look. The StyleX plugin runs with `useLayers: true` so shared priority layers keep the cascade correct.
+
+## Headless parts
+
+Style [`@ilha/ui-sdk`](https://ui-sdk.dev/docs) parts with one static recipe class per part — parts carry `data-*` state attributes, and coatx responds to them with no wiring:
+
+```tsx
+import { Switch, SwitchThumb } from "@ilha/ui-sdk/switch";
+import { switchRoot, switchThumb } from "coatx/switch";
+
+<Switch aria-label="Airplane mode" class={switchRoot()}>
+  <SwitchThumb class={switchThumb()} />
+</Switch>;
+```
+
+Full pairing reference: [coatx headless-ui](https://coatx.ilha.build/headless-ui).
+
+## Brand and dark mode
+
+The brand lives in `brand.json` (`name`, `description`, `accent`, …). The accent becomes coatx tokens via `themeStyle()` / `themeVars()` from `coatx/themes.stylex`, and light/dark via the `theme(mode)` scoping class:
+
+```tsx
+import { theme, themeStyle } from "coatx/themes.stylex";
+
+<div class={theme("light")} style={themeStyle({ colors: { primary: brand.accent } })}>
+  {/* ...entire app... */}
+</div>;
+```
+
+`theme("dark")` can scope a subtree (a dark card on a light page), and `brand.json` rebrands without touching generated outputs. Details: [coatx theming](https://coatx.ilha.build/theming) and [dark mode](https://coatx.ilha.build/dark-mode).
+
+## The free badge
+
+VICE reserves the `--outer-badge-space` CSS variable so hosting badges (Outer renders a free-tier badge) have a place to sit without overlapping app chrome. Describe it neutrally: a bottom-anchored slot the host may fill; leave the variable alone and your layout survives it.

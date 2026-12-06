@@ -1,8 +1,8 @@
 // The Worker, declared for Void (https://void.cloud): bindings and defaults
 // in one typed file. `voidPlugin()` reads it and the Cloudflare adapter
-// uses it (via the generated `.void-wrangler.jsonc`) during build; Outer
-// applies the committed `db/migrations` files on deploy before the new code
-// goes live.
+// uses it (via the generated `.void-wrangler.jsonc`) during build; the
+// host applies the committed `db/migrations` files on deploy before the
+// new code goes live.
 //
 // This shell is a static asset-only site: it declares no Worker bindings.
 // (An asset-only project with Worker bindings fails its first deploy on
@@ -13,7 +13,7 @@ import { defineConfig } from "void/config";
 export default defineConfig({
   cloudflare: {
     // The Worker name cello serves the site as.
-    name: "outer-website",
+    name: "vice-website",
     // `nodejs_als` is required for `void/*` runtime helpers in Astro
     // (https://void.cloud/integrations/frameworks/astro).
     // `enable_request_signal` fires request.signal on client disconnect (workerd enables it by default only from 2026-11-17); SSE streams and long handlers need it to stop.

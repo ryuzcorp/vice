@@ -1,106 +1,39 @@
-@import "tailwindcss";
-@plugin "daisyui" {
-  themes: false;
-}
-/* Brand theme (palette adapted from Noite): calm neutral bases (near-white
- * light, near-black dark), 0.5rem radii, 1px borders, depth 1, no noise,
- * and the `--menu-active-*` override below. The primary is the brand accent
- * from `brand.json` — a purplish-blue default, oklch(55% 0.2 275) ≈ #555de3:
- * the layout sets `--color-primary` from it on `.accent-scope`, so the
- * value here is only the pre-brand fallback. Secondary/accent pair teal
- * with indigo, which sits well next to a purplish-blue primary. */
-@plugin "daisyui/theme" {
-  name: "light";
-  default: true;
-  prefersdark: false;
-  color-scheme: "light";
-  --color-base-100: oklch(100% 0 0);
-  --color-base-200: oklch(98% 0 0);
-  --color-base-300: oklch(95% 0 0);
-  --color-base-content: oklch(21% 0.006 285.885);
-  --color-primary: oklch(55% 0.2 275);
-  --color-primary-content: oklch(97% 0.014 254.604);
-  --color-secondary: oklch(38% 0.063 188.416);
-  --color-secondary-content: oklch(98% 0.014 180.72);
-  --color-accent: oklch(62% 0.214 259.815);
-  --color-accent-content: oklch(97% 0.014 254.604);
-  --color-neutral: oklch(14% 0.005 285.823);
-  --color-neutral-content: oklch(92% 0.004 286.32);
-  --color-info: oklch(71% 0.143 215.221);
-  --color-info-content: oklch(98% 0.019 200.873);
-  --color-success: oklch(69% 0.17 162.48);
-  --color-success-content: oklch(97% 0.021 166.113);
-  --color-warning: oklch(76% 0.188 70.08);
-  --color-warning-content: oklch(98% 0.022 95.277);
-  --color-error: oklch(51% 0.222 16.935);
-  --color-error-content: oklch(96% 0.015 12.422);
-  --radius-selector: 0.5rem;
-  --radius-field: 0.5rem;
-  --radius-box: 0.5rem;
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
-  --border: 1px;
-  --depth: 1;
-  --noise: 0;
+/* Layer order for the whole site, declared before anything else: the
+ * ui-sdk functional base, then coatx. coatx's pre-compiled `priority1..7`
+ * land nested underneath (`coatx.priority1`, …) via the `layer()` import
+ * below — StyleX names layers by index of the priority groups present in
+ * each compile, so the app's own `priority1..n` can NOT be lined up with
+ * coatx's by name. Instead the app's StyleX output (top-level layers from
+ * `@stylexjs/unplugin`, loaded after this sheet) always beats coatx,
+ * matching `stylex.props(coatxStyles, appStyles)` semantics where the
+ * later entry wins. `@ui-sdk/core@0.1.0-beta.23` bundles its default look
+ * into `web.css`, so we don't import it — coatx replaces that look. The
+ * `@layer ui-sdk` block is that file's functional core (split out as
+ * `layer.css` in beta.24); switch to
+ * `@import "@ui-sdk/core/layer.css" layer(ui-sdk)` when the pin moves
+ * past beta.23. */
+@layer ui-sdk, coatx;
+@import "coatx/styles.css" layer(coatx);
+
+/* Display rules below would otherwise show a part its component hid. */
+@layer ui-sdk {
+  [data-slot][hidden]:not([hidden="until-found"]) {
+    display: none;
+  }
+
+  [data-slot] {
+    box-sizing: border-box;
+  }
 }
 
-@plugin "daisyui/theme" {
-  name: "dark";
-  default: false;
-  prefersdark: true;
-  color-scheme: "dark";
-  --color-base-100: oklch(14% 0 0);
-  --color-base-200: oklch(20% 0 0);
-  --color-base-300: oklch(26% 0 0);
-  --color-base-content: oklch(97.807% 0.029 256.847);
-  --color-primary: oklch(55% 0.2 275);
-  --color-primary-content: oklch(97% 0.014 254.604);
-  --color-secondary: oklch(38% 0.063 188.416);
-  --color-secondary-content: oklch(98% 0.014 180.72);
-  --color-accent: oklch(70% 0.165 254.624);
-  --color-accent-content: oklch(28% 0.091 267.935);
-  --color-neutral: oklch(100% 0 0);
-  --color-neutral-content: oklch(14% 0 0);
-  --color-info: oklch(78% 0.154 211.53);
-  --color-info-content: oklch(30% 0.056 229.695);
-  --color-success: oklch(69% 0.17 162.48);
-  --color-success-content: oklch(97% 0.021 166.113);
-  --color-warning: oklch(82% 0.189 84.429);
-  --color-warning-content: oklch(27% 0.077 45.635);
-  --color-error: oklch(51% 0.222 16.935);
-  --color-error-content: oklch(96% 0.015 12.422);
-  --radius-selector: 0.5rem;
-  --radius-field: 0.5rem;
-  --radius-box: 0.5rem;
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
-  --border: 1px;
-  --depth: 1;
-  --noise: 0;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
-* {
-  --menu-active-bg: var(--color-base-300);
-  --menu-active-fg: var(--color-base-content);
-}
-
-/* One shared motion language: cards lift a little, links fade. All of it
- * switches off below for `prefers-reduced-motion`. */
-.blog-card,
-.btn,
-.link {
-  transition:
-    color 160ms ease,
-    background-color 160ms ease,
-    box-shadow 200ms ease,
-    opacity 160ms ease;
-}
-
-/* Visible keyboard focus beyond the browser default, in the brand accent. */
-:where(a, button, input, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-  border-radius: 0.25rem;
+body {
+  margin: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -110,34 +43,4 @@
     animation: none !important;
     transition: none !important;
   }
-}
-
-/* Small accent-colored text (eyebrows, icons, active links) needs more
- * weight than the raw accent on a light background: a light accent like
- * `#2fc6c6` on white barely reads. `--color-accent-ink` darkens the accent
- * for light text use (lightened again in the dark theme). Large fills —
- * buttons, badges, the hero glow — keep the pure accent; they pair it with
- * contrasting content text (`onAccent`).
- *
- * NOTE: this sits on the same element that sets `--color-primary` (the
- * layout root's `.accent-scope`): custom properties compute `var()` where
- * they are specified, so `:root` would freeze the daisyUI default instead
- * of the brand accent. */
-.accent-scope {
-  --color-accent-ink: color-mix(in srgb, var(--color-primary) 62%, black);
-}
-
-[data-theme="dark"] .accent-scope {
-  --color-accent-ink: color-mix(in srgb, var(--color-primary) 55%, white);
-}
-
-/* "System" theme: no `data-theme` attribute, dark comes from the OS. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .accent-scope {
-    --color-accent-ink: color-mix(in srgb, var(--color-primary) 55%, white);
-  }
-}
-
-.text-ink {
-  color: var(--color-accent-ink);
 }

@@ -1,0 +1,40 @@
+---
+title: Ilha
+description: Our island UI framework — fine-grained reactivity, JSON-props islands, and server-first rendering.
+---
+
+[Ilha](https://ilha.build) (`ilha@^0.17.2`, `@ilha/astro@^0.4.5`) is the UI layer: components returning JSX, fine-grained reactivity, and islands that hydrate selectively.
+
+## Components
+
+Primitives are order-based — call `atom`/`watch` at the top level, in the same order every render, never in branches or after `await`:
+
+```tsx
+import { atom, watch } from "ilha";
+
+export default function Counter({ start = 0 }: { start?: number }) {
+  const count = atom(start);
+  watch.once(() => {}); // mount-only side effect; return a cleanup if needed
+  return (
+    <button type="button" onclick={() => count.update((n) => n + 1)}>
+      {count}
+    </button>
+  );
+}
+```
+
+Conventions: lowercase DOM names (`onclick`, `class`), `key` on components from `.map()`, never JSX in atoms. Every Ilha error carries a code (`ILHA002`), a `Fix:` line, and a link.
+
+## Islands
+
+Interactive components ship as `*.island.tsx` and hydrate on command; props are JSON only:
+
+```tsx
+import Counter from "./_counter" with { island: "visible" };
+```
+
+Island pages use `useIslandForm()` instead of `useForm()`. In Astro, `@ilha/astro` renders Ilha on the server and hydrates with client directives (`client:load`, `client:visible`, …). Test with `renderHtml` from `ilha/test`.
+
+## Headless parts
+
+[`@ilha/ui-sdk`](https://ui-sdk.dev/docs) (`0.1.0-beta.1`, pinned to `@ui-sdk/core@0.1.0-beta.23`) ports the ui-sdk headless behaviors to Ilha. Parts render the same `data-*` state attributes as every other ui-sdk framework, so [coatx recipes](/stack/styling) style them with static class strings and zero wiring. See [Styling](/stack/styling).

@@ -1,129 +1,42 @@
-@import "tailwindcss";
-@plugin "daisyui" {
-  themes: false;
+/* App base styles (plain CSS, no layers): the document defaults coatx
+ * recipes assume but never set — coatx ships components, not a preflight —
+ * plus motion and focus defaults. Loads AFTER `coatx/styles.css`, so these
+ * plain unlayered rules win ties against layered coatx atoms where they
+ * overlap. Layout itself lives in `stylex.create` blocks next to the markup
+ * (see `layout.tsx`); component styling is always a coatx recipe first. */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  /* Overscroll canvas only; the page itself is painted by the layout root
+   * from coatx tokens (which follow the theme). */
+  background-color: #ffffff;
+  background-color: light-dark(#ffffff, #09090b);
 }
 
-/* Brand theme (palette adapted from Noite): calm neutral bases (near-white
- * light, near-black dark), 0.5rem radii, 1px borders, depth 1, no noise,
- * and the `--menu-active-*` override below. The primary is the brand accent
- * from `brand.json` — a purplish-blue default, oklch(55% 0.2 275) ≈ #555de3:
- * the layout sets `--color-primary` from it on `.accent-scope`, so the
- * value here is only the pre-brand fallback. Secondary/accent pair teal
- * with indigo, which sits well next to a purplish-blue primary. */
-@plugin "daisyui/theme" {
-  name: "light";
-  default: true;
-  prefersdark: false;
-  color-scheme: "light";
-  --color-base-100: oklch(100% 0 0);
-  --color-base-200: oklch(98% 0 0);
-  --color-base-300: oklch(95% 0 0);
-  --color-base-content: oklch(21% 0.006 285.885);
-  --color-primary: oklch(55% 0.2 275);
-  --color-primary-content: oklch(97% 0.014 254.604);
-  --color-secondary: oklch(38% 0.063 188.416);
-  --color-secondary-content: oklch(98% 0.014 180.72);
-  --color-accent: oklch(62% 0.214 259.815);
-  --color-accent-content: oklch(97% 0.014 254.604);
-  --color-neutral: oklch(14% 0.005 285.823);
-  --color-neutral-content: oklch(92% 0.004 286.32);
-  --color-info: oklch(71% 0.143 215.221);
-  --color-info-content: oklch(98% 0.019 200.873);
-  --color-success: oklch(69% 0.17 162.48);
-  --color-success-content: oklch(97% 0.021 166.113);
-  --color-warning: oklch(76% 0.188 70.08);
-  --color-warning-content: oklch(98% 0.022 95.277);
-  --color-error: oklch(51% 0.222 16.935);
-  --color-error-content: oklch(96% 0.015 12.422);
-  --radius-selector: 0.5rem;
-  --radius-field: 0.5rem;
-  --radius-box: 0.5rem;
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
-  --border: 1px;
-  --depth: 1;
-  --noise: 0;
+body {
+  margin: 0;
+  font-family:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
-@plugin "daisyui/theme" {
-  name: "dark";
-  default: false;
-  prefersdark: true;
-  color-scheme: "dark";
-  --color-base-100: oklch(14% 0 0);
-  --color-base-200: oklch(20% 0 0);
-  --color-base-300: oklch(26% 0 0);
-  --color-base-content: oklch(97.807% 0.029 256.847);
-  --color-primary: oklch(55% 0.2 275);
-  --color-primary-content: oklch(97% 0.014 254.604);
-  --color-secondary: oklch(38% 0.063 188.416);
-  --color-secondary-content: oklch(98% 0.014 180.72);
-  --color-accent: oklch(70% 0.165 254.624);
-  --color-accent-content: oklch(28% 0.091 267.935);
-  --color-neutral: oklch(100% 0 0);
-  --color-neutral-content: oklch(14% 0 0);
-  --color-info: oklch(78% 0.154 211.53);
-  --color-info-content: oklch(30% 0.056 229.695);
-  --color-success: oklch(69% 0.17 162.48);
-  --color-success-content: oklch(97% 0.021 166.113);
-  --color-warning: oklch(82% 0.189 84.429);
-  --color-warning-content: oklch(27% 0.077 45.635);
-  --color-error: oklch(51% 0.222 16.935);
-  --color-error-content: oklch(96% 0.015 12.422);
-  --radius-selector: 0.5rem;
-  --radius-field: 0.5rem;
-  --radius-box: 0.5rem;
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
-  --border: 1px;
-  --depth: 1;
-  --noise: 0;
+/* Visible keyboard focus beyond the browser default. coatx recipes draw
+ * their own focus rings; this covers plain links and app-chrome elements. */
+:where(a, button, input, summary, [tabindex]):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 0.25rem;
 }
 
-* {
-  --menu-active-bg: var(--color-base-300);
-  --menu-active-fg: var(--color-base-content);
-}
-
-/* A little motion, everywhere the same: tab-bar and nav highlights fade,
- * list rows settle in, the progress bar animates its width. All of it
- * switches off below for `prefers-reduced-motion`. */
-.nav-link,
-.list-row,
-.badge {
+/* A little motion, everywhere the same: nav highlights fade, the tab-bar
+ * indicator settles. Switches off below for `prefers-reduced-motion`. */
+.nav-link {
   transition:
     color 160ms ease,
     background-color 160ms ease,
     opacity 160ms ease;
-}
-
-.list-row {
-  animation: row-in 200ms ease both;
-}
-
-@keyframes row-in {
-  from {
-    opacity: 0;
-    translate: 0 4px;
-  }
-}
-
-/* Split, not combined: an unknown pseudo-element (`::-moz-progress-bar`
- * in Chrome, `::-webkit-progress-value` in Firefox) invalidates the whole
- * selector list, silently dropping the rule. */
-.progress::-webkit-progress-value {
-  transition: width 240ms ease;
-}
-
-.progress::-moz-progress-bar {
-  transition: width 240ms ease;
-}
-
-/* Visible keyboard focus beyond the browser default, in the brand accent. */
-:where(a, button, input, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-  border-radius: 0.25rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -133,34 +46,4 @@
     animation: none !important;
     transition: none !important;
   }
-}
-
-/* Small accent-colored text (active nav labels) needs more weight than the
- * raw accent on a light background: a light accent like `#2fc6c6` on white
- * barely reads. `--color-accent-ink` darkens the accent for light text use
- * (lightened again in the dark theme). Large fills — buttons, badges,
- * progress, the tab indicator — keep the pure accent; they pair it with
- * contrasting content text (`onAccent`).
- *
- * NOTE: this sits on the same element that sets `--color-primary` (the
- * layout root's `.accent-scope`): custom properties compute `var()` where
- * they are specified, so `:root` would freeze the daisyUI default instead
- * of the brand accent. */
-.accent-scope {
-  --color-accent-ink: color-mix(in srgb, var(--color-primary) 62%, black);
-}
-
-[data-theme="dark"] .accent-scope {
-  --color-accent-ink: color-mix(in srgb, var(--color-primary) 55%, white);
-}
-
-/* "System" theme: no `data-theme` attribute, dark comes from the OS. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .accent-scope {
-    --color-accent-ink: color-mix(in srgb, var(--color-primary) 55%, white);
-  }
-}
-
-.text-ink {
-  color: var(--color-accent-ink);
 }
