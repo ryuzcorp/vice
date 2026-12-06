@@ -1,4 +1,7 @@
 ---
+import { landingClasses } from "../../styles/landing.stylex.ts";
+import { card, cardDescription, cardTitle } from "coatx/card";
+
 const services = [
   {
     title: "Brand identity",
@@ -21,28 +24,26 @@ const services = [
 ];
 ---
 
-<section aria-label="What we do" class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+<section aria-label="What we do" class={landingClasses.grid}>
   {
     services.map((service) => (
-      <div class="card bg-base-100 shadow-sm">
-        <div class="card-body gap-3">
-          <span aria-hidden="true" class="text-ink">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="h-7 w-7"
-            >
-              {service.circle ? <circle cx="12" cy="12" r="3.2" /> : null}
-              <path d={service.icon} />
-            </svg>
-          </span>
-          <h2 class="card-title text-lg">{service.title}</h2>
-          <p class="opacity-70">{service.body}</p>
-        </div>
+      <div class={card()}>
+        <span aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class={landingClasses.icon}
+          >
+            {service.circle ? <circle cx="12" cy="12" r="3.2" /> : null}
+            <path d={service.icon} />
+          </svg>
+        </span>
+        <h2 class={cardTitle()}>{service.title}</h2>
+        <p class={cardDescription()}>{service.body}</p>
       </div>
     ))
   }

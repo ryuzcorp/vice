@@ -1,3 +1,5 @@
+import { Effect, Schema } from "effect";
+
 // The contact form's shared rules: one place for the field shapes and
 // the validation messages. The server module and `bun test` both import
 // this; it touches no bindings, so it stays trivially testable.
@@ -85,3 +87,37 @@ export function contactInput(body: unknown): ContactInput {
     message: (input["message"] as string).trim(),
   };
 }
+// Effect showcase: the action input as a Schema. The wire shape is three
+// strings; the domain rules (trimmed, lengths, email shape) stay in the
+// helpers above so messages render from one place. Decoding unknown JSON
+// through the Schema turns shapeless bodies into typed records — or a typed
+// `ContactValidationError` the action maps to the 422 `{ errors }` contract.
+const ContactSchema = Schema.Struct({
+  name: Schema.String,
+  email: Schema.String,
+  message: Schema.String,
+});
+
+/** The action input failed validation; carries the per-field messages. */
+export interface ContactValidationError {
+  readonly _tag: "ContactValidationError";
+  readonly errors: ContactErrors;
+}
+
+const validationError = (errors: ContactErrors): ContactValidationError => ({
+  _tag: "ContactValidationError",
+  errors,
+});
+
+/** Decode + validate unknown action input into a trimmed submission. */
+export const decodeContact = (body: unknown): Effect.Effect<ContactInput, ContactValidationError> =>
+  Effect.gen(function* () {
+    const raw = yield* Schema.decodeUnknownEffect(ContactSchema)(body).pipe(
+      Effect.mapError(() => validationError(contactErrors(body))),
+    );
+    const errors = contactErrors(raw);
+    if (errors.name ?? errors.email ?? errors.message) {
+      yield* Effect.fail(validationError(errors));
+    }
+    return contactInput(raw);
+  });

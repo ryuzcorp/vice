@@ -9,8 +9,10 @@ Your RSS feed needs no changes — it lists every non-draft post on its own.
 In one commit: copies `src/content/posts/*.md` (two sample posts),
 `src/pages/blog/index.astro` (the index, with an empty state),
 `src/pages/blog/[...slug].astro` (one page per post), `src/lib/blog.ts`
-(reading-time helpers) and `src/lib/blog.test.ts`, and
-`src/styles/article.css` (readable Markdown styling for post pages).
+(reading-time helpers) and `src/lib/blog.test.ts`,
+`src/styles/blog.stylex.ts` (the index/article layout, resolved to plain
+class strings for the `.astro` files), and `src/styles/article.css`
+(readable Markdown styling for post pages).
 The shell's feed and sitemap pick up the posts on their own, and `/blog`
 renders as soon as it is applied — no further wiring.
 

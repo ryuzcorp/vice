@@ -5,6 +5,9 @@ import { pageTitle } from "../../lib/brand.ts";
 import { readingTime } from "../../lib/blog.ts";
 import { postSlug } from "../../lib/posts.ts";
 import { getCollection, render } from "astro:content";
+import { blogClasses } from "../../styles/blog.stylex.ts";
+import { button } from "coatx/button";
+import { h1, muted } from "coatx/typography";
 
 // Prerendered at build time: one static page per post. Drafts 404.
 export async function getStaticPaths() {
@@ -19,14 +22,16 @@ const date = post.data.date.toISOString().slice(0, 10);
 ---
 
 <Base title={pageTitle(post.data.title)} description={post.data.description}>
-  <article class="article-body max-w-none">
+  <article class={blogClasses.article}>
     <div>
-      <a href="/blog" class="btn btn-ghost btn-sm">← Blog</a>
+      <a href="/blog" class={button({ variant: "ghost", size: "sm" })}>← Blog</a>
     </div>
-    <h1 class="text-3xl font-bold">{post.data.title}</h1>
-    <p class="opacity-70">
+    <h1 class={h1()}>{post.data.title}</h1>
+    <p class={muted()}>
       {post.data.description} · {date} · {minutes} min read
     </p>
-    <Content />
+    <div class="article-body">
+      <Content />
+    </div>
   </article>
 </Base>

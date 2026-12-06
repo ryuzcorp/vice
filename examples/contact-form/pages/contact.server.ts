@@ -1,13 +1,15 @@
 import { env } from "cloudflare:workers";
+import { Effect } from "effect";
 import { defineHandler, defineHead } from "void";
 
-import { contactErrors, contactInput } from "./_contact.ts";
+import { decodeContact } from "./_contact.ts";
+import type { ContactErrors, ContactInput } from "./_contact.ts";
 import { appBrand } from "./_brand.ts";
 
 // D1 is the app's database. The table lives in `db/migrations/`
 // (0001_contact.sql creates it): dev-server startup and `void db migrate`
-// apply it locally, and Outer applies the committed files on deploy before
-// the new code goes live. The CREATE below stays as a backstop — `vite
+// apply it locally, and the platform applies the committed files on deploy
+// before the new code goes live. The CREATE below stays as a backstop — `vite
 // preview` runs no migrations, so a fresh local DB would otherwise miss the
 // table. It matches the migrated schema, `IF NOT EXISTS`, so the two can
 // never disagree. Nothing is kept in module scope: the app can sleep
@@ -79,21 +81,51 @@ export const head = defineHead(() => ({
   ],
 }));
 
-// One action per page; the form posts here. Validation failures answer 422
-// with `{ errors }` so they render inline; success answers nothing — Void
-// re-runs the loader and the client applies the page JSON in place, which
-// flips the form to its thank-you state.
+// One action per page; the form posts here. The whole submission runs as one
+// Effect program: decode + validate the wire input (fails typed as
+// `ContactValidationError`), insert the D1 row, then notify best-effort —
+// the row is the record, so a lost notification never fails the send.
+// Validation failures answer 422 with `{ errors }` so they render inline;
+// success answers nothing — Void re-runs the loader and the client applies
+// the page JSON in place, which flips the form to its thank-you state.
 export const action = defineHandler(async (c) => {
   const body: unknown = await c.req.json().catch(() => null);
-  const errors = contactErrors(body);
-  if (errors.name || errors.email || errors.message) {
-    return c.json({ errors }, 422);
+  const program = Effect.gen(function* () {
+    const input: ContactInput = yield* decodeContact(body);
+    yield* Effect.tryPromise({
+      try: () =>
+        database().then((db) =>
+          db
+            .prepare("INSERT INTO contact (name, email, message) VALUES (?, ?, ?)")
+            .bind(input.name, input.email, input.message)
+            .run(),
+        ),
+      catch: (cause) => ({ _tag: "ContactDbError", cause }) as const,
+    });
+    yield* Effect.tryPromise({
+      try: () => notifyOwner(input.name, input.email, input.message),
+      catch: () => ({ _tag: "ContactNotifyError" }) as const,
+    }).pipe(Effect.ignore);
+  });
+  try {
+    await Effect.runPromise(program);
+  } catch (error) {
+    // `runPromise` rejects with the typed failure: validation becomes the
+    // 422 `{ errors }` contract; anything else (a lost D1 write) is a 500.
+    if (isValidationError(error)) {
+      return c.json({ errors: error.errors }, 422);
+    }
+    throw error;
   }
-  const input = contactInput(body);
-  const db = await database();
-  await db
-    .prepare("INSERT INTO contact (name, email, message) VALUES (?, ?, ?)")
-    .bind(input.name, input.email, input.message)
-    .run();
-  await notifyOwner(input.name, input.email, input.message);
 });
+
+function isValidationError(
+  error: unknown,
+): error is { _tag: "ContactValidationError"; errors: ContactErrors } {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "_tag" in error &&
+    error._tag === "ContactValidationError"
+  );
+}

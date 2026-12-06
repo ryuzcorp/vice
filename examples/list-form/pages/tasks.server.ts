@@ -8,8 +8,8 @@ import { appBrand } from "./_brand.ts";
 
 // D1 is the app's database. The table lives in `db/migrations/`
 // (0001_tasks.sql creates it): dev-server startup and `void db migrate`
-// apply it locally, and Outer applies the committed files on deploy before
-// the new code goes live. The CREATE below stays as a backstop — `vite
+// apply it locally, and the platform applies the committed files on deploy
+// before the new code goes live. The CREATE below stays as a backstop — `vite
 // preview` runs no migrations, so a fresh local DB would otherwise miss the
 // table. It matches the migrated schema, `IF NOT EXISTS`, so the two can
 // never disagree. Nothing is kept in module scope: the app can sleep

@@ -1,7 +1,56 @@
 import { Form, useForm } from "@ilha/void";
+import * as stylex from "@stylexjs/stylex";
+import { alert } from "coatx/alert";
+import { button } from "coatx/button";
+import { card, cardContent, cardDescription, cardHeader, cardTitle } from "coatx/card";
+import { colors } from "coatx/tokens.stylex";
+import { muted } from "coatx/typography";
 import { atom, watch } from "ilha";
 
 import type { Props } from "./checkout.server.ts";
+
+// Page chrome in StyleX (stack, product row); surfaces and callouts are
+// coatx recipes.
+const styles = stylex.create({
+  stack: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "1rem",
+  },
+  body: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "1rem",
+  },
+  fieldset: {
+    borderStyle: "none",
+    display: "flex",
+    flexDirection: "column",
+    gap: "1rem",
+    marginBlock: 0,
+    marginInline: 0,
+    minWidth: 0,
+    paddingBlock: 0,
+    paddingInline: 0,
+  },
+  productRow: {
+    alignItems: "baseline",
+    borderBottomColor: colors.border,
+    borderBottomStyle: "solid",
+    borderBottomWidth: 1,
+    display: "flex",
+    gap: "0.75rem",
+    justifyContent: "space-between",
+    paddingBottom: "0.75rem",
+  },
+  productName: {
+    fontWeight: 500,
+  },
+  productPrice: {
+    fontSize: "1.125rem",
+    fontWeight: 600,
+  },
+});
 
 export default function Checkout({ product, notice }: Props) {
   const buy = useForm("/checkout" as string, {});
@@ -17,42 +66,48 @@ export default function Checkout({ product, notice }: Props) {
   });
 
   return (
-    <div class="flex flex-col gap-5">
-      <section class="card bg-base-100 shadow-sm">
-        <div class="card-body gap-4">
-          <h1 class="card-title text-2xl sm:text-3xl">Checkout</h1>
-          <p class="m-0 text-[13px] opacity-60">
+    <div class={stylex.attrs(styles.stack).class}>
+      <section aria-labelledby="checkout-heading" class={card()}>
+        <div class={cardHeader()}>
+          <h1 id="checkout-heading" class={cardTitle()}>
+            Checkout
+          </h1>
+          <p class={cardDescription()}>
             Pay on Stripe's hosted page — your card never touches this app.
           </p>
-          {notice === "paid" ? (
-            <div role="status" class="alert alert-success alert-soft">
-              <span>Payment confirmed — check your email for the receipt.</span>
+        </div>
+        <div class={cardContent()}>
+          <div class={stylex.attrs(styles.body).class}>
+            {notice === "paid" ? (
+              <p role="status" class={alert()}>
+                <span>Payment confirmed — check your email for the receipt.</span>
+              </p>
+            ) : null}
+            {notice === "canceled" ? (
+              <p role="status" class={alert()}>
+                <span>Checkout was canceled — no charge was made.</span>
+              </p>
+            ) : null}
+            <div class={stylex.attrs(styles.productRow).class}>
+              <span class={stylex.attrs(styles.productName).class}>{product.name}</span>
+              <span class={stylex.attrs(styles.productPrice).class}>{product.price}</span>
             </div>
-          ) : null}
-          {notice === "canceled" ? (
-            <div role="status" class="alert alert-warning alert-soft">
-              <span>Checkout was canceled — no charge was made.</span>
-            </div>
-          ) : null}
-          <div class="flex items-baseline justify-between gap-3 border-b border-base-300 pb-3">
-            <span class="font-medium">{product.name}</span>
-            <span class="text-lg font-semibold">{product.price}</span>
+            <Form form={buy}>
+              <fieldset disabled={!mounted()} class={stylex.attrs(styles.fieldset).class}>
+                {buy.error ? (
+                  <p role="alert" class={alert({ variant: "destructive" })}>
+                    <span>{buy.error.message}</span>
+                  </p>
+                ) : null}
+                <button type="submit" disabled={buy.pending} class={button()}>
+                  {buy.pending ? "Starting checkout…" : `Buy for ${product.price}`}
+                </button>
+              </fieldset>
+            </Form>
+            <p class={muted()}>
+              Test mode: pay with card 4242 4242 4242 4242, any future date, any CVC.
+            </p>
           </div>
-          <Form form={buy}>
-            <fieldset disabled={!mounted()} class="flex min-w-0 flex-col gap-4">
-              {buy.error ? (
-                <div role="alert" class="alert alert-error alert-soft">
-                  <span>{buy.error.message}</span>
-                </div>
-              ) : null}
-              <button type="submit" disabled={buy.pending} class="btn btn-primary min-h-11">
-                {buy.pending ? "Starting checkout…" : `Buy for ${product.price}`}
-              </button>
-            </fieldset>
-          </Form>
-          <p class="m-0 text-[12px] opacity-50">
-            Test mode: pay with card 4242 4242 4242 4242, any future date, any CVC.
-          </p>
         </div>
       </section>
     </div>

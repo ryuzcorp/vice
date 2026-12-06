@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
 
+import { Effect } from "effect";
+
 import { renderHtml } from "ilha/test";
 
 import {
@@ -7,6 +9,7 @@ import {
   MAX_MESSAGE,
   MAX_NAME,
   contactErrors,
+  decodeContact,
   emailError,
   messageError,
   nameError,
@@ -63,4 +66,28 @@ test("renders the form controls disabled until the client mounts", async () => {
 test("the thank-you state stays hidden before the first success", async () => {
   const html = await renderHtml(() => <Contact />, { markers: false, snapshot: false });
   expect(html).not.toContain("your message was sent");
+});
+
+test("decodeContact trims a valid body into a submission", async () => {
+  const input = await Effect.runPromise(
+    decodeContact({ name: "  Ada  ", email: "ada@example.com", message: " Hi " }),
+  );
+  expect(input).toEqual({ name: "Ada", email: "ada@example.com", message: "Hi" });
+});
+
+test("decodeContact fails typed with per-field messages", async () => {
+  let caught: unknown;
+  try {
+    await Effect.runPromise(decodeContact({ name: "", email: 42 }));
+  } catch (error) {
+    caught = error;
+  }
+  expect(caught).toEqual({
+    _tag: "ContactValidationError",
+    errors: {
+      name: "Tell us your name.",
+      email: "We need an email to reply to.",
+      message: "Write your message first.",
+    },
+  });
 });

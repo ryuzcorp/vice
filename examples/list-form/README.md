@@ -4,6 +4,8 @@ This example adds a D1-backed to-do list at `/tasks`: add, complete,
 edit, delete, and all/active/done filters. The form is server-validated
 with inline errors, and filtering works as plain links with no JS.
 
+Styling is VICE-standard: coatx recipes for surfaces and controls (`card`, `badge`, `button`, `input`, `fieldError`, `empty`, `progress`), `@ilha/ui-sdk` parts for the toggle checkbox and the progress bar, and a small `stylex.create` block only for page layout. No Tailwind or daisyUI classes.
+
 ## What `add_example` does
 
 In one commit: copies `pages/_tasks.ts` (shared rules), `pages/tasks.tsx`
@@ -41,10 +43,9 @@ filter.
   click); on validation failure the 422 errors survive on the form, so
   reopening Edit shows them. Do not "fix" this into a pending-gated
   close.
-- The `Progress` bar remounts via `key` on every count change — ilha's
-  morph does not resync `value` on non-input elements. Do not remove
-  the key.
+- The `Progress` bar remounts via `key` on every count change — each
+  change renders fresh markup with the right value.
 - Controls render `disabled` until hydration (`mounted` atom): an early
   tap waits instead of firing a native GET submit. Keep the fieldset.
-- Inputs keep `maxlength={MAX_TEXT}` mirroring `taskError`, labels on
-  every control, and 44px (`min-h-11 min-w-11`) tap targets.
+- Inputs keep `maxlength={MAX_TEXT}` mirroring `taskError` and labels on
+  every control; tap targets stay 44px (`2.75rem`).

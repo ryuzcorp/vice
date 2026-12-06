@@ -1,8 +1,10 @@
-/* Rendered Markdown arrives with no classes of its own, and Preflight
- * strips element styling — so the post body restores structure here,
- * scoped to `.article-body`. No typography plugin: it would add a
- * dependency and follow the OS preference, not the toggled site theme,
- * while these rules inherit daisyUI's theme variables either way. */
+/* Rendered Markdown arrives with no classes of its own, so the post body
+ * restores structure here, scoped to `.article-body`. Colors stay relative
+ * (`currentColor` + `color-mix`) so these rules inherit the coatx theme —
+ * light or dark — from the page root instead of pinning a palette. */
+.article-body {
+  line-height: 1.75;
+}
 .article-body > * + * {
   margin-top: 1rem;
 }
@@ -10,11 +12,13 @@
   margin-top: 2rem;
   font-size: 1.5rem;
   font-weight: 700;
+  line-height: 1.2;
 }
 .article-body h3 {
   margin-top: 1.75rem;
   font-size: 1.25rem;
   font-weight: 700;
+  line-height: 1.25;
 }
 .article-body ul,
 .article-body ol {
@@ -27,20 +31,21 @@
   list-style: decimal;
 }
 .article-body a {
-  color: var(--color-primary);
+  color: inherit;
   text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .article-body code {
   padding: 0.125rem 0.375rem;
   border-radius: 0.25rem;
-  background: rgb(127 127 127 / 0.15);
+  background: color-mix(in srgb, currentColor 8%, transparent);
   font-size: 0.875em;
 }
 .article-body pre {
   padding: 1rem;
   overflow-x: auto;
   border-radius: 0.5rem;
-  background: rgb(127 127 127 / 0.15);
+  background: color-mix(in srgb, currentColor 8%, transparent);
 }
 .article-body pre code {
   padding: 0;
@@ -48,6 +53,6 @@
 }
 .article-body blockquote {
   padding-left: 1rem;
-  border-left: 4px solid rgb(127 127 127 / 0.35);
+  border-left: 4px solid color-mix(in srgb, currentColor 25%, transparent);
   opacity: 0.85;
 }

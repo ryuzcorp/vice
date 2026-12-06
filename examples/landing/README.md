@@ -9,8 +9,9 @@ renders as soon as it is applied.
 ## What `add_example` does
 
 In one commit: copies the five section components
-(`src/components/landing/*.astro`) and `src/pages/landing.astro` (the
-example page composing them).
+(`src/components/landing/*.astro`), `src/styles/landing.stylex.ts` (the
+section layout, resolved to plain class strings for the `.astro` files),
+and `src/pages/landing.astro` (the example page composing them).
 
 ## Customise
 
@@ -35,10 +36,11 @@ import Testimonial from "../components/landing/Testimonial.astro";
 import Faq from "../components/landing/Faq.astro";
 import Cta from "../components/landing/Cta.astro";
 import { pageTitle, siteBrand } from "../lib/brand.ts";
+import { landingClasses } from "../styles/landing.stylex.ts";
 ---
 
 <Base title={pageTitle()} description={siteBrand.description}>
-  <div class="flex flex-col gap-10 sm:gap-14">
+  <div class={landingClasses.stack}>
     <Hero />
     <Features />
     <Testimonial />
@@ -58,7 +60,7 @@ buttons need 44px targets and no horizontal scroll.
   at a real page, or swap this section for the newsletter example's form.
 - The FAQ answers assume the Cta sits right below them; keep that order or
   reword the "contact section below" and "follow along" answers.
-- `text-ink` needs the shell's theme CSS; if you recolored the theme, check
-  the eyebrow and icon contrast in both light and dark mode.
+- The eyebrow and icons use the coatx `primary` token; if you recolored
+  the theme, check their contrast in both light and dark mode.
 - Section order matters on phones: hero, proof, answers, contact — do not
   bury the Cta above the FAQ where nobody finishes reading.

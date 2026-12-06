@@ -1,11 +1,18 @@
 import { atom, watch } from "ilha";
+import { alert, alertDescription } from "coatx/alert";
+import { button } from "coatx/button";
+import { field, fieldError } from "coatx/field";
+import { input } from "coatx/input";
 
 import { newsletterError, postSubscription } from "../lib/newsletter.ts";
+
 // A newsletter signup island: static HTML on first paint, hydrated in the
 // browser via its `client:load` directive (see `src/pages/index.astro`).
 // Islands are plain Ilha components with JSON-only props — never forward an
 // Astro `<slot />` into one (Ilha components don't support slot forwarding;
-// pass data through props).
+// pass data through props). Layout is the coatx `field()` stack (no
+// StyleX `create` here, so `bun test` can render this island uncompiled);
+// the card on `/subscribe` sets the width.
 export default function NewsletterForm() {
   const email = atom("");
   const error = atom<string | null>(null);
@@ -46,13 +53,13 @@ export default function NewsletterForm() {
 
   if (done()) {
     return (
-      <p role="status" class="alert alert-success alert-soft">
-        You're on the list.
-      </p>
+      <div role="status" class={alert()}>
+        <p class={alertDescription()}>You're on the list.</p>
+      </div>
     );
   }
   return (
-    <form onsubmit={submit} class="join w-full">
+    <form onsubmit={submit} class={field()}>
       <input
         type="email"
         name="email"
@@ -61,12 +68,16 @@ export default function NewsletterForm() {
         maxlength={320}
         value={email()}
         oninput={(event) => email.set(event.currentTarget.value)}
-        class="input join-item grow"
+        class={input()}
       />
-      <button type="submit" disabled={!mounted() || pending()} class="btn btn-primary join-item">
+      <button type="submit" disabled={!mounted() || pending()} class={button()}>
         Subscribe
       </button>
-      {error() ? <p class="text-error join-item w-full">{error()}</p> : null}
+      {error() ? (
+        <p role="alert" class={fieldError()}>
+          {error()}
+        </p>
+      ) : null}
     </form>
   );
 }
