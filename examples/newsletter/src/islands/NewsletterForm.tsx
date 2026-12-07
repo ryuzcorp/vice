@@ -53,7 +53,7 @@ export default function NewsletterForm() {
 
   if (done()) {
     return (
-      <div role="status" class={alert()}>
+      <div role="status" class={alert({ variant: "success" })}>
         <p class={alertDescription()}>You're on the list.</p>
       </div>
     );

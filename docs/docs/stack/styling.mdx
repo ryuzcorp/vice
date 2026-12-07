@@ -3,7 +3,7 @@ title: Styling
 description: The VICE layer model — ui-sdk base, nested coatx, app StyleX on top — plus dev wiring, theming, and the brand accent.
 ---
 
-VICE styling is **StyleX + [coatx](https://coatx.ilha.build)** (`coatx@^0.1.0-beta.2`, `@stylexjs/stylex` + `@stylexjs/unplugin@^0.19.2`). No Tailwind, no daisyUI. The rule is simple:
+VICE styling is **StyleX + [coatx](https://coatx.ilha.build)** (`coatx@^0.1.0-beta.3`, `@stylexjs/stylex` + `@stylexjs/unplugin@^0.19.2`). No Tailwind, no daisyUI. The rule is simple:
 
 - **Component styling is always a coatx recipe** — pre-compiled class strings: `class={button({ variant: "outline" })}` in Ilha JSX (React uses `className`; the string is the same everywhere).
 - **App layout is StyleX** — `stylex.create()` blocks next to the markup for spacing, placement and breakpoints; app StyleX never re-declares what a recipe covers.
@@ -17,9 +17,11 @@ Instead of aligning names, coatx nests under one layer declared before StyleX's 
 
 ```css
 @layer ui-sdk, coatx;
-@import "./ui-sdk-base.css" layer(ui-sdk);
+@import "@ui-sdk/core/layer.css";
 @import "coatx/styles.css" layer(coatx);
 ```
+
+`layer.css` already wraps itself in `@layer ui-sdk` (and re-declares the layer first), so it imports plainly — `layer()` here would nest it as `ui-sdk.ui-sdk`.
 
 coatx's `priority1..7` land nested underneath (`coatx.priority1`, …); the app's own top-level StyleX layers emit after this sheet, so app rules always beat coatx — the same semantics as `stylex.props(coatxStyles, appStyles)`, where the later entry wins. Never rely on matching `priorityN` names across the two stylesheets.
 
@@ -85,14 +87,12 @@ The runtime pulls the collected CSS into `<style id="__stylex_virtual__">` and r
 
 **Website prerender environment.** `astro.config.mjs` splits `prerenderEnvironment` by `NODE_ENV`: `"node"` for builds, `"workerd"` for dev. Void's generated `src/middleware.ts` (written on every dev start) statically imports `cloudflare:workers`, which only resolves when workerd backs the render — under `"node"`, every dev page 500s. And the sandbox that builds for deploys can't boot workerd, so builds stay on `"node"`.
 
-## The ui-sdk base (vendored for now)
+## The ui-sdk base
 
-Never import `@ui-sdk/core/web.css` — it bundles the default look coatx replaces. What the parts need is only the functional core (hidden/popover rules). `@ui-sdk/core@0.1.0-beta.23` doesn't ship `layer.css` yet (it arrives in beta.24), so both templates vendor that core into their own sheets:
+Never import `@ui-sdk/core/web.css` — it bundles the default look coatx replaces. What the parts need is only the functional core (hidden/popover rules), shipped as `@ui-sdk/core/layer.css` (pinned `0.1.0-beta.24`, the exact peer `@ilha/ui-sdk@0.1.0-beta.2` requires):
 
-- App: `pages/ui-sdk-base.css`, imported nested: `@import "./ui-sdk-base.css" layer(ui-sdk)`.
-- Website: the `@layer ui-sdk { … }` block at the top of `global.css`.
-
-When the pin moves past beta.23, switch to `@import "@ui-sdk/core/layer.css" layer(ui-sdk)` and delete the vendored copy.
+- App: `pages/ui-sdk-layer.css` declares `@layer ui-sdk, coatx;` first, then `@import "@ui-sdk/core/layer.css";` plainly (the file is already wrapped in `@layer ui-sdk`).
+- Website: the same two lines open `src/styles/global.css`, followed by `@import "coatx/styles.css" layer(coatx);`.
 
 ## Brand accent and light/dark
 

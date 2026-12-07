@@ -6,25 +6,13 @@
  * coatx's by name. Instead the app's StyleX output (top-level layers from
  * `@stylexjs/unplugin`, loaded after this sheet) always beats coatx,
  * matching `stylex.props(coatxStyles, appStyles)` semantics where the
- * later entry wins. `@ui-sdk/core@0.1.0-beta.23` bundles its default look
- * into `web.css`, so we don't import it — coatx replaces that look. The
- * `@layer ui-sdk` block is that file's functional core (split out as
- * `layer.css` in beta.24); switch to
- * `@import "@ui-sdk/core/layer.css" layer(ui-sdk)` when the pin moves
- * past beta.23. */
+ * later entry wins. Never import `@ui-sdk/core/web.css` — it bundles the
+ * default look coatx replaces. `layer.css` already wraps itself in
+ * `@layer ui-sdk`, so it imports plainly: `layer()` would nest it as
+ * `ui-sdk.ui-sdk`. */
 @layer ui-sdk, coatx;
+@import "@ui-sdk/core/layer.css";
 @import "coatx/styles.css" layer(coatx);
-
-/* Display rules below would otherwise show a part its component hid. */
-@layer ui-sdk {
-  [data-slot][hidden]:not([hidden="until-found"]) {
-    display: none;
-  }
-
-  [data-slot] {
-    box-sizing: border-box;
-  }
-}
 
 *,
 *::before,

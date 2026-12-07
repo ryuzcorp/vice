@@ -62,8 +62,8 @@ coatx recipes first, StyleX for layout, never Tailwind:
   brand accent. Dark mode is the `"dark"` side — there is no media-query
   mode. See `pages/_theme.ts` and https://vice.ryuz.eu/stack/styling.
 - CSS cascade: `pages/ui-sdk-layer.css` declares `@layer ui-sdk, coatx;`
-  and nests the vendored `@ui-sdk/core` base (the pinned core has no
-  `layer.css` yet); `pages/coatx-layer.css` nests all of coatx in
+  and loads the `@ui-sdk/core/layer.css` base (self-layered, so imported
+  plainly); `pages/coatx-layer.css` nests all of coatx in
   `layer(coatx)`; the app's own StyleX layers come after and always win.
   Keep that import order in `layout.tsx`.
 
@@ -99,9 +99,9 @@ build and the fleet), never in `void.config.ts`.
 | ----------------- | ---------------- |
 | ilha / @ilha/void | ^0.17.2 / ^0.1.9 |
 | void              | ^1.13.1          |
-| coatx             | ^0.1.0-beta.2    |
-| @ilha/ui-sdk      | 0.1.0-beta.1     |
-| @ui-sdk/core      | 0.1.0-beta.23    |
+| coatx             | ^0.1.0-beta.3    |
+| @ilha/ui-sdk      | 0.1.0-beta.2     |
+| @ui-sdk/core      | 0.1.0-beta.24    |
 | @stylexjs         | ^0.19.2          |
 | effect            | ^4.2.0           |
 | vite              | ^8               |

@@ -73,7 +73,7 @@ export default function Contact() {
         </div>
         <div class={cardContent()}>
           {thanks ? (
-            <div role="status" class={alert()}>
+            <div role="status" class={alert({ variant: "success" })}>
               <p class={alertTitle()}>Thanks — your message was sent.</p>
             </div>
           ) : null}

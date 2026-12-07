@@ -48,9 +48,10 @@ toggled by the `ThemeToggle` island and persisted to `localStorage`.
   `ThemeToggle` flips the coatx theme; `MobileNav` is the phone-size menu.
 - `src/layouts/Base.astro` — wraps every page: brand head tags (charset
   and viewport first), header with the brand mark, footer.
-- `src/styles/global.css` — the ui-sdk functional base (hidden-part rules;
-  `@ui-sdk/core` 0.1.0-beta.23 bundles its default look into `web.css`, so
-  we don't import it) + `coatx/styles.css` plus a minimal reset. All layout
+- `src/styles/global.css` — `@layer ui-sdk, coatx` first, then the
+  `@ui-sdk/core/layer.css` base (self-layered, so imported plainly; never
+  `web.css`, which bundles the default look coatx replaces) +
+  `coatx/styles.css` plus a minimal reset. All layout
   styling is StyleX in `src/styles/layout.stylex.ts`, compiled by
   `@stylexjs/unplugin` (`useCSSLayers: true`; see https://vice.ryuz.eu/stack/styling).
 
@@ -96,12 +97,12 @@ build and the fleet), never in `void.config.ts`.
 | astro              | ^7            |
 | ilha               | ^0.17.2       |
 | @ilha/astro        | ^0.4.5        |
-| @ilha/ui-sdk       | 0.1.0-beta.1  |
-| @ui-sdk/core       | 0.1.0-beta.23 |
+| @ilha/ui-sdk       | 0.1.0-beta.2  |
+| @ui-sdk/core       | 0.1.0-beta.24 |
 | @stylexjs/stylex   | ^0.19.2       |
 | @stylexjs/unplugin | ^0.19.2       |
 | void               | ^1.13.1       |
-| coatx              | ^0.1.0-beta.2 |
+| coatx              | ^0.1.0-beta.3 |
 | effect             | ^4            |
 
 ## License

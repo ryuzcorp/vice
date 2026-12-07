@@ -30,7 +30,7 @@ There is no demo to remove and no starter code to delete.
 - `pages/_pwa.ts` — service-worker registration + install-prompt hook.
 - `pages/_virtual-modules.d.ts` — ambient types for the dev-only
   `virtual:stylex:runtime` import (the unplugin serves it under `vite dev`).
-- `pages/ui-sdk-layer.css` — vendored `@ui-sdk/core` base layer (the pinned core lacks `layer.css`).
+- `pages/ui-sdk-layer.css` — `@layer ui-sdk, coatx` order declaration plus the `@ui-sdk/core/layer.css` base (already wrapped in `@layer ui-sdk`, so imported plainly).
 - `scripts/brand.mjs` — draws `public/favicon.svg` from `brand.json` at config load. Never commit generated icons.
 - `pages/layout.tsx` — wraps every page: header, desktop nav, phone tab bar, tablet footer. Stylesheet order + `stylex.create` layout blocks.
 - `void.config.ts` — Worker name, document `head` (from `brand.json`, plus the no-flash theme script), bindings. Edits take effect on the next deploy.
@@ -114,7 +114,7 @@ coatx recipes first, StyleX for layout, never Tailwind:
   restores the saved mode before first paint (no flash). `applyThemeMode`
   keeps it in sync; `THEME_STORAGE_KEY` is the localStorage key.
 - Stylesheet order in `layout.tsx` is the cascade: `ui-sdk-layer.css`
-  (declares `@layer ui-sdk, coatx`, nests the ui-sdk base) →
+  (declares `@layer ui-sdk, coatx`, loads the ui-sdk base) →
   `coatx-layer.css` (all of coatx nested under `coatx`) → `app.css`
   (document defaults only) → app StyleX atoms (top-level layers, above all
   of coatx). Never reorder; every app rule beats every coatx rule.

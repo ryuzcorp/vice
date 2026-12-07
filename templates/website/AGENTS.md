@@ -29,9 +29,9 @@ the host's own rules above this guide win.
 - **App** (the `app` template): anything with accounts, live state,
   dashboards, or more than one database table.
 
-- `src/styles/global.css` — the ui-sdk functional base plus
-  `coatx/styles.css` and a minimal reset (see the file header for why
-  `web.css` stays out at this pin). `src/styles/layout.stylex.ts` —
+- `src/styles/global.css` — `@layer ui-sdk, coatx` first, then
+  `@ui-sdk/core/layer.css` (self-layered) + `coatx/styles.css` and a minimal
+  reset (see the file header for why `web.css` stays out). `src/styles/layout.stylex.ts` —
   page chrome in StyleX, compiled by `@stylexjs/unplugin`.
 - `src/pages/` → routes. Files, not config, are the router. `rss.xml.ts`
   → `/rss.xml`, `sitemap.xml.ts` → `/sitemap.xml`, `404.astro` → unknown
@@ -106,11 +106,12 @@ coatx recipes first, StyleX for layout — never Tailwind, never daisyUI:
   attributes) and persists to `localStorage`; the pre-paint script in
   `Base.astro` applies the saved mode before first paint. Never hardcode a
   second palette.
-- CSS order: `global.css` declares `@layer ui-sdk, coatx;` first, imports
-  coatx nested (`layer(coatx)`), and holds the ui-sdk functional base; app
-  StyleX CSS loads after and always wins (https://vice.ryuz.eu/stack/styling — never rely
+- CSS order: `global.css` declares `@layer ui-sdk, coatx;` first, loads the
+  `@ui-sdk/core/layer.css` base (self-layered) and coatx nested
+  (`layer(coatx)`); app StyleX CSS loads after and always wins
+  (https://vice.ryuz.eu/stack/styling — never rely
   on matching `priorityN` names across compiles). Never import
-  `@ui-sdk/core/web.css` at this pin.
+  `@ui-sdk/core/web.css`.
 
 ## Phones first
 

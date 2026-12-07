@@ -10,4 +10,7 @@
  * keeps the final bundle in import order. */
 @layer ui-sdk, coatx;
 
-@import "./ui-sdk-base.css" layer(ui-sdk);
+/* `@ui-sdk/core/layer.css` already wraps itself in `@layer ui-sdk`
+ * (and re-declares the layer first), so import it plainly: `layer()`
+ * here would nest it as `ui-sdk.ui-sdk`. */
+@import "@ui-sdk/core/layer.css";

@@ -12,10 +12,11 @@ import { NAV } from "./_nav.ts";
 import { appBrand, initials, onAccent } from "./_brand.ts";
 import { brandThemeStyle } from "./_theme.ts";
 // CSS order is the cascade (https://vice.ryuz.eu/stack/styling): `ui-sdk-layer.css`
-// declares `@layer ui-sdk, coatx` first, then nests the ui-sdk base and all
-// of coatx under those layers; `app.css` holds document defaults; the app's
-// own top-level StyleX `priority*` layers emit last and sit above all of
-// coatx, so every app rule beats every coatx rule on the same element.
+// declares `@layer ui-sdk, coatx` first, then loads the `@ui-sdk/core`
+// base and (via `coatx-layer.css`) all of coatx under those layers;
+// `app.css` holds document defaults; the app's own top-level StyleX
+// `priority*` layers emit last and sit above all of coatx, so every app
+// rule beats every coatx rule on the same element.
 import "./ui-sdk-layer.css";
 import "./coatx-layer.css";
 import "./app.css";

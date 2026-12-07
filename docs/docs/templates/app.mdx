@@ -29,8 +29,7 @@ my-app/
     _pwa.ts             # service-worker registration + install prompt
     _virtual-modules.d.ts  # ambient types for virtual:stylex:runtime
     layout.tsx          # wraps every page; imports ui-sdk-layer → coatx-layer → app.css
-    ui-sdk-layer.css    # @layer ui-sdk, coatx — the order declaration
-    ui-sdk-base.css     # vendored @ui-sdk/core functional core (until the pin passes beta.23)
+    ui-sdk-layer.css    # @layer ui-sdk, coatx + @ui-sdk/core/layer.css base
     coatx-layer.css     # @import "coatx/styles.css" layer(coatx)
     app.css             # document defaults + motion + focus (unlayered)
     index.tsx           # → /
