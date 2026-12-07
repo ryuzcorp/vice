@@ -3,5 +3,6 @@
   "title": "Stripe checkout",
   "summary": "One-product Stripe Checkout with a verified /webhooks/stripe endpoint that records paid orders in D1.",
   "template": "app",
-  "nav": [{ "href": "/checkout", "label": "Checkout", "icon": "CreditCard" }]
+  "nav": [{ "href": "/checkout", "label": "Checkout", "icon": "CreditCard" }],
+  "packages": { "coatx": ">=0.1.0-beta.3" }
 }

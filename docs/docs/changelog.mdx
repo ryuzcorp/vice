@@ -3,6 +3,10 @@ title: Changelog
 description: What changed in VICE, newest first.
 ---
 
+## 0.1.3 (2026-12-07)
+
+- **Examples** — `example.json` may declare minimum template-package versions (`"packages": { "coatx": ">=0.1.0-beta.3" }`). `landing`, `contact-form`, `newsletter` and `stripe-checkout` are back on their coatx beta.3 APIs (the `collapsible()` + `collapsibleChevron()` FAQ, success/warning alert variants) with that minimum declared. `vice add` checks every minimum against the app's installed version — resolved from `bun.lock`, or the `package.json` range's lower bound with no lockfile — and refuses with the package, the required and found versions, and how to upgrade, before writing anything.
+
 ## 0.1.2 (2026-12-07)
 
 - **Examples** — `landing`, `contact-form`, `newsletter` and `stripe-checkout` back on coatx `0.1.0-beta.2` APIs. 0.1.1's versions used `collapsibleChevron()` and the success/warning alert variants, which break `vice add` (and Outer's `add_example`) on apps whose lockfile still holds coatx beta.2.

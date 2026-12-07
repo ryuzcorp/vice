@@ -50,7 +50,7 @@ Notes on the flags: `[dir]` without `--yes` on a non-TTY errors (`no target dire
 this app predates the VICE stack: package.json has no "coatx" dependency, so examples can't be applied. Copy the example's files by hand instead.
 ```
 
-Detection: `package.json` must name `coatx` in `dependencies` or `devDependencies` — a missing or unparsable `package.json` refuses too. Template-mismatched examples refuse next (`example "blog" is for the website template and cannot apply to an app app`), then nav-into-website, then per-file refusals — the same messages Outer's Rust engine produces, byte-for-byte.
+Detection: `package.json` must name `coatx` in `dependencies` or `devDependencies` — a missing or unparsable `package.json` refuses too. Template-mismatched examples refuse next (`example "blog" is for the website template and cannot apply to an app app`), then nav-into-website, then [minimum versions](/examples#minimum-versions) (`example "landing" needs coatx >=0.1.0-beta.3 but this app has coatx 0.1.0-beta.2 (from bun.lock). Bump "coatx" in package.json, then reinstall …`), then per-file refusals — the same messages Outer's Rust engine produces, byte-for-byte.
 
 ## JSON plumbing
 

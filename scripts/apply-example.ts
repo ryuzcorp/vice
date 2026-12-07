@@ -30,7 +30,14 @@
 //   would reorder the user's file). `package.json` is still read: the
 //   tree must carry a `coatx` dependency (see LEGACY_APP_REFUSAL),
 //   or the apply refuses up front.
-//
+// - `packages` declares minimum template-package versions
+//   (`{ coatx: ">=0.1.0-beta.3" }`): before writing anything, each
+//   resolved example's minimums are checked against the app's installed
+//   versions — authoritatively the resolved version from `bun.lock`
+//   (bun writes trailing commas, so the lock parses as JSONC),
+//   falling back to the `package.json` range's lower bound only when
+//   there is no usable lockfile (and saying so). A shortfall refuses with
+//   the package, the required and found versions, and how to upgrade.
 // Validate everything first, then write: a refusal leaves the tree
 // untouched. `check-examples.ts` drives this for every example and the
 // combined cases; `apply-example.test.ts` pins the behaviour.
@@ -53,6 +60,8 @@ export interface ExampleMeta {
   requires?: string[];
   nav?: ExampleNavItem[];
   bindings?: Record<string, Record<string, string>[]>;
+  /** Minimum template-package versions, e.g. `{ coatx: ">=0.1.0-beta.3" }`. */
+  packages?: Record<string, string>;
 }
 
 export interface ApplyRequest {
@@ -79,6 +88,7 @@ export interface ApplyResult {
 
 const NAME_RE = /^[a-z0-9][a-z0-9-]{0,38}[a-z0-9]$/;
 const ICON_RE = /^[A-Z][A-Za-z0-9]{1,40}$/;
+const PACKAGE_RE = /^(@[a-z0-9~][a-z0-9._~-]*\/)?[a-z0-9~][a-z0-9._~-]*$/;
 const BINDING_KEYS: Record<string, true> = { d1_databases: true, r2_buckets: true };
 const DOC_FILES: Record<string, true> = { "example.json": true, "README.md": true };
 const NAV_FILE = "pages/_nav.ts";
@@ -90,6 +100,223 @@ const MIGRATION_RE = /^db\/migrations\/\d+_(.+)\.sql$/;
 const TREE_MIGRATION_RE = /^(\d+)_.*\.sql$/;
 const MAX_DEPTH = 3;
 
+// Minimum versions (`example.json "packages"`): semver with prereleases,
+// shared byte-for-byte with Outer's Rust engine. Supported requirements
+// are `>=`, `>`, `<=`, `<`, `=`, and a bare exact version.
+export type SemVer = { major: number; minor: number; patch: number; prerelease: (number | string)[] };
+
+const VERSION_RE = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
+
+export function parseVersion(text: string): SemVer | null {
+  const match = VERSION_RE.exec(text.trim());
+  if (!match) return null;
+  const num = (part: string): number | null => {
+    if (part.length > 1 && part.startsWith("0")) return null;
+    const n = Number(part);
+    return Number.isSafeInteger(n) ? n : null;
+  };
+  const major = num(match[1]!);
+  const minor = num(match[2]!);
+  const patch = num(match[3]!);
+  if (major === null || minor === null || patch === null) return null;
+  const prerelease: (number | string)[] = [];
+  if (match[4] !== undefined) {
+    for (const id of match[4].split(".")) {
+      if (/^\d+$/.test(id)) {
+        if (id.length > 1 && id.startsWith("0")) return null;
+        prerelease.push(Number(id));
+      } else {
+        prerelease.push(id);
+      }
+    }
+  }
+  return { major, minor, patch, prerelease };
+}
+
+export function compareVersions(a: SemVer, b: SemVer): number {
+  for (const [x, y] of [[a.major, b.major], [a.minor, b.minor], [a.patch, b.patch]] as const) {
+    if (x !== y) return x < y ? -1 : 1;
+  }
+  if (a.prerelease.length === 0 && b.prerelease.length === 0) return 0;
+  if (a.prerelease.length === 0) return 1;
+  if (b.prerelease.length === 0) return -1;
+  for (let i = 0; i < Math.max(a.prerelease.length, b.prerelease.length); i++) {
+    const x = a.prerelease[i];
+    const y = b.prerelease[i];
+    if (x === undefined) return -1;
+    if (y === undefined) return 1;
+    if (typeof x === "number" && typeof y === "number") {
+      if (x !== y) return x < y ? -1 : 1;
+    } else if (typeof x === "number") {
+      return -1;
+    } else if (typeof y === "number") {
+      return 1;
+    } else if (x !== y) {
+      return x < y ? -1 : 1;
+    }
+  }
+  return 0;
+}
+
+export type RequirementOp = ">=" | ">" | "<=" | "<" | "=";
+
+export function parseRequirement(text: string): { op: RequirementOp; version: SemVer } | null {
+  const trimmed = text.trim();
+  const match = /^(>=|>|<=|<|=)?\s*(.+)$/.exec(trimmed);
+  if (!match) return null;
+  const version = parseVersion(match[2]!);
+  if (!version) return null;
+  return { op: (match[1] ?? "=") as RequirementOp, version };
+}
+
+function satisfies(installed: SemVer, req: { op: RequirementOp; version: SemVer }): boolean {
+  const ord = compareVersions(installed, req.version);
+  switch (req.op) {
+    case ">=": return ord >= 0;
+    case ">": return ord > 0;
+    case "<=": return ord <= 0;
+    case "<": return ord < 0;
+    case "=": return ord === 0;
+  }
+}
+
+/// The range's lower bound: the first `X.Y.Z[-pre]` in the string, so
+/// `^0.1.0-beta.2` and `>=0.1.0-beta.2 <0.2.0` both yield `0.1.0-beta.2`.
+export function lowerBound(range: string): SemVer | null {
+  const match = /(\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?)/.exec(range);
+  return match ? parseVersion(match[1]!) : null;
+}
+
+/// `bun.lock` with bun's trailing commas removed, so it parses as strict
+/// JSON. String-aware: a comma inside a string value is kept.
+export function stripTrailingCommas(text: string): string {
+  let out = "";
+  let inString = false;
+  let escaped = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]!;
+    if (inString) {
+      out += ch;
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+      out += ch;
+      continue;
+    }
+    if (ch === ",") {
+      let j = i + 1;
+      while (j < text.length && /\s/.test(text[j]!)) j++;
+      if (text[j] === "}" || text[j] === "]") continue;
+    }
+    out += ch;
+  }
+  return out;
+}
+
+function reinstallAdvice(): string {
+  return `reinstall: "bun install" on the CLI, or commit the package.json change and ship on Outer (the deploy refreshes bun.lock)`;
+}
+
+/// The app's installed version of `pkg`: authoritatively the resolved
+/// version from `bun.lock`'s `packages` map (`"<name>": ["<name>@<version>",
+/// ...]`), falling back to the `package.json` range's lower bound only
+/// when there is no usable lockfile.
+export function installedVersion(
+  packageJson: Record<string, unknown> | null,
+  bunLock: unknown,
+  pkgName: string,
+): { version: SemVer; raw: string; fromLock: boolean } | { missing: true } | { bad: string; fromLock: boolean } {
+  const text = (version: SemVer): string =>
+    `${version.major}.${version.minor}.${version.patch}${version.prerelease.length > 0 ? `-${version.prerelease.join(".")}` : ""}`;
+  let range: string | null = null;
+  if (packageJson) {
+    for (const section of ["dependencies", "devDependencies"]) {
+      const deps = packageJson[section];
+      if (typeof deps === "object" && deps !== null && !Array.isArray(deps)) {
+        const value = (deps as Record<string, unknown>)[pkgName];
+        if (typeof value === "string") range = value;
+      }
+    }
+  }
+  if (typeof bunLock === "object" && bunLock !== null && !Array.isArray(bunLock)) {
+    const packages = (bunLock as Record<string, unknown>)["packages"];
+    if (typeof packages === "object" && packages !== null && !Array.isArray(packages)) {
+      const entry = (packages as Record<string, unknown>)[pkgName];
+      if (Array.isArray(entry) && typeof entry[0] === "string") {
+        const pinned = entry[0] as string;
+        const at = pinned.lastIndexOf("@");
+        const raw = at < 0 ? pinned : pinned.slice(at + 1);
+        // A scoped key ("@ilha/ui-sdk") pins "@ilha/ui-sdk@<version>":
+        // the version follows the last "@", like the lookup key itself.
+        const version = parseVersion(raw);
+        if (!version) return { bad: raw, fromLock: true };
+        return { version, raw: text(version), fromLock: true };
+      }
+      // The lockfile exists but resolves nothing for this package: the
+      // package.json range (if any) is not installed.
+      return { missing: true };
+    }
+  }
+  if (range === null) return { missing: true };
+  const bound = lowerBound(range);
+  if (!bound) return { missing: true };
+  return { version: bound, raw: text(bound), fromLock: false };
+}
+
+/// Refuse when any resolved example's `packages` minimums exceed the app's
+/// installed versions. Checked for every resolved example (not just the
+/// fresh ones), in resolution order with package names in byte-wise order,
+/// so both engines refuse the same example and package first.
+export async function checkPackages(treeDir: string, resolved: ExampleMeta[]): Promise<void> {
+  let packageJson: Record<string, unknown> | null = null;
+  try {
+    const parsed: unknown = JSON.parse(await readFile(path.join(treeDir, "package.json"), "utf8"));
+    if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed))
+      packageJson = parsed as Record<string, unknown>;
+  } catch {
+    // Missing or unparsable: the legacy gate already refused, and a
+    // "packages" check without it can only say the package is missing.
+  }
+  // bun.lock parses as JSONC: bun writes trailing commas throughout.
+  let bunLock: unknown = null;
+  try {
+    bunLock = JSON.parse(stripTrailingCommas(await readFile(path.join(treeDir, "bun.lock"), "utf8")));
+  } catch {
+    bunLock = null;
+  }
+  for (const meta of resolved) {
+    const required = meta.packages ?? {};
+    for (const pkg of Object.keys(required).sort()) {
+      const reqText = required[pkg]!;
+      const req = parseRequirement(reqText);
+      if (!req) fail(`example "${meta.name}": example.json "packages.${pkg}" must be a ">=" range or exact version, got ${JSON.stringify(reqText)}`);
+      const found = installedVersion(packageJson, bunLock, pkg);
+      if ("missing" in found) {
+        const inPackageJson =
+          packageJson !== null &&
+          ["dependencies", "devDependencies"].some((section) => {
+            const deps = packageJson![section];
+            return typeof deps === "object" && deps !== null && !Array.isArray(deps) && typeof (deps as Record<string, unknown>)[pkg] === "string";
+          });
+        if (inPackageJson)
+          fail(`example "${meta.name}" needs ${pkg} ${reqText} but bun.lock has no resolved version for ${pkg} (package.json lists it, so the lockfile is stale). Regenerate the lockfile — "bun install" on the CLI, or ship on Outer (the deploy refreshes bun.lock) — then retry.`);
+        fail(`example "${meta.name}" needs ${pkg} ${reqText} but this app does not list ${pkg} in package.json dependencies. Add "${pkg}": "${reqText}" to package.json dependencies, then ${reinstallAdvice()}.`);
+      }
+      if ("bad" in found)
+        fail(`example "${meta.name}" needs ${pkg} ${reqText} but this app's installed ${pkg} version ${JSON.stringify(found.bad)} (from bun.lock) is not valid semver. Bump "${pkg}" in package.json, then ${reinstallAdvice()}.`);
+      if (!satisfies(found.version, req)) {
+        const source = found.fromLock
+          ? "(from bun.lock)"
+          : "(from package.json: there is no bun.lock, so this is the range's lower bound)";
+        fail(`example "${meta.name}" needs ${pkg} ${reqText} but this app has ${pkg} ${found.raw} ${source}. Bump "${pkg}" in package.json, then ${reinstallAdvice()}.`);
+      }
+    }
+  }
+}
 function fail(message: string): never {
   throw new ApplyError(message);
 }
@@ -133,6 +360,19 @@ export async function loadExampleMeta(examplesDir: string, name: string): Promis
     summary: json["summary"],
     template: json["template"],
   };
+  if (json["packages"] !== undefined) {
+    const packagesJson = json["packages"];
+    if (typeof packagesJson !== "object" || packagesJson === null || Array.isArray(packagesJson))
+      fail(`example "${name}": example.json "packages" must be an object of package name to minimum version`);
+    meta.packages = {};
+    for (const [pkg, req] of Object.entries(packagesJson as Record<string, unknown>)) {
+      if (!PACKAGE_RE.test(pkg))
+        fail(`example "${name}": example.json "packages" has a bad package name ${JSON.stringify(pkg)}`);
+      if (typeof req !== "string" || parseRequirement(req) === null)
+        fail(`example "${name}": example.json "packages.${pkg}" must be a ">=" range or exact version, got ${JSON.stringify(req)}`);
+      meta.packages[pkg] = req;
+    }
+  }
   if (json["requires"] !== undefined) {
     const requiresJson = json["requires"];
     if (!Array.isArray(requiresJson) || !requiresJson.every((r) => typeof r === "string" && NAME_RE.test(r)))
@@ -450,7 +690,10 @@ export async function applyExamples(request: ApplyRequest): Promise<ApplyResult>
   const navSource = resolved.find((m) => (m.nav ?? []).length > 0);
   if (navSource && template !== "app")
     fail(`example "${navSource.name}" declares nav but the "${template}" template has no nav file`);
-
+  // Minimum versions next: every resolved example's `packages` minimums
+  // against the lockfile (or the range's lower bound without one), before
+  // anything is staged — the same position as the Rust engine.
+  await checkPackages(treeDir, resolved);
   // Partition into skipped (every non-migration file already identical in
   // the tree) and fresh, then plan the fresh writes sequentially, in
   // resolution order — the same flow as the Rust engine, so a refusal

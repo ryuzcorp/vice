@@ -10,7 +10,17 @@ vice add <name>
 vice list        # everything applicable to this project
 ```
 
-Each example ships an `example.json` declaring its `template` (`app` or `website`), optional `requires` (applied first automatically), `nav` lines, and `bindings`. The [/new builder](/new) reads that metadata and only offers compatible combinations. Applying to a pre-VICE tree refuses with the [legacy guard](/cli#the-legacy-guard).
+Each example ships an `example.json` declaring its `template` (`app` or `website`), optional `requires` (applied first automatically), `nav` lines, `bindings`, and optional `packages` minimum versions (below). The [/new builder](/new) reads that metadata and only offers compatible combinations. Applying to a pre-VICE tree refuses with the [legacy guard](/cli#the-legacy-guard).
+
+## Minimum versions
+
+Examples ship files only — `vice add` never touches `package.json` — so an example that uses a newer library API than the app's lockfile holds would break the build. `example.json` may declare minimum template-package versions, e.g. `"packages": { "coatx": ">=0.1.0-beta.3" }` for `landing`, `contact-form`, `newsletter` and `stripe-checkout` (they use coatx APIs that landed in beta.3). Before writing anything, `vice add` checks each minimum against the app's installed version: authoritatively the resolved version from `bun.lock`, falling back to the `package.json` range's lower bound only when there is no lockfile (the message says which). A shortfall refuses with the package, the required and found versions, and how to upgrade:
+
+```text
+example "landing" needs coatx >=0.1.0-beta.3 but this app has coatx 0.1.0-beta.2 (from bun.lock). Bump "coatx" in package.json, then reinstall: "bun install" on the CLI, or commit the package.json change and ship on Outer (the deploy refreshes bun.lock).
+```
+
+Supported requirements are `>=`, `>`, `<=`, `<`, `=`, and a bare exact version, compared as semver with prerelease ordering (`0.1.0-beta.11` beats `0.1.0-beta.3`, and `0.1.0` beats both). Only declare minimums for APIs the example actually uses — anything else keeps working on older pins for free.
 
 ## Website
 

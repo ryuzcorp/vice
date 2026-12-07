@@ -26,7 +26,11 @@ Examples ship files only and land on apps created at older pins, whose
 lockfiles keep the coatx/ui-sdk they were created with (`vice add` and
 Outer's `add_example` never touch `package.json`). Only use coatx and
 `@ilha/ui-sdk` APIs that already existed in the oldest pinned template
-(today: coatx `0.1.0-beta.2`, `@ilha/ui-sdk` `0.1.0-beta.1`).
+(today: coatx `0.1.0-beta.2`, `@ilha/ui-sdk` `0.1.0-beta.1`) — or, when an
+example needs a newer API, declare it in `example.json` (`"packages":
+{ "coatx": ">=0.1.0-beta.3" }`): the apply engine refuses older trees
+before writing anything, naming the package, the required and found
+versions, and how to upgrade.
 
 ## Use
 

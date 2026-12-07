@@ -7,7 +7,7 @@ import { readdirSync } from "node:fs";
 import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { ApplyError, applyExamples, resolveExamples } from "./apply-example.ts";
+import { ApplyError, applyExamples, loadExampleMeta, resolveExamples, stripTrailingCommas } from "./apply-example.ts";
 
 const FIXTURES = path.resolve(import.meta.dir, "apply-fixtures");
 
@@ -58,7 +58,8 @@ export const NAV = [
   },
 };
 `,
-  "package.json": `{"name": "t", "private": true, "dependencies": {"coatx": "^0.1.0-beta.2"}}\n`,
+  "package.json": `{"name": "t", "private": true, "dependencies": {"coatx": "^0.1.0-beta.3"}}\n`,
+  "bun.lock": `{"lockfileVersion": 1, "packages": {"coatx": ["coatx@0.1.0-beta.3", "", {}, "x"]}}\n`,
 };
 
 describe("golden fixtures", () => {
@@ -335,5 +336,108 @@ describe("apply", () => {
       await rm(examplesDir, { recursive: true, force: true });
       await rm(workdir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("packages", () => {
+  const NEED = { name: "need", title: "N", summary: "N", template: "app" } as const;
+  async function setup(packages: Record<string, string>, tree: Record<string, string>) {
+    const examplesDir = await mkdtemp(path.join(tmpdir(), "apply-test-pkg-ex-"));
+    const workdir = await mkdtemp(path.join(tmpdir(), "apply-test-pkg-"));
+    await writeTree(examplesDir, {
+      "need/example.json": JSON.stringify({ ...NEED, packages }),
+      "need/pages/need.ts": "export const need = 1;\n",
+    });
+    await writeTree(workdir, tree);
+    return { examplesDir, workdir };
+  }
+  const lock = (version: string) =>
+    JSON.stringify({ lockfileVersion: 1, packages: { coatx: [`coatx@${version}`, "", {}, "x"] } });
+
+  test("prerelease ordering decides the refusal", async () => {
+    // beta.11 > beta.3 numerically (not lexicographically): satisfied.
+    let dirs = await setup({ coatx: ">=0.1.0-beta.3" }, {
+      "package.json": `{"name": "t", "dependencies": {"coatx": "^0.1.0-beta.2"}}\n`,
+      "bun.lock": lock("0.1.0-beta.11"),
+    });
+    try {
+      const result = await applyExamples({ treeDir: dirs.workdir, examplesDir: dirs.examplesDir, names: ["need"], template: "app" });
+      expect(result.added).toEqual(["need"]);
+    } finally {
+      await rm(dirs.examplesDir, { recursive: true, force: true });
+      await rm(dirs.workdir, { recursive: true, force: true });
+    }
+    // A release satisfies a prerelease minimum.
+    dirs = await setup({ coatx: ">=0.1.0-beta.3" }, {
+      "package.json": `{"name": "t", "dependencies": {"coatx": "^0.1.0"}}\n`,
+      "bun.lock": lock("0.1.0"),
+    });
+    try {
+      const result = await applyExamples({ treeDir: dirs.workdir, examplesDir: dirs.examplesDir, names: ["need"], template: "app" });
+      expect(result.added).toEqual(["need"]);
+    } finally {
+      await rm(dirs.examplesDir, { recursive: true, force: true });
+      await rm(dirs.workdir, { recursive: true, force: true });
+    }
+  });
+
+  test("stale lockfiles and bad versions refuse with the fix", async () => {
+    // package.json lists the package but bun.lock resolves nothing for it.
+    let dirs = await setup({ coatx: ">=0.1.0-beta.3" }, {
+      "package.json": `{"name": "t", "dependencies": {"coatx": "^0.1.0-beta.3"}}\n`,
+      "bun.lock": JSON.stringify({ lockfileVersion: 1, packages: {} }),
+    });
+    try {
+      await expect(
+        applyExamples({ treeDir: dirs.workdir, examplesDir: dirs.examplesDir, names: ["need"], template: "app" }),
+      ).rejects.toThrow('but bun.lock has no resolved version for coatx (package.json lists it, so the lockfile is stale)');
+    } finally {
+      await rm(dirs.examplesDir, { recursive: true, force: true });
+      await rm(dirs.workdir, { recursive: true, force: true });
+    }
+    // An unparsable resolved version refuses instead of comparing wrong.
+    dirs = await setup({ coatx: ">=0.1.0-beta.3" }, {
+      "package.json": `{"name": "t", "dependencies": {"coatx": "^0.1.0-beta.3"}}\n`,
+      "bun.lock": lock("yesterday"),
+    });
+    try {
+      await expect(
+        applyExamples({ treeDir: dirs.workdir, examplesDir: dirs.examplesDir, names: ["need"], template: "app" }),
+      ).rejects.toThrow('installed coatx version "yesterday" (from bun.lock) is not valid semver');
+    } finally {
+      await rm(dirs.examplesDir, { recursive: true, force: true });
+      await rm(dirs.workdir, { recursive: true, force: true });
+    }
+  });
+
+  test("bad packages metadata is rejected at load", async () => {
+    const examplesDir = await mkdtemp(path.join(tmpdir(), "apply-test-pkgbad-ex-"));
+    try {
+      await writeTree(examplesDir, {
+        "bad-range/example.json": JSON.stringify({ ...NEED, name: "bad-range", packages: { coatx: "^0.1.0" } }),
+        "bad-name/example.json": JSON.stringify({ ...NEED, name: "bad-name", packages: { "not a package": "1.0.0" } }),
+        "bad-shape/example.json": JSON.stringify({ ...NEED, name: "bad-shape", packages: ["coatx"] }),
+      });
+      await expect(loadExampleMeta(examplesDir, "bad-range")).rejects.toThrow('"packages.coatx" must be a ">=" range or exact version');
+      await expect(loadExampleMeta(examplesDir, "bad-name")).rejects.toThrow('"packages" has a bad package name');
+      await expect(loadExampleMeta(examplesDir, "bad-shape")).rejects.toThrow('"packages" must be an object');
+    } finally {
+      await rm(examplesDir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("bun.lock tolerance", () => {
+  test("trailing commas parse, commas in strings survive", () => {
+    const lock = `{
+  "lockfileVersion": 2,
+  "packages": {
+    "coatx": ["coatx@0.1.0-beta.2", "", {}, "sha,},x",],
+  },
+}
+`;
+    const parsed = JSON.parse(stripTrailingCommas(lock));
+    expect(parsed.packages.coatx[0]).toBe("coatx@0.1.0-beta.2");
+    expect(parsed.packages.coatx[3]).toBe("sha,},x");
   });
 });

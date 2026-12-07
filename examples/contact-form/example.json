@@ -3,5 +3,6 @@
   "title": "Contact form",
   "summary": "Public contact form that saves to D1 and notifies the owner and collaborators, with validation and a thank-you state.",
   "template": "app",
-  "nav": [{ "href": "/contact", "label": "Contact", "icon": "Mail" }]
+  "nav": [{ "href": "/contact", "label": "Contact", "icon": "Mail" }],
+  "packages": { "coatx": ">=0.1.0-beta.3" }
 }
