@@ -65,7 +65,17 @@ export default defineConfig({
     // `migrations_dir` is the repo folder `void db generate` writes and
     // `void db migrate` (and dev-server startup) applies locally; the
     // deploy applies the committed files before the new code goes live.
-    d1_databases: [{ binding: "DB", database_name: "app-db", migrations_dir: "db/migrations" }],
+    // `database_id: "local"` is Void's placeholder for "not yet provisioned":
+    // the deploy-time prerender boots Miniflare, which needs a string id, and
+    // `void deploy --platform cloudflare` replaces it with the real D1 id.
+    d1_databases: [
+      {
+        binding: "DB",
+        database_name: "app-db",
+        database_id: "local",
+        migrations_dir: "db/migrations",
+      },
+    ],
     // vice:bindings — add_example inserts bindings above this line
   },
   worker: {

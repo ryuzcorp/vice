@@ -28,7 +28,10 @@ never reused); adds the D1 database to `void.config.ts` (`DB` /
 Call `examples newsletter` to get the files, then in one commit: copy
 every file onto the same path (rename the migration past your highest
 number) and add the D1 binding in `void.config.ts` next to `name`:
-`d1_databases: [{ binding: "DB", database_name: "site-db", migrations_dir: "db/migrations" }]`
+`d1_databases: [{ binding: "DB", database_name: "site-db", database_id: "local", migrations_dir: "db/migrations" }]`
+(`database_id: "local"` is Void's placeholder for "not yet provisioned" —
+the deploy-time prerender needs a string id, and
+`void deploy --platform cloudflare` replaces it with the real D1 id.)
 (`src/env.d.ts` already declares the `DB` binding, so no change needed
 there.) Then `check`, `ship`, and `look_at_app`: open `/subscribe`,
 subscribe once with a real address and once with `not-an-email` to see

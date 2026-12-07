@@ -25,7 +25,8 @@ export default defineConfig({
   cloudflare: {
     name: "my-app",
     d1_databases: [
-      { binding: "DB", database_name: "app-db", migrations_dir: "db/migrations" },
+      // `database_id: "local"` is Void's placeholder for "not yet provisioned".
+      { binding: "DB", database_name: "app-db", database_id: "local", migrations_dir: "db/migrations" },
     ],
   },
   worker: { compatibility_date: "2026-09-01" },

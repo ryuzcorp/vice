@@ -530,13 +530,31 @@ async function highestMigration(treeDir: string): Promise<number> {
   return max;
 }
 
-function bindingValue(bindings: Record<string, string>[]): string {
+// oxfmt's print width: a binding line past this width is wrapped, so the
+// engine emits the wrapped form directly and applied trees stay fmt-clean.
+const BINDING_PRINT_WIDTH = 100;
+
+function bindingValue(key: string, bindings: Record<string, string>[], indent: string): string {
   const one = (binding: Record<string, string>) =>
     `{ ${Object.entries(binding)
       .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
       .map(([k, v]) => `${k}: "${v}"`)
       .join(", ")} }`;
-  return `[${bindings.map(one).join(", ")}]`;
+  const single = `[${bindings.map(one).join(", ")}]`;
+  if (`${indent}${key}: ${single},`.length <= BINDING_PRINT_WIDTH) return single;
+  // oxfmt's expansion: one property per line, trailing commas throughout.
+  const entryIndent = `${indent}  `;
+  const propIndent = `${entryIndent}  `;
+  const expanded = bindings
+    .map(
+      (binding) =>
+        `${entryIndent}{\n${Object.entries(binding)
+          .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+          .map(([k, v]) => `${propIndent}${k}: "${v}",`)
+          .join("\n")}\n${entryIndent}},`,
+    )
+    .join("\n");
+  return `[\n${expanded}\n${indent}]`;
 }
 
 /// Every `href: "..."` value on a line, tolerating spacing variants.
@@ -658,7 +676,7 @@ function editBindings(config: string, bindings: Record<string, Record<string, st
   const indent = markerLine.slice(0, markerLine.length - markerLine.trimStart().length);
   const fresh: string[] = [];
   for (const key of Object.keys(bindings).sort()) {
-    const rendered = `${key}: ${bindingValue(bindings[key]!)},`;
+    const rendered = `${key}: ${bindingValue(key, bindings[key]!, indent)},`;
     const have = findKeyValue(lines, key);
     if (have === null) {
       fresh.push(`${indent}${rendered}`);

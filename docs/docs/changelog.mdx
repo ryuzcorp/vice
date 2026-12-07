@@ -3,6 +3,11 @@ title: Changelog
 description: What changed in VICE, newest first.
 ---
 
+## 0.1.4 (2026-12-07)
+
+- **Templates** — the `app` template's D1 binding declares `database_id: "local"`, Void's placeholder for "not yet provisioned". Without it the stock `void` CLI's deploy-time prerender boots Miniflare with an undefined D1 id and throws before uploading — against any platform. `void deploy --platform cloudflare` replaces the placeholder with the real D1 id on provision.
+- **Examples** — the `newsletter` example's `d1_databases` binding declares the same placeholder, and `vice add` wraps binding lines past oxfmt's print width so applied trees stay `fmt:check`-clean. The apply engine still inserts bindings verbatim and compares whitespace-insensitively, so existing configs are untouched.
+
 ## 0.1.3 (2026-12-07)
 
 - **Examples** — `example.json` may declare minimum template-package versions (`"packages": { "coatx": ">=0.1.0-beta.3" }`). `landing`, `contact-form`, `newsletter` and `stripe-checkout` are back on their coatx beta.3 APIs (the `collapsible()` + `collapsibleChevron()` FAQ, success/warning alert variants) with that minimum declared. `vice add` checks every minimum against the app's installed version — resolved from `bun.lock`, or the `package.json` range's lower bound with no lockfile — and refuses with the package, the required and found versions, and how to upgrade, before writing anything.
