@@ -22,6 +22,12 @@ lives in `brand.json` and flows into coatx tokens.
 | `scripts/apply-example.ts` | The shared apply engine, byte-for-byte with Outer's Rust mirror |
 | `docs` | Blume docs site (https://vice.ryuz.eu) |
 
+Examples ship files only and land on apps created at older pins, whose
+lockfiles keep the coatx/ui-sdk they were created with (`vice add` and
+Outer's `add_example` never touch `package.json`). Only use coatx and
+`@ilha/ui-sdk` APIs that already existed in the oldest pinned template
+(today: coatx `0.1.0-beta.2`, `@ilha/ui-sdk` `0.1.0-beta.1`).
+
 ## Use
 
 ```sh
@@ -37,6 +43,6 @@ Agents: `vice create-json --json '<payload>'`, `vice add-json`,
 
 ```sh
 bun run build            # bundle templates/examples into the CLI
-bun test                 # apply tests + CLI tests (no installs, no network)
+bun run test             # apply tests + CLI tests (no installs, no network)
 bun run check-examples   # full proof: apply each example, install, check, build
 ```

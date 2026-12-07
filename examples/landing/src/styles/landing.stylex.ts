@@ -84,25 +84,20 @@ export const landingStyles = stylex.create({
     flexDirection: "column",
     gap: "0.5rem",
   },
-  // The summary row inside each native `<details>`: question text plus the
-  // coatx chevron. Everything else on the disclosure is a coatx recipe
-  // (`collapsible()` on `<details>`, `collapsibleChevron()` on the icon,
-  // `muted()` on the answer) — never hand-rolled StyleX for that.
-  faqSummary: {
-    alignItems: "center",
+  faqItem: {
+    backgroundColor: colors.muted,
+    borderRadius: "0.5rem",
+    paddingBlock: "0.25rem",
+    paddingInline: "1rem",
+  },
+  faqQuestion: {
     cursor: "pointer",
-    display: "flex",
     fontWeight: 500,
-    gap: "0.5rem",
-    justifyContent: "space-between",
-    listStyle: "none",
     paddingBlock: "0.75rem",
-    "::marker": {
-      display: "none",
-    },
-    "::-webkit-details-marker": {
-      display: "none",
-    },
+  },
+  faqAnswer: {
+    color: colors.mutedForeground,
+    paddingBottom: "0.75rem",
   },
   quote: {
     alignItems: "center",
@@ -144,7 +139,9 @@ export const landingClasses: { readonly [K in keyof typeof landingStyles]: strin
   grid: stylex.props(landingStyles.grid).className ?? "",
   icon: stylex.props(landingStyles.icon).className ?? "",
   faqList: stylex.props(landingStyles.faqList).className ?? "",
-  faqSummary: stylex.props(landingStyles.faqSummary).className ?? "",
+  faqItem: stylex.props(landingStyles.faqItem).className ?? "",
+  faqQuestion: stylex.props(landingStyles.faqQuestion).className ?? "",
+  faqAnswer: stylex.props(landingStyles.faqAnswer).className ?? "",
   quote: stylex.props(landingStyles.quote).className ?? "",
   stars: stylex.props(landingStyles.stars).className ?? "",
   star: stylex.props(landingStyles.star).className ?? "",

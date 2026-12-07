@@ -79,12 +79,12 @@ export default function Checkout({ product, notice }: Props) {
         <div class={cardContent()}>
           <div class={stylex.attrs(styles.body).class}>
             {notice === "paid" ? (
-              <p role="status" class={alert({ variant: "success" })}>
+              <p role="status" class={alert()}>
                 <span>Payment confirmed — check your email for the receipt.</span>
               </p>
             ) : null}
             {notice === "canceled" ? (
-              <p role="status" class={alert({ variant: "warning" })}>
+              <p role="status" class={alert()}>
                 <span>Checkout was canceled — no charge was made.</span>
               </p>
             ) : null}
