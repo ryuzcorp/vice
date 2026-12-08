@@ -20,7 +20,7 @@ lives in `brand.json` and flows into coatx tokens.
 | `examples/*` | Composable features (`example.json` + files), applied by `vice add` |
 | `packages/create-vice` | The `create-vice`/`vice` CLI (bins, JSON + MCP for agents) |
 | `scripts/apply-example.ts` | The shared apply engine, byte-for-byte with Outer's Rust mirror |
-| `docs` | Blume docs site (https://vice.ryuz.eu) |
+| `docs` | Blume docs site (https://ryuzcorp.com/vice) |
 
 Examples ship files only and land on apps created at older pins, whose
 lockfiles keep the coatx/ui-sdk they were created with (`vice add` and

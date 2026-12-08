@@ -4,7 +4,8 @@ import { defineConfig } from "blume";
 export default defineConfig({
   agents: { llmsTxt: true },
   deployment: {
-    site: "https://vice.ryuz.eu",
+    base: "/vice",
+    site: "https://ryuzcorp.com",
   },
   description:
     "VICE — the opinionated web stack: Void, Ilha, Cello and Effect, styled with StyleX + coatx. Agent-first, from idea to deploy.",
@@ -21,6 +22,7 @@ export default defineConfig({
     },
   },
   navigation: {
+    actions: [{ href: "https://ryuzcorp.com", label: "Ryuz Corp" }],
     sidebar: [
       {
         items: ["/", "/quickstart"],
