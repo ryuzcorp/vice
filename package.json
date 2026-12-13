@@ -5,10 +5,13 @@
     "build": "bun packages/create-vice/build.ts",
     "check": "bun run build && bun run test",
     "check-examples": "bun scripts/check-examples.ts",
-    "test": "bun test scripts/ packages/create-vice/tests/"
+    "test": "vp test run"
   },
   "type": "module",
   "workspaces": [
     "packages/*"
-  ]
+  ],
+  "devDependencies": {
+    "vite-plus": "^1.10.0"
+  }
 }

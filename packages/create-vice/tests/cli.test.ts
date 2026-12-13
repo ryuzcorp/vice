@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vite-plus/test";
 import { execFile } from "node:child_process";
 import { mkdir, mkdtemp, readFile, readdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -18,7 +18,7 @@ import {
 } from "../src/schemas.ts";
 import { CliError, fileExists, restoreGitignores, sanitizePackageName } from "../src/util.ts";
 
-const PKG = path.resolve(import.meta.dir, "..");
+const PKG = path.resolve(import.meta.dirname, "..");
 
 async function tempDir(prefix: string): Promise<string> {
   return mkdtemp(path.join(tmpdir(), prefix));

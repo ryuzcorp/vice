@@ -1,5 +1,5 @@
 // The list example's shared rules: one place for the task shape, the
-// filter tabs, and text validation. The server module and `bun test` both
+// filter tabs, and text validation. The server module and `vp test` both
 // import this; it touches no bindings, so it stays trivially testable.
 export interface Task {
   id: number;

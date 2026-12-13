@@ -1,6 +1,6 @@
 // The checkout's shared core: the one product on sale and Stripe's webhook
 // signature check. Both server modules import this; it touches no bindings,
-// so it stays trivially testable (`bun test` covers the vectors below and
+// so it stays trivially testable (`vp test` covers the vectors below and
 // the tamper cases, no network anywhere).
 export interface Product {
   name: string;

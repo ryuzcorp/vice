@@ -1,5 +1,5 @@
 // Shared with the theme toggle island and its test: one rule, one place.
-// Keep it plain (no JSX, no atoms) so the island and `bun test` can both
+// Keep it plain (no JSX, no atoms) so the island and `vp test` can both
 // import it.
 export type Theme = "light" | "dark";
 

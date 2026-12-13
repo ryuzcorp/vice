@@ -1,6 +1,6 @@
 {
   "name": "create-vice",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "VICE stack scaffolder and project assistant: create apps and websites, add composable examples, agent-first JSON and MCP interfaces.",
   "keywords": [
     "cello",
@@ -37,7 +37,7 @@
     "build": "bun build.ts",
     "check": "bun run build && bun run test && vp check",
     "prepack": "bun run build",
-    "test": "bun test tests/cli.test.ts",
+    "test": "vp test run tests/cli.test.ts",
     "lint": "vp lint",
     "fmt": "vp fmt",
     "prepare": "vp config"

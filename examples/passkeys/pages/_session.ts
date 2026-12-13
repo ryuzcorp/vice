@@ -5,7 +5,7 @@
 // "who am I" helper other pages import: it turns the request cookies into
 // the signed-in account, or null. No `cloudflare:workers` import here —
 // server modules pass `env.DB` in, which keeps this file (and its cookie
-// helpers) runnable in plain `bun test`.
+// helpers) runnable in plain `vp test`.
 import type { D1Database } from "@cloudflare/workers-types";
 
 import { randomB64url, sha256 } from "./_webauthn.ts";

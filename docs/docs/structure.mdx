@@ -39,7 +39,7 @@ Templates ship as VICE, not Outer: no Outer copy, no Outer-only behavior. Outer 
 
 ```bash
 bun run check-examples   # every example, scratch project, full gate
-bun test scripts/apply-example.test.ts
+vp test run scripts/apply-example.test.ts
 ```
 
 `check-examples.ts` is the executable contract: if an example applies and passes there, `vice add` will do the same in a real project.

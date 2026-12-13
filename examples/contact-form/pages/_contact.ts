@@ -1,7 +1,7 @@
 import { Effect, Schema } from "effect";
 
 // The contact form's shared rules: one place for the field shapes and
-// the validation messages. The server module and `bun test` both import
+// the validation messages. The server module and `vp test` both import
 // this; it touches no bindings, so it stays trivially testable.
 export interface ContactInput {
   name: string;

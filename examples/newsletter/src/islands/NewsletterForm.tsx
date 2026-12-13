@@ -11,7 +11,7 @@ import { newsletterError, postSubscription } from "../lib/newsletter.ts";
 // Islands are plain Ilha components with JSON-only props — never forward an
 // Astro `<slot />` into one (Ilha components don't support slot forwarding;
 // pass data through props). Layout is the coatx `field()` stack (no
-// StyleX `create` here, so `bun test` can render this island uncompiled);
+// StyleX `create` here, so `vp test` can render this island uncompiled);
 // the card on `/subscribe` sets the width.
 export default function NewsletterForm() {
   const email = atom("");

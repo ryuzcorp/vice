@@ -1,15 +1,15 @@
 // Behaviour tests for scripts/apply-example.ts: the golden fixtures in
 // scripts/apply-fixtures/ (input tree + example → expected changed files,
 // or an exact refusal message) plus unit tests for resolution, skips, and
-// refusals. Run: bun test scripts/apply-example.test.ts
-import { describe, expect, test } from "bun:test";
+// refusals. Run: vp test run scripts/apply-example.test.ts
+import { describe, expect, test } from "vite-plus/test";
 import { readdirSync } from "node:fs";
 import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { ApplyError, applyExamples, loadExampleMeta, resolveExamples, stripTrailingCommas } from "./apply-example.ts";
 
-const FIXTURES = path.resolve(import.meta.dir, "apply-fixtures");
+const FIXTURES = path.resolve(import.meta.dirname, "apply-fixtures");
 
 async function snapshotTree(dir: string): Promise<Map<string, string>> {
   const out = new Map<string, string>();
@@ -116,7 +116,7 @@ describe("golden fixtures", () => {
 });
 
 describe("requires", () => {
-  const examplesDir = path.resolve(import.meta.dir, "..", "examples");
+  const examplesDir = path.resolve(import.meta.dirname, "..", "examples");
 
   test("photos resolves passkeys first", async () => {
     const resolved = await resolveExamples(examplesDir, ["photos"]);
@@ -171,7 +171,7 @@ describe("apply", () => {
       await expect(
         applyExamples({
           treeDir: workdir,
-          examplesDir: path.resolve(import.meta.dir, "..", "examples"),
+          examplesDir: path.resolve(import.meta.dirname, "..", "examples"),
           names: ["list-form"],
           template: "website",
         }),
@@ -189,7 +189,7 @@ describe("apply", () => {
       await expect(
         applyExamples({
           treeDir: workdir,
-          examplesDir: path.resolve(import.meta.dir, "..", "examples"),
+          examplesDir: path.resolve(import.meta.dirname, "..", "examples"),
           names: ["nope"],
           template: "app",
         }),
@@ -215,7 +215,7 @@ describe("apply", () => {
       });
       const request = {
         treeDir: workdir,
-        examplesDir: path.resolve(import.meta.dir, "..", "examples"),
+        examplesDir: path.resolve(import.meta.dirname, "..", "examples"),
         names: ["newsletter"],
         template: "website" as const,
       };
@@ -271,7 +271,7 @@ describe("apply", () => {
       await expect(
         applyExamples({
           treeDir: workdir,
-          examplesDir: path.resolve(import.meta.dir, "..", "examples"),
+          examplesDir: path.resolve(import.meta.dirname, "..", "examples"),
           names: ["photos"],
           template: "app",
         }),

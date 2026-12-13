@@ -1,6 +1,6 @@
 // Shared with the newsletter API route, the signup island, and their
 // tests: one rule, one place. Keep it plain (no JSX, no atoms) so the
-// island, the server route, and `bun test` can all import it.
+// island, the server route, and `vp test` can all import it.
 export function newsletterError(email: string): string | null {
   const value = email.trim();
   if (!value) {
