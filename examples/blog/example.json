@@ -2,5 +2,8 @@
   "name": "blog",
   "title": "Blog",
   "summary": "Journal with a newest-first index, one page per post, reading times, feed and sitemap entries. Ships its own /blog pages, so the journal renders as soon as it is applied.",
-  "template": "website"
+  "template": "website",
+  "packages": {
+    "vite-plus": ">=1.10.0"
+  }
 }

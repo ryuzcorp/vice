@@ -8,7 +8,7 @@ Noite, and our other apps:
 - **C**ello — self-hosted Workers-compatible runtime serving the built app
 - **E**ffect — server logic, typed end to end
 
-Styling is StyleX + coatx (shadcn-style recipes as class strings). Brand
+Toolchain is **Vite+** (`vp` — Vite 8, Rolldown, Vitest, Oxlint, Oxfmt, and `vp staged` pre-commit hooks in one `vite.config.ts`). Styling is StyleX + coatx (shadcn-style recipes as class strings). Brand
 lives in `brand.json` and flows into coatx tokens.
 
 ## Layout

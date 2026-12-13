@@ -46,3 +46,6 @@ void.lock.json
 public/favicon.svg
 public/og.svg
 src/middleware.ts
+
+# vite+ hook runtime
+.vite-hooks/_

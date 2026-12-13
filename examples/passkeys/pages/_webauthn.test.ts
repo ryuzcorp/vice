@@ -1,7 +1,7 @@
 // Self-test for the passkey crypto: runs a full sign-up and sign-in against
 // freshly generated device keys (P-256 and RSA), plus the failure cases the
 // server answers with. No browser or D1 needed — everything here is pure.
-import { expect, test } from "bun:test";
+import { expect, test } from "vite-plus/test";
 
 import {
   b64urlDecode,

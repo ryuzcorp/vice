@@ -1,1 +1,14 @@
-{"compilerOptions":{"allowImportingTsExtensions":true,"lib":["ESNext"],"module":"ESNext","moduleResolution":"Bundler","noEmit":true,"skipLibCheck":true,"strict":true,"target":"ESNext","types":["bun"]},"include":["src","tests","build.ts"]}
+{
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "lib": ["ESNext"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "ESNext",
+    "types": ["bun"]
+  },
+  "include": ["src", "tests", "build.ts"]
+}

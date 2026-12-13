@@ -29,7 +29,7 @@ There is no demo to remove and no starter code to delete.
 - `pages/_brand.ts` — reads `brand.json`; initials and contrast helpers.
 - `pages/_pwa.ts` — service-worker registration + install-prompt hook.
 - `pages/_virtual-modules.d.ts` — ambient types for the dev-only
-  `virtual:stylex:runtime` import (the unplugin serves it under `vite dev`).
+  `virtual:stylex:runtime` import (the unplugin serves it under `vp dev`).
 - `pages/ui-sdk-layer.css` — `@layer ui-sdk, coatx` order declaration plus the `@ui-sdk/core/layer.css` base (already wrapped in `@layer ui-sdk`, so imported plainly).
 - `scripts/brand.mjs` — draws `public/favicon.svg` from `brand.json` at config load. Never commit generated icons.
 - `pages/layout.tsx` — wraps every page: header, desktop nav, phone tab bar, tablet footer. Stylesheet order + `stylex.create` layout blocks.
@@ -57,7 +57,7 @@ export default function Counter({ start = 0 }: { start?: number }) {
 }
 ```
 
-- Test with `renderHtml` from `ilha/test`. `bun test` preloads
+- Test with `renderHtml` from `ilha/test`. `vp test` (Vitest) preloads
   `test-setup.ts`, which stubs `stylex.create` to the identity — tests assert
   markup, never compiled class names.
 - Every Ilha error carries a code (`ILHA002`), a `Fix:` line, and a link.

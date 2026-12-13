@@ -38,3 +38,6 @@ logs
 
 # generated from brand.json at build/config load (scripts/brand.mjs)
 public/favicon.svg
+
+# vite+ hook runtime
+.vite-hooks/_

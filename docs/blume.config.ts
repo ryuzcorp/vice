@@ -29,13 +29,7 @@ export default defineConfig({
         label: "Get Started",
       },
       {
-        items: [
-          "/stack/void",
-          "/stack/ilha",
-          "/stack/cello",
-          "/stack/effect",
-          "/stack/styling",
-        ],
+        items: ["/stack/void", "/stack/ilha", "/stack/cello", "/stack/effect", "/stack/styling"],
         label: "Stack",
       },
       {

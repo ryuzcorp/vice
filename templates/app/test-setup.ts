@@ -1,14 +1,12 @@
-import { mock } from "bun:test";
-import * as stylex from "@stylexjs/stylex";
+import { vi } from "vite-plus/test";
 
-// `bun test` runs without the StyleX compiler, whose babel plugin normally
-// turns `stylex.create()` into class maps at build time (see
-// `vite.config.ts`). The published `@stylexjs/stylex` runtime throws on a
-// raw `create()` call, so stub it to the identity: `attrs()` (real, kept via
-// the spread) tolerates the raw objects without throwing, and tests assert
-// markup — never the compiled class names. Real CSS only comes from
-// `bun run dev` / `bun run build`.
-mock.module("@stylexjs/stylex", () => ({
-  ...stylex,
-  create: (styles: Record<string, unknown>) => styles,
-}));
+// Vitest runs tests directly without compiling StyleX build-time CSS.
+// Stub `stylex.create()` to the identity so component render tests assert
+// markup cleanly; real CSS is emitted by `vp dev` / `vp build`.
+vi.mock("@stylexjs/stylex", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@stylexjs/stylex")>();
+  return {
+    ...actual,
+    create: (styles: Record<string, unknown>) => styles,
+  };
+});

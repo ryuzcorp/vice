@@ -1,21 +1,29 @@
 {
+  "name": "create-vice",
+  "version": "0.1.4",
+  "description": "VICE stack scaffolder and project assistant: create apps and websites, add composable examples, agent-first JSON and MCP interfaces.",
+  "keywords": [
+    "cello",
+    "coatx",
+    "create",
+    "effect",
+    "ilha",
+    "mcp",
+    "scaffold",
+    "stylex",
+    "vice",
+    "void"
+  ],
+  "homepage": "https://vice.ryuz.eu",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ryuzcorp/vice.git",
+    "directory": "packages/create-vice"
+  },
   "bin": {
     "create-vice": "dist/cli.js",
     "vice": "dist/cli.js"
-  },
-  "dependencies": {
-    "@clack/prompts": "^1.9.0"
-  },
-  "description": "VICE stack scaffolder and project assistant: create apps and websites, add composable examples, agent-first JSON and MCP interfaces.",
-  "devDependencies": {
-    "@types/bun": "^1.4.5",
-    "oxfmt": "^0.80.0",
-    "oxlint": "^1.95.0",
-    "typescript": "^7"
-  },
-  "engines": {
-    "bun": ">=1.2",
-    "node": ">=22"
   },
   "files": [
     "dist",
@@ -24,32 +32,26 @@
     "README.md",
     "LICENSE"
   ],
-  "homepage": "https://vice.ryuz.eu",
-  "keywords": [
-    "vice",
-    "create",
-    "scaffold",
-    "void",
-    "ilha",
-    "cello",
-    "effect",
-    "stylex",
-    "coatx",
-    "mcp"
-  ],
-  "license": "MIT",
-  "name": "create-vice",
-  "repository": {
-    "directory": "packages/create-vice",
-    "type": "git",
-    "url": "git+https://github.com/ryuzcorp/vice.git"
-  },
+  "type": "module",
   "scripts": {
     "build": "bun build.ts",
-    "check": "bun run build && bun run test && bunx oxlint src build.ts tests && bunx oxfmt --check src build.ts tests",
+    "check": "bun run build && bun run test && vp check",
     "prepack": "bun run build",
-    "test": "bun test tests/cli.test.ts"
+    "test": "bun test tests/cli.test.ts",
+    "lint": "vp lint",
+    "fmt": "vp fmt",
+    "prepare": "vp config"
   },
-  "type": "module",
-  "version": "0.1.4"
+  "dependencies": {
+    "@clack/prompts": "^1.9.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "^7",
+    "vite-plus": "^1.10.0"
+  },
+  "engines": {
+    "bun": ">=1.2",
+    "node": ">=22"
+  }
 }

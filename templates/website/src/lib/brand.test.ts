@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vite-plus/test";
 
 import { initials as scriptInitials, onAccent as scriptOnAccent } from "../../scripts/brand.mjs";
 import { initials, onAccent, pageTitle, siteBrand } from "./brand.ts";

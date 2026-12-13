@@ -4,7 +4,18 @@
   "summary": "Visitor accounts with passkey sign-up and sign-in, D1 sessions, and a members-only page.",
   "template": "app",
   "nav": [
-    { "href": "/sign-in", "label": "Sign in", "icon": "KeyRound" },
-    { "href": "/members", "label": "Members", "icon": "Users" }
-  ]
+    {
+      "href": "/sign-in",
+      "label": "Sign in",
+      "icon": "KeyRound"
+    },
+    {
+      "href": "/members",
+      "label": "Members",
+      "icon": "Users"
+    }
+  ],
+  "packages": {
+    "vite-plus": ">=1.10.0"
+  }
 }

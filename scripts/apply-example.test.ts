@@ -58,8 +58,8 @@ export const NAV = [
   },
 };
 `,
-  "package.json": `{"name": "t", "private": true, "dependencies": {"coatx": "^0.1.0-beta.3"}}\n`,
-  "bun.lock": `{"lockfileVersion": 1, "packages": {"coatx": ["coatx@0.1.0-beta.3", "", {}, "x"]}}\n`,
+  "package.json": `{"name": "t", "private": true, "dependencies": {"coatx": "^0.1.0-beta.3"}, "devDependencies": {"vite-plus": "^1.10.0"}}\n`,
+  "bun.lock": `{"lockfileVersion": 1, "packages": {"coatx": ["coatx@0.1.0-beta.3", "", {}, "x"], "vite-plus": ["vite-plus@1.10.0", "", {}, "x"]}}\n`,
 };
 
 describe("golden fixtures", () => {

@@ -3,5 +3,14 @@
   "title": "List with form",
   "summary": "D1-backed to-do list with add, complete, edit, delete, and filters.",
   "template": "app",
-  "nav": [{ "href": "/tasks", "label": "Tasks", "icon": "ListChecks" }]
+  "nav": [
+    {
+      "href": "/tasks",
+      "label": "Tasks",
+      "icon": "ListChecks"
+    }
+  ],
+  "packages": {
+    "vite-plus": ">=1.10.0"
+  }
 }

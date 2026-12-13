@@ -18,6 +18,7 @@ const SKIP_DIRS: Record<string, true> = {
   ".wrangler": true,
   coverage: true,
   ".void": true,
+  ".vite-hooks": true,
   ".git": true,
 };
 const SKIP_FILES: Record<string, true> = {

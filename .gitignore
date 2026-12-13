@@ -5,3 +5,4 @@ dist/
 .blume-verify/
 *.tgz
 .DS_Store
+.vite-hooks/_

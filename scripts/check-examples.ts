@@ -30,7 +30,7 @@ const MAX_FILE_BYTES = 64 * 1024;
 const MAX_FILES = 30;
 const LOG_TAIL_LINES = 50;
 // Template build output / installs are never part of the overlay source.
-const COPY_SKIP: Record<string, true> = { node_modules: true, dist: true };
+const COPY_SKIP: Record<string, true> = { node_modules: true, dist: true, ".vite-hooks": true };
 
 interface OverlayFile {
   abs: string;

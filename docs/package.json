@@ -8,7 +8,11 @@
     "build": "blume build",
     "preview": "blume preview",
     "validate": "blume validate",
-    "cleanup": "rimraf .astro .blume dist node_modules"
+    "cleanup": "rimraf .astro .blume dist node_modules",
+    "lint": "vp lint",
+    "fmt": "vp fmt",
+    "check": "vp check && blume validate",
+    "prepare": "vp config"
   },
   "dependencies": {
     "@ilha/astro": "^0.4.5",
@@ -21,6 +25,6 @@
     "blume": "2.2.7",
     "rimraf": "^6.1.4",
     "typescript": "^7",
-    "vite": "^8.4.0"
+    "vite-plus": "^1.10.0"
   }
 }

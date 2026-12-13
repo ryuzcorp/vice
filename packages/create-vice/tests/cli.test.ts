@@ -285,6 +285,7 @@ describe("bundled assets", () => {
       ".wrangler": true,
       coverage: true,
       ".void": true,
+      ".vite-hooks": true,
       ".git": true,
     };
     async function relFiles(root: string): Promise<string[]> {

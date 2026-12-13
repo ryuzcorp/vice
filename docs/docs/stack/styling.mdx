@@ -11,7 +11,7 @@ VICE styling is **StyleX + [coatx](https://coatx.ilha.build)** (`coatx@^0.1.0-be
 
 ## The layer model (never reorder)
 
-coatx's `dist/styles.css` is plain StyleX `useLayers: true` output: every rule sits in the standard `@layer priority1..priority7`. The app compiles the same way — but the two compiles can **not** share those layer names. StyleX numbers layers by *index of the priority groups present in each compile*, so an app missing a lower group shifts every name (the app template hit a real bug from exactly this skew: coatx's stylesheet contains a level-1 token-vars group the app lacks, so same-property competitions lose).
+coatx's `dist/styles.css` is plain StyleX `useLayers: true` output: every rule sits in the standard `@layer priority1..priority7`. The app compiles the same way — but the two compiles can **not** share those layer names. StyleX numbers layers by _index of the priority groups present in each compile_, so an app missing a lower group shifts every name (the app template hit a real bug from exactly this skew: coatx's stylesheet contains a level-1 token-vars group the app lacks, so same-property competitions lose).
 
 Instead of aligning names, coatx nests under one layer declared before StyleX's top-level layers:
 
@@ -46,7 +46,7 @@ stylex.vite({ useCSSLayers: true, devMode: "full", devPersistToDisk: true, ... }
 
 ```ts
 // astro.config.mjs (website)
-stylexVite({ dev: process.env.NODE_ENV !== "production", useCSSLayers: true })
+stylexVite({ dev: process.env.NODE_ENV !== "production", useCSSLayers: true });
 ```
 
 `useLayers` is silently dropped by the unplugin, leaving app CSS unlayered — and unlayered rules beat layered ones, so a forgotten option silently inverts the model above. `useCSSLayers: true` keeps the app's own `priority1..7` top-level, after coatx's nested ones.
