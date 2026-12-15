@@ -46,6 +46,8 @@ In the `app` template, `pages/index.tsx` is `/`, `pages/index.server.ts` holds i
 
 In the `website` template the same role is played by Astro routes under `src/pages/`, with Void providing the Cloudflare adapter and runtime helpers (`void/*` needs the `nodejs_als` compatibility flag).
 
+The `game` template is a static Vite + Canvas 2D page with no `void.config.ts` or Worker; its simulation lives in `src/sim/`.
+
 ## What the build emits
 
 `vite build` (app) or `astro build` (website) produces the client assets plus a Worker entry, and `emitCelloConfig` derives the deploy-root `dist/wrangler.json` that [Cello](/stack/cello) serves. The same file deploys to Cloudflare Workers with `wrangler deploy`. See [Deploy](/deploy).

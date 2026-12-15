@@ -3,7 +3,7 @@ title: Styling
 description: The VICE layer model — ui-sdk base, nested coatx, app StyleX on top — plus dev wiring, theming, and the brand accent.
 ---
 
-VICE styling is **StyleX + [coatx](https://coatx.ilha.build)** (`coatx@^0.1.0-beta.3`, `@stylexjs/stylex` + `@stylexjs/unplugin@^0.19.2`). No Tailwind, no daisyUI. The rule is simple:
+VICE styling is **StyleX + [coatx](https://coatx.ilha.build)** (`coatx@^0.1.0-beta.3`, `@stylexjs/stylex` + `@stylexjs/unplugin@^0.19.2`). No Tailwind, no daisyUI. The same rules apply to the `game` HUD and controls; Canvas 2D draws the board separately.
 
 - **Component styling is always a coatx recipe** — pre-compiled class strings: `class={button({ variant: "outline" })}` in Ilha JSX (React uses `className`; the string is the same everywhere).
 - **App layout is StyleX** — `stylex.create()` blocks next to the markup for spacing, placement and breakpoints; app StyleX never re-declares what a recipe covers.
@@ -37,7 +37,7 @@ import "./app.css";
 
 ## `useCSSLayers: true` (not `useLayers`)
 
-Both templates register the plugin with `useCSSLayers: true`:
+The `app` and `website` templates register the plugin with `useCSSLayers: true`:
 
 ```ts
 // vite.config.ts (app)

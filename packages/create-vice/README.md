@@ -10,6 +10,11 @@ Without flags it prompts (template, examples, package manager, install,
 git). `--yes` takes the defaults: app template, no examples, bun,
 install, git init plus an initial commit.
 
+Templates: `app` (Void + Ilha + Effect + D1 + PWA), `website` (Astro +
+`@ilha/astro`), and `game` (static Vite + Canvas 2D game on a headless
+60 Hz Ritmo simulation, no Worker). Examples apply to the `app` and
+`website` templates; `game` ships none.
+
 ## Commands
 
 - `create-vice [dir]` — scaffold; copies the template, sets the package
@@ -18,7 +23,8 @@ install, git init plus an initial commit.
   Writes a `vice.json` recording template, examples, and CLI version.
 - `vice add <example...> [--dir .]` — apply examples to an existing
   project (template from `vice.json`, else `astro.config.mjs`, else
-  `pages/_nav.ts`).
+  `pages/_nav.ts`). Examples target the `app` and `website` templates;
+  `game` ships none.
 - `vice list [--json]` — templates and examples.
 - `vice create-json --json '<payload>'` / `vice add-json --json '<payload>'`
   — non-interactive JSON in/JSON out for agents.

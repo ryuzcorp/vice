@@ -3,11 +3,13 @@ title: Deploy
 description: One build, three destinations — Outer, self-hosted Cello/Noite, or Cloudflare Workers via the emitted wrangler.json.
 ---
 
-The template build emits a deploy root — `dist/wrangler.json` for apps (derived from `void.config.ts` by `emitCelloConfig`), plus assets. That file is the whole deploy contract, and all three destinations consume it.
+The `app` and `website` builds emit a deploy root — `dist/wrangler.json` (derived from `void.config.ts` by `emitCelloConfig`), plus assets. That file is the whole deploy contract, and all three destinations consume it.
 
 ```bash
 bun run build   # → dist/ + dist/wrangler.json
 ```
+
+The `game` template has no Worker entry and no bindings: `bun run build` emits a self-contained static `dist/` (HTML, CSS, JS, assets) that any static host or CDN can serve.
 
 ## Outer
 

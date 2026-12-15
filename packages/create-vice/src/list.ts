@@ -21,6 +21,11 @@ export const TEMPLATES: TemplateInfo[] = [
     summary:
       "Content site: Astro with the Ilha integration, prerendered pages, content collections.",
   },
+  {
+    name: "game",
+    title: "Game",
+    summary: "Static Canvas 2D game: Vite, 60 Hz ritmo simulation, keyboard controls.",
+  },
 ];
 
 export interface ExampleInfo {

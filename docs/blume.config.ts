@@ -33,7 +33,7 @@ export default defineConfig({
         label: "Stack",
       },
       {
-        items: ["/templates/app", "/templates/website"],
+        items: ["/templates/app", "/templates/website", "/templates/game"],
         label: "Templates",
         root: "/templates/app",
       },

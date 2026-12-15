@@ -10,7 +10,7 @@ vice add <name>
 vice list        # everything applicable to this project
 ```
 
-Each example ships an `example.json` declaring its `template` (`app` or `website`), optional `requires` (applied first automatically), `nav` lines, `bindings`, and optional `packages` minimum versions (below). The [/new builder](/new) reads that metadata and only offers compatible combinations. Applying to a pre-VICE tree refuses with the [legacy guard](/cli#the-legacy-guard).
+Each example ships an `example.json` declaring its `template` (`app` or `website`), optional `requires` (applied first automatically), `nav` lines, `bindings`, and optional `packages` minimum versions (below). The [/new builder](/new) reads that metadata and only offers compatible combinations. Applying to a pre-VICE tree refuses with the [legacy guard](/cli#the-legacy-guard). The `game` template ships no examples; `vice add` only applies to `app` and `website` projects.
 
 ## Minimum versions
 

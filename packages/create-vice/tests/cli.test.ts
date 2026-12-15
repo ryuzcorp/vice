@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, readFile, readdir, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { applyExamples } from "../../../scripts/apply-example.ts";
@@ -12,6 +12,7 @@ import { examplesDir, templateDir } from "../src/paths.ts";
 import {
   ADD_SCHEMA,
   CREATE_SCHEMA,
+  TEMPLATES,
   isRecord,
   parseAddPayload,
   parseCreatePayload,
@@ -74,6 +75,14 @@ describe("parseArgs", () => {
     expect(parseArgs(["x", "--examples", "a, b "])).toMatchObject({ examples: ["a", "b"] });
   });
 
+  test("create accepts the game template", () => {
+    expect(parseArgs(["my-game", "--template", "game", "--yes"])).toMatchObject({
+      command: "create",
+      template: "game",
+      yes: true,
+    });
+  });
+
   test("create rejects a bad template and pm", () => {
     expect(() => parseArgs(["x", "--template", "blog"])).toThrow(CliError);
     expect(() => parseArgs(["x", "--pm", "yarn"])).toThrow(CliError);
@@ -130,6 +139,22 @@ describe("payload schemas", () => {
       install: true,
       git: true,
     });
+  });
+
+  test("create payload accepts game without examples", () => {
+    expect(parseCreatePayload({ dir: "x", template: "game" })).toMatchObject({
+      dir: "x",
+      template: "game",
+      examples: [],
+    });
+    expect(CREATE_SCHEMA.properties.template.enum).toContain("game");
+    expect(ADD_SCHEMA.properties.template.enum).toContain("game");
+  });
+
+  test("create payload rejects examples for game", () => {
+    expect(() => parseCreatePayload({ dir: "x", template: "game", examples: ["photos"] })).toThrow(
+      /no examples/,
+    );
   });
 
   test("create payload rejects bad shapes", () => {
@@ -193,6 +218,48 @@ describe("create and add", () => {
     expect(await fileExists(path.join(dir, "_gitignore"))).toBe(false);
   });
 
+  test("create game generates a standalone project without examples", async () => {
+    const dir = path.join(await tempDir("vice-create-game-"), "my-game");
+    const result = await runCreate(
+      { dir, template: "game", examples: [], pm: "bun", install: false, git: false },
+      { quiet: true },
+    );
+    expect(result.template).toBe("game");
+    expect(result.examples).toEqual([]);
+    expect(result.files).toEqual([]);
+    const pkg = await readJson(dir, "package.json");
+    expect(pkg["name"]).toBe("my-game");
+    const deps = pkg["dependencies"];
+    expect(isRecord(deps) && typeof deps["@typeonce/ritmo-browser"] === "string").toBe(true);
+    const vice = await readJson(dir, "vice.json");
+    expect(vice["template"]).toBe("game");
+    expect(vice["examples"]).toEqual([]);
+    expect(await fileExists(path.join(dir, ".gitignore"))).toBe(true);
+    expect(await fileExists(path.join(dir, "_gitignore"))).toBe(false);
+  });
+
+  test("create game refuses examples", async () => {
+    const dir = path.join(await tempDir("vice-create-game-ex-"), "my-game");
+    await expect(
+      runCreate(
+        { dir, template: "game", examples: ["photos"], pm: "bun", install: false, git: false },
+        { quiet: true },
+      ),
+    ).rejects.toThrow(/no examples/);
+    expect(await fileExists(dir)).toBe(false);
+  });
+
+  test("add refuses the game template", async () => {
+    const dir = path.join(await tempDir("vice-game-add-"), "my-game");
+    await runCreate(
+      { dir, template: "game", examples: [], pm: "bun", install: false, git: false },
+      { quiet: true },
+    );
+    await expect(runAdd({ dir, examples: ["photos"] }, { quiet: true })).rejects.toThrow(
+      /game template has no examples/,
+    );
+  });
+
   test("create refuses a non-empty directory", async () => {
     const dir = await tempDir("vice-full-");
     await runCreate(
@@ -251,6 +318,14 @@ describe("create and add", () => {
       { quiet: true },
     );
     expect(await detectTemplate(app)).toBe("app");
+    const game = path.join(await tempDir("vice-dt-"), "g");
+    await runCreate(
+      { dir: game, template: "game", examples: [], pm: "bun", install: false, git: false },
+      { quiet: true },
+    );
+    expect(await detectTemplate(game)).toBe("game");
+    await rm(path.join(game, "vice.json"));
+    expect(await detectTemplate(game)).toBe("game");
     const bare = await tempDir("vice-bare-");
     await expect(detectTemplate(bare)).rejects.toThrow(/cannot detect/);
   });
@@ -259,6 +334,8 @@ describe("create and add", () => {
 describe("bundled assets", () => {
   test("every bundled example applies onto its bundled template", async () => {
     const data = await listData();
+    expect(data.templates.map((t) => t.name)).toContain("game");
+    expect(data.examples.some((e) => e.template === "game")).toBe(false);
     expect(data.examples.length).toBeGreaterThan(0);
     for (const example of data.examples) {
       const tree = await tempDir(`vice-bundle-${example.name}-`);
@@ -309,7 +386,7 @@ describe("bundled assets", () => {
       return out.sort();
     }
     const repoRoot = path.resolve(PKG, "..", "..");
-    for (const template of ["app", "website"]) {
+    for (const template of TEMPLATES) {
       expect(await relFiles(templateDir(template))).toEqual(
         await relFiles(path.join(repoRoot, "templates", template)),
       );
@@ -417,8 +494,12 @@ describe("cli subprocess", () => {
 
   test("list --json names all 8 examples", async () => {
     const { out } = await runBin(["list", "--json"], "bun", path.join(PKG, "src", "cli.ts"));
-    const data = JSON.parse(out) as { examples: { name: string }[]; templates: { name: string }[] };
-    expect(data.templates.map((t) => t.name).sort()).toEqual(["app", "website"]);
+    const data = JSON.parse(out) as {
+      examples: { name: string; template: string }[];
+      templates: { name: string }[];
+    };
+    expect(data.templates.map((t) => t.name).sort()).toEqual(["app", "game", "website"]);
+    expect(data.examples.some((e) => e.template === "game")).toBe(false);
     expect(data.examples.map((e) => e.name)).toEqual([
       "blog",
       "contact-form",

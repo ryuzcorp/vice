@@ -3,6 +3,10 @@ title: Changelog
 description: What changed in VICE, newest first.
 ---
 
+## Unreleased
+
+- **Templates** — add the `game` template: a static Vite + Canvas 2D game with a headless 60 Hz Ritmo simulation (`@typeonce/ritmo` + `@typeonce/ritmo-browser`), Effect Schema component codecs, keyboard/touch controls, and no Worker or examples.
+
 ## 0.1.4 (2026-12-07)
 
 - **Templates** — the `app` template's D1 binding declares `database_id: "local"`, Void's placeholder for "not yet provisioned". Without it the stock `void` CLI's deploy-time prerender boots Miniflare with an undefined D1 id and throws before uploading — against any platform. `void deploy --platform cloudflare` replaces the placeholder with the real D1 id on provision.

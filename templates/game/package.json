@@ -1,0 +1,30 @@
+{
+  "name": "game",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check": "tsc --noEmit && oxlint && vitest run",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ilha/ui-sdk": "0.1.0-beta.2",
+    "@stylexjs/stylex": "^0.19.2",
+    "@typeonce/ritmo": "0.29.0",
+    "@typeonce/ritmo-browser": "0.29.0",
+    "@ui-sdk/core": "0.1.0-beta.24",
+    "coatx": "^0.1.0-beta.3",
+    "effect": "^4.2.0",
+    "ilha": "^0.17.2"
+  },
+  "devDependencies": {
+    "@stylexjs/unplugin": "^0.19.2",
+    "@typeonce/oxlint-plugin-ritmo": "0.29.0",
+    "oxlint": "^1.98.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -32,6 +32,12 @@ jobs:
           cd templates/website
           bun install
           bun run check
+      - name: game template
+        run: |
+          cd templates/game
+          bun install --frozen-lockfile
+          bun run check
+          bun run build
       - name: examples
         run: |
           bun install

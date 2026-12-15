@@ -7,7 +7,7 @@ VICE is agent-first: the docs, the CLI and every generated project assume a tool
 
 ## AGENTS.md convention
 
-Every template and every created project ships an `AGENTS.md` at the root: start-here instructions, file map, framework rules (Ilha primitives, Void loaders/actions), and the check-then-ship loop. Outer layers its MCP-specific instructions on top at sync time; the VICE original stays host-neutral.
+Every template and every created project ships an `AGENTS.md` at the root: start-here instructions, file map, framework rules (Ilha primitives, Void loaders/actions, or the Ritmo headless simulation and its lint rules in the `game` template), and the check-then-ship loop. Outer layers its MCP-specific instructions on top at sync time; the VICE original stays host-neutral.
 
 When editing a project as an agent: read its `AGENTS.md` first, change the smallest files that satisfy the request, and run `bun run check` before calling it done.
 

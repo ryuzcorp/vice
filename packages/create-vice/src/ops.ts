@@ -3,7 +3,15 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { applyExamples, resolveExamples } from "../../../scripts/apply-example.ts";
 import { examplesDir, packageJsonPath, templateDir } from "./paths.ts";
-import { type AddOptions, type CreateOptions, type Template } from "./schemas.ts";
+import {
+  assertTemplateExamples,
+  isRecord,
+  isTemplate,
+  templateHasExamples,
+  type AddOptions,
+  type CreateOptions,
+  type Template,
+} from "./schemas.ts";
 import {
   CliError,
   commandExists,
@@ -41,7 +49,7 @@ async function readViceJson(dir: string): Promise<ViceJson | null> {
   const file = path.join(dir, "vice.json");
   if (!(await fileExists(file))) return null;
   const raw = await readJsonFile<Record<string, unknown>>(file);
-  if (raw["template"] !== "app" && raw["template"] !== "website") return null;
+  if (!isTemplate(raw["template"])) return null;
   const examples = Array.isArray(raw["examples"])
     ? raw["examples"].filter((e) => typeof e === "string")
     : [];
@@ -64,6 +72,23 @@ async function writeViceJson(dir: string, value: ViceJson): Promise<void> {
     `{\n  "$schema": ${JSON.stringify(value.$schema)},\n  "template": ${JSON.stringify(value.template)},\n  "examples": ${examples},\n  "version": ${JSON.stringify(value.version)}\n}\n`,
   );
 }
+async function packageHasDependency(dir: string, names: readonly string[]): Promise<boolean> {
+  const pkgFile = path.join(dir, "package.json");
+  if (!(await fileExists(pkgFile))) return false;
+  let pkg: unknown;
+  try {
+    pkg = await readJsonFile<unknown>(pkgFile);
+  } catch {
+    return false;
+  }
+  if (!isRecord(pkg)) return false;
+  for (const field of ["dependencies", "devDependencies"]) {
+    const deps = pkg[field];
+    if (isRecord(deps) && names.some((name) => typeof deps[name] === "string")) return true;
+  }
+  return false;
+}
+
 /** Template of an existing project: vice.json wins, then tree markers. */
 export async function detectTemplate(dir: string, override?: Template): Promise<Template> {
   if (override) return override;
@@ -71,8 +96,10 @@ export async function detectTemplate(dir: string, override?: Template): Promise<
   if (recorded) return recorded.template;
   if (await fileExists(path.join(dir, "astro.config.mjs"))) return "website";
   if (await fileExists(path.join(dir, "pages", "_nav.ts"))) return "app";
+  if (await packageHasDependency(dir, ["@typeonce/ritmo-browser", "@typeonce/ritmo"]))
+    return "game";
   throw new CliError(
-    `cannot detect the template of ${dir}: no vice.json, astro.config.mjs, or pages/_nav.ts — pass --template app|website`,
+    `cannot detect the template of ${dir}: no vice.json, astro.config.mjs, pages/_nav.ts, or ritmo dependency — pass --template app|website|game`,
   );
 }
 
@@ -155,6 +182,8 @@ export async function runCreate(
   opts?: { quiet?: boolean },
 ): Promise<CreateResult> {
   const quiet = opts?.quiet ?? false;
+  assertTemplateExamples(options.template, options.examples);
+  const examplesTemplate = templateHasExamples(options.template) ? options.template : undefined;
   const dest = path.resolve(options.dir);
   if (await fileExists(dest)) {
     const entries = await readdir(dest);
@@ -173,12 +202,12 @@ export async function runCreate(
   await personalize(dest, pkgName, displayName(dest), oldName);
 
   let files: string[] = [];
-  if (options.examples.length > 0) {
+  if (options.examples.length > 0 && examplesTemplate !== undefined) {
     const result = await applyExamples({
       treeDir: dest,
       examplesDir: examplesDir(),
       names: options.examples,
-      template: options.template,
+      template: examplesTemplate,
     });
     files = result.files;
     if (!quiet)
@@ -231,6 +260,8 @@ export async function runAdd(options: AddOptions, opts?: { quiet?: boolean }): P
   const dir = path.resolve(options.dir);
   if (!(await fileExists(dir))) throw new CliError(`directory not found: ${dir}`);
   const template = await detectTemplate(dir, options.template);
+  if (!templateHasExamples(template))
+    throw new CliError(`the ${template} template has no examples`);
   const result = await applyExamples({
     treeDir: dir,
     examplesDir: examplesDir(),

@@ -7,7 +7,8 @@ description: The vice repo layout — templates, examples, the apply engine, the
 vice/
   templates/app/        # interactive template (Void + Ilha + Effect + D1 + PWA)
   templates/website/    # content template (Astro + @ilha/astro)
-  examples/<name>/      # the eight composable features
+  templates/game/       # static Canvas 2D game (Vite + Ritmo 60 Hz sim, no Worker)
+  examples/<name>/      # the eight composable features (app + website templates)
     example.json        # name, title, summary, template, requires?, nav?, bindings?, packages?
     README.md           # what it adds, customise, gotchas
     ...files            # copied verbatim onto the target project
@@ -34,6 +35,8 @@ Any tooling can use the same insert points; the engine's golden fixtures pin eve
 ## Templates are generic
 
 Templates ship as VICE, not Outer: no Outer copy, no Outer-only behavior. Outer layers its MCP-specific `AGENTS.md` additions on top at sync time. Keep it that way — host specifics belong in the host, and every host-specific line in a template is a line every other host trips over.
+
+Examples target the `app` and `website` templates; the `game` template ships none and has no `void.config.ts` Worker entry.
 
 ## Checks
 

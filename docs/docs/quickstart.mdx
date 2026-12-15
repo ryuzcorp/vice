@@ -19,6 +19,11 @@ Pick a template up front, and add features at the same time:
 bun create vice my-app --template app --examples passkeys,photos
 ```
 
+Templates: `app` (interactive Void + Ilha app), `website` (Astro content
+site), and `game` (static Vite + Canvas 2D game on a headless 60 Hz Ritmo
+simulation, no Worker). Examples target `app` and `website`; `game` ships
+none.
+
 Non-interactive (CI, agents):
 
 ```bash
@@ -43,7 +48,14 @@ cd my-site
 bun run dev
 ```
 
-Both print a local URL. Edits hot-reload; D1 migrations in `db/migrations/` apply on dev-server startup.
+The `game` template is a static Vite page with a Canvas 2D renderer:
+
+```bash
+cd my-game
+bun run dev
+```
+
+All three print a local URL. Edits hot-reload; D1 migrations in `db/migrations/` apply on dev-server startup.
 
 ## Add a feature
 
@@ -64,6 +76,6 @@ bun run build
 
 ## Next steps
 
-- [App template](/templates/app) and [website template](/templates/website) — what you actually got.
+- [App template](/templates/app), [website template](/templates/website) and [game template](/templates/game) — what you actually got.
 - [Examples](/examples) — the eight composable features.
 - [CLI reference](/cli) — every flag, JSON mode, and `vice.json`.

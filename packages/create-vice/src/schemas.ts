@@ -1,7 +1,22 @@
 import { CliError } from "./util.ts";
 
-export type Template = "app" | "website";
+export const TEMPLATES = ["app", "website", "game"] as const;
+export type Template = (typeof TEMPLATES)[number];
 export type PackageManager = "bun" | "npm" | "pnpm";
+
+export function isTemplate(value: unknown): value is Template {
+  return typeof value === "string" && (TEMPLATES as readonly string[]).includes(value);
+}
+
+/** Only app and website ship composable examples; game is a self-contained starter. */
+export function templateHasExamples(template: Template): template is Exclude<Template, "game"> {
+  return template !== "game";
+}
+
+export function assertTemplateExamples(template: Template, examples: readonly string[]): void {
+  if (!templateHasExamples(template) && examples.length > 0)
+    throw new CliError(`the ${template} template has no examples`);
+}
 
 export interface CreateOptions {
   dir: string;
@@ -27,12 +42,18 @@ export const CREATE_SCHEMA = {
   additionalProperties: false,
   properties: {
     dir: { type: "string", minLength: 1, description: "Target directory for the new project." },
-    template: { type: "string", enum: ["app", "website"], default: "app" },
+    template: {
+      type: "string",
+      enum: [...TEMPLATES],
+      default: "app",
+      description: "Project template: app, website, or game.",
+    },
     examples: {
       type: "array",
       items: { type: "string" },
       default: [],
-      description: "Examples to apply after scaffolding; requires resolve depth-first.",
+      description:
+        "Examples to apply after scaffolding; requires resolve depth-first. Not available for the game template.",
     },
     pm: { type: "string", enum: ["bun", "npm", "pnpm"], default: "bun" },
     install: { type: "boolean", default: true, description: "Run the package manager install." },
@@ -57,8 +78,9 @@ export const ADD_SCHEMA = {
     },
     template: {
       type: "string",
-      enum: ["app", "website"],
-      description: "Override template detection (vice.json, astro.config.mjs, pages/_nav.ts).",
+      enum: [...TEMPLATES],
+      description:
+        "Override template detection (vice.json, astro.config.mjs, pages/_nav.ts, ritmo dependencies). Game has no examples.",
     },
   },
 } as const;
@@ -94,10 +116,11 @@ export function parseCreatePayload(payload: unknown): CreateOptions {
   if (typeof payload["dir"] !== "string" || payload["dir"].length === 0)
     throw new CliError('invalid create payload: "dir" must be a non-empty string');
   const template = payload["template"] ?? "app";
-  checkEnum(template, ["app", "website"], "template", "create");
+  checkEnum(template, TEMPLATES, "template", "create");
   const examples = payload["examples"] ?? [];
   if (!Array.isArray(examples) || !examples.every((e) => typeof e === "string"))
     throw new CliError('invalid create payload: "examples" must be an array of strings');
+  assertTemplateExamples(template as Template, examples);
   const pm = payload["pm"] ?? "bun";
   checkEnum(pm, ["bun", "npm", "pnpm"], "pm", "create");
   for (const flag of ["install", "git"] as const) {
@@ -132,7 +155,7 @@ export function parseAddPayload(payload: unknown): AddOptions {
     throw new CliError('invalid add payload: "dir" must be a non-empty string');
   let template: Template | undefined;
   if (payload["template"] !== undefined) {
-    checkEnum(payload["template"], ["app", "website"], "template", "add");
+    checkEnum(payload["template"], TEMPLATES, "template", "add");
     template = payload["template"] as Template;
   }
   return { dir, examples, template };

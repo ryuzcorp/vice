@@ -1,0 +1,111 @@
+/* The cascade, in order (never reorder):
+ * 1. `@layer ui-sdk, coatx` declares the layer order before every rule.
+ * 2. `@ui-sdk/core/layer.css` wraps itself in `@layer ui-sdk` and adds the
+ *    functional base headless parts need.
+ * 3. coatx's pre-compiled `priority1…7` output nests under `coatx`, so the
+ *    app's own top-level StyleX layers (compiled from `src/layout.ts`, emitted
+ *    after this sheet) always win ties. Never import coatx with `layer()`
+ *    around the ui-sdk sheet or align `priorityN` names across compiles.
+ * 4. Unlayered page defaults and the canvas surface below load last.
+ */
+@layer ui-sdk, coatx;
+
+@import "@ui-sdk/core/layer.css";
+@import "coatx/styles.css" layer(coatx);
+
+/* Page defaults the coatx recipes assume but never set (coatx ships
+ * components, not a preflight), plus the dark board palette. Themed
+ * components inherit the coatx dark tokens from the layout root in
+ * `src/layout.ts`; the page itself uses this fixed dark surface. */
+:root {
+  color-scheme: dark;
+  --game-bg: #0b0f14;
+  --game-bg-deep: #070a0e;
+  --game-line: rgba(148, 179, 214, 0.16);
+  --game-line-strong: rgba(148, 179, 214, 0.28);
+  --game-text: #e8eff7;
+  --game-muted: #9fb2c8;
+  --game-accent: #6ee7c8;
+  --game-accent-strong: #2fcfaa;
+  --game-gold: #f6c56b;
+  --game-radius: 22px;
+  font-family:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-synthesis-weight: none;
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 3vw, 28px) clamp(12px, 3vw, 24px);
+  background:
+    radial-gradient(1100px 640px at 50% -12%, rgba(45, 72, 102, 0.55) 0%, rgba(11, 15, 20, 0) 62%),
+    radial-gradient(700px 500px at 85% 110%, rgba(47, 207, 170, 0.08) 0%, rgba(11, 15, 20, 0) 60%),
+    linear-gradient(180deg, #0d1219 0%, var(--game-bg) 55%, var(--game-bg-deep) 100%);
+  background-attachment: fixed;
+  color: var(--game-text);
+  font-family: inherit;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+@media (max-height: 640px) {
+  body {
+    padding: 10px 12px;
+  }
+}
+
+/* Visible keyboard focus beyond the browser default. coatx button recipes
+ * draw their own focus rings; this covers plain links and shell elements. */
+:where(a, button, input, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--game-accent);
+  outline-offset: 2px;
+}
+
+/* The canvas surface: a dark, high-contrast board. Sizing and placement
+ * (square aspect, responsive widths, landscape grid) live in StyleX in
+ * `src/layout.ts`; here only the visual frame and the canvas fill. */
+.stage {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--game-line);
+  border-radius: var(--game-radius);
+  background: #0c131c;
+  box-shadow:
+    0 30px 70px -30px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(255, 255, 255, 0.02) inset,
+    0 1px 0 rgba(255, 255, 255, 0.05) inset;
+}
+
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+/* A little motion, everywhere the same; switches off for users who ask. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

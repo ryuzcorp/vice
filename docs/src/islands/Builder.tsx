@@ -28,7 +28,7 @@ const CREATE: Record<Pm, string> = {
 
 export function Builder({ examples }: BuilderProps) {
   const dir = atom("my-app");
-  const template = atom<"app" | "website">("app");
+  const template = atom<"app" | "website" | "game">("app");
   const picked = atom<string[]>([]);
   const pm = atom<Pm>("bun");
   const install = atom(true);
@@ -50,7 +50,7 @@ export function Builder({ examples }: BuilderProps) {
 
   const byName = (name: string) => examples.find((e) => e.name === name);
 
-  const setTemplate = (t: "app" | "website") => {
+  const setTemplate = (t: "app" | "website" | "game") => {
     template.set(t);
     picked.set(picked().filter((n) => byName(n)?.template === t));
   };
@@ -166,6 +166,15 @@ export function Builder({ examples }: BuilderProps) {
                 />
                 website <span class="vice-hint">content · Astro + Ilha</span>
               </label>
+              <label class="vice-radio">
+                <input
+                  type="radio"
+                  name="vice-template"
+                  checked={template() === "game"}
+                  onchange={() => setTemplate("game")}
+                />
+                game <span class="vice-hint">canvas · Vite + Ritmo 60 Hz</span>
+              </label>
             </div>
           </div>
           <div class="vice-field">
@@ -205,7 +214,7 @@ export function Builder({ examples }: BuilderProps) {
           <h2 class={cardTitle()}>Examples</h2>
           <p class={cardDescription()}>
             Features compose on top. Requirements resolve automatically — photos brings passkeys;
-            switching template drops the other side's picks.
+            switching template drops the other side's picks. The game template ships no examples.
           </p>
         </div>
         <div class={cardContent()}>

@@ -1,0 +1,50 @@
+---
+title: Game template
+description: The static game template — Vite + Canvas 2D with a headless 60 Hz Ritmo simulation, Effect Schema component codecs, keyboard and touch controls.
+---
+
+The `game` template is for small 2D canvas games: a static Vite build with a
+headless 60 Hz [Ritmo](https://ritmo.typeonce.dev) simulation in `src/sim/`
+and a Canvas 2D host in `src/main.ts`. Keyboard and touch controls share one
+input path; there is no Worker, no bindings, and no examples.
+
+```bash
+bun create vice my-game --template game
+```
+
+## Layout
+
+```text
+my-game/
+  index.html            # canvas #game in #stage and UI mount points
+  src/
+    main.ts             # browser host: Keyboard, BrowserTickSource/Clock, FixedLoop, Canvas 2D
+    ui.tsx              # Ilha HUD, Reset and touch controls
+    style.css           # SDK and coatx layers, page defaults and canvas sizing
+    sim/                # headless simulation: Effect Schema codecs, systems, schedules, tests
+  .oxlintrc.json        # Ritmo oxlint plugin rules + strict src/sim overrides
+  package.json
+  tsconfig.json
+```
+
+## Conventions
+
+The HUD uses Ilha with `@ilha/ui-sdk` buttons, coatx recipes and StyleX layout.
+Only score changes reach the reactive display. Canvas draws every frame
+without remounting controls or interrupting a held direction.
+
+- **Rules live in `src/sim/`.** The simulation is headless and deterministic: it uses Ritmo's clock, randomness and ops instead of `Date`, `performance.now`, `Math.random`, timers, or DOM APIs. The `src/sim/**` overrides in `.oxlintrc.json` enforce this — keep them on.
+- **Effect Schema component codecs.** Component data is declared with `effect`'s Schema through Ritmo descriptors, giving one codec contract for the runtime and tests. Keep fields finite and never duplicate component shapes outside the schema.
+- **Fixed 60 Hz.** `Clock.hz(60)` is the shared step for the time resource, the browser `FixedLoop` and the headless tests. The host loop clamps long frames (`maxFrameSeconds: 0.25`, `maxStepsPerFrame: 5`).
+- **One input path.** WASD/arrows and `R` (reset) are bound in the simulation's `keyBindings`. The touch pad buttons carry the same keys in `data-key` and replay them as keyboard events; tests use `Keyboard.scripted` with the same bindings. Moving, collecting targets and scoring are simulation rules, not host logic.
+- **The host only draws.** `src/main.ts` reads the snapshot from `readGame(runtime)`, paints the 100-unit arena with Canvas 2D (DPR capped at 2 via `ResizeObserver`), and updates the HUD score. It never writes simulation state.
+- **Static by design.** No `void.config.ts`, Worker entry, bindings, or examples. `bun run build` emits a self-contained static `dist/` (see [Deploy](/deploy)).
+
+## Checks
+
+```bash
+bun run dev      # vite
+bun run check    # tsc --noEmit + oxlint (Ritmo rules) + vitest
+bun run test     # vitest (headless simulation tests)
+bun run build    # static build → dist/
+```

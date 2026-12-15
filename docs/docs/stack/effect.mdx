@@ -5,6 +5,8 @@ description: "Effect v4 for server logic — the contact-form program: Schema de
 
 [Effect](https://effect.website) (`effect@^4.2.0`) is the server-logic layer: loaders, actions and routes written as composable effects with typed errors instead of thrown exceptions. Components never import it directly — they read loader data and post intents.
 
+The [game template](/templates/game) also uses `effect` for its simulation component codecs: Effect Schema describes the game data validated by the headless Ritmo simulation in `src/sim/`. Keep one schema module, and keep Effect out of the browser host.
+
 ## The shape: contact-form
 
 `examples/contact-form/pages/contact.server.ts` is the pattern. The whole submission runs as one `Effect.gen` program — decode, insert, notify — and the typed failure decides the status code:

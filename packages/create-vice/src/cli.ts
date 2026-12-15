@@ -8,6 +8,7 @@ import { packageJsonPath } from "./paths.ts";
 import {
   ADD_SCHEMA,
   CREATE_SCHEMA,
+  isTemplate,
   parseAddPayload,
   parseCreatePayload,
   type PackageManager,
@@ -31,9 +32,9 @@ type Subcommand = (typeof SUBCOMMANDS)[number];
 export const HELP = `vice — the VICE stack scaffolder and project assistant.
 
 Usage:
-  create-vice [dir] [--template app|website] [--examples a,b] [--pm bun|npm|pnpm]
+  create-vice [dir] [--template app|website|game] [--examples a,b] [--pm bun|npm|pnpm]
               [--no-install] [--no-git] [--yes] [--json]
-  vice add <example...> [--dir .] [--json] [--template app|website]
+  vice add <example...> [--dir .] [--json] [--template app|website|game]
   vice list [--json]
   vice create-json --json '<payload>'
   vice add-json --json '<payload>'
@@ -45,9 +46,10 @@ Commands:
                     directory, apply examples, install, git init. Prompts
                     for missing flags on a TTY; --yes takes the defaults
                     (app template, no examples, bun, install, git).
+                    The game template ships without examples.
   add               Apply examples to an existing project. The template
-                    comes from vice.json (astro.config.mjs and
-                    pages/_nav.ts are fallbacks).
+                    comes from vice.json (astro.config.mjs, pages/_nav.ts,
+                    and ritmo dependencies are fallbacks).
   list              Templates and examples with title, summary, template,
                     and requires.
   create-json       Non-interactive create for agents: JSON in, JSON out.
@@ -57,6 +59,7 @@ Commands:
 
 Examples:
   create-vice my-shop --template app --examples passkeys,photos
+  create-vice my-game --template game
   vice add newsletter --dir ./site
   vice create-json --json '{"dir":"./x","template":"website","examples":["blog"]}'
   vice schema --name create
@@ -115,7 +118,7 @@ function knownFlag(flags: Map<string, string | boolean>, allowed: readonly strin
 
 function parseTemplate(value: string | undefined, flag: string): Template | undefined {
   if (value === undefined) return undefined;
-  if (value !== "app" && value !== "website") throw usageError(`--${flag} must be app or website`);
+  if (!isTemplate(value)) throw usageError(`--${flag} must be app, website, or game`);
   return value;
 }
 
@@ -234,6 +237,7 @@ async function promptCreate(
       options: [
         { value: "app", label: "App", hint: "interactive Ilha + Void app" },
         { value: "website", label: "Website", hint: "Astro content site" },
+        { value: "game", label: "Game", hint: "static Canvas 2D game with a 60 Hz simulation" },
       ],
     }));
   if (clack.isCancel(template)) throw new CliError("cancelled");
@@ -241,11 +245,13 @@ async function promptCreate(
   const candidates = (metas?.examples ?? []).filter((e) => e.template === template);
   const examples =
     plan.examples ??
-    ((await clack.multiselect({
-      message: "Examples to apply",
-      required: false,
-      options: candidates.map((e) => ({ value: e.name, label: e.title, hint: e.summary })),
-    })) as string[] | symbol);
+    (candidates.length === 0
+      ? []
+      : ((await clack.multiselect({
+          message: "Examples to apply",
+          required: false,
+          options: candidates.map((e) => ({ value: e.name, label: e.title, hint: e.summary })),
+        })) as string[] | symbol));
   if (clack.isCancel(examples)) throw new CliError("cancelled");
   const pm =
     plan.pm ??
