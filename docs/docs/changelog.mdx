@@ -3,9 +3,11 @@ title: Changelog
 description: What changed in VICE, newest first.
 ---
 
-## Unreleased
+## 0.1.5 (2026-12-15)
 
-- **Templates** — add the `game` template: a static Vite + Canvas 2D game with a headless 60 Hz Ritmo simulation (`@typeonce/ritmo` + `@typeonce/ritmo-browser`), Effect Schema component codecs, keyboard/touch controls, and no Worker or examples.
+- **App** — fresh installs use the Vite build bundled with Vite+ to avoid incompatible Rolldown versions during Cloudflare builds.
+
+- **Templates** — scaffold a static Canvas 2D game with `bun create vice my-game --template game`. It includes a headless 60 Hz Ritmo simulation, Effect Schema codecs, and an Ilha HUD with `@ilha/ui-sdk` and coatx controls. Play with a keyboard or touch screen. No Worker required.
 
 ## 0.1.4 (2026-12-07)
 
