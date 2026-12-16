@@ -53,7 +53,7 @@ toggled by the `ThemeToggle` island and persisted to `localStorage`.
   `web.css`, which bundles the default look coatx replaces) +
   `coatx/styles.css` plus a minimal reset. All layout
   styling is StyleX in `src/styles/layout.stylex.ts`, compiled by
-  `@stylexjs/unplugin` (`useCSSLayers: true`; see https://vice.ryuz.eu/stack/styling).
+  `@stylexjs/unplugin` (`useCSSLayers: true`; see https://ryuzcorp.com/vice/stack/styling).
 
 ## Styling rules
 

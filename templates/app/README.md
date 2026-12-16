@@ -1,6 +1,6 @@
 # Vice App
 
-A [VICE](https://vice.ryuz.eu) app: server-rendered [Ilha](https://ilha.build)
+A [VICE](https://ryuzcorp.com/vice/) app: server-rendered [Ilha](https://ilha.build)
 pages on [Void](https://void.cloud), built with Vite and served by cello.
 
 Every VICE app starts as a copy of this template. Local shell:
@@ -60,7 +60,7 @@ coatx recipes first, StyleX for layout, never Tailwind:
   `colors.background`) instead of hardcoding palette values.
 - `theme(mode)` scopes light/dark to `<html>`; `themeStyle()` carries the
   brand accent. Dark mode is the `"dark"` side — there is no media-query
-  mode. See `pages/_theme.ts` and https://vice.ryuz.eu/stack/styling.
+  mode. See `pages/_theme.ts` and https://ryuzcorp.com/vice/stack/styling.
 - CSS cascade: `pages/ui-sdk-layer.css` declares `@layer ui-sdk, coatx;`
   and loads the `@ui-sdk/core/layer.css` base (self-layered, so imported
   plainly); `pages/coatx-layer.css` nests all of coatx in
