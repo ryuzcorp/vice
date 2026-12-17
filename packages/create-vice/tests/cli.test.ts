@@ -473,24 +473,128 @@ describe("cli subprocess", () => {
     args: string[],
     runtime: string,
     script: string,
-  ): Promise<{ exit: number; out: string }> {
-    const { promise, resolve, reject } = Promise.withResolvers<{ exit: number; out: string }>();
-    execFile(runtime, [script, ...args], { cwd: PKG }, (error, stdout, stderr) => {
-      const code =
-        error !== null &&
-        typeof error === "object" &&
-        "code" in error &&
-        typeof error.code === "number"
-          ? error.code
-          : 0;
-      if (code !== 0 && stdout.length === 0) {
-        reject(new Error(`${runtime} ${script} ${args.join(" ")} failed: ${stderr}`));
-        return;
-      }
-      resolve({ exit: code, out: stdout });
-    });
+    options: { cwd?: string; env?: Record<string, string | undefined> } = {},
+  ): Promise<{ exit: number; out: string; err: string }> {
+    const { promise, resolve, reject } = Promise.withResolvers<{
+      exit: number;
+      out: string;
+      err: string;
+    }>();
+    execFile(
+      runtime,
+      [script, ...args],
+      { cwd: options.cwd ?? PKG, env: options.env },
+      (error, stdout, stderr) => {
+        const code =
+          error !== null &&
+          typeof error === "object" &&
+          "code" in error &&
+          typeof error.code === "number"
+            ? error.code
+            : error
+              ? 1
+              : 0;
+        if (code !== 0 && stdout.length === 0) {
+          reject(new Error(`${runtime} ${script} ${args.join(" ")} failed: ${stderr || error}`));
+          return;
+        }
+        resolve({ exit: code, out: stdout, err: stderr });
+      },
+    );
     return promise;
   }
+
+  const dist = path.join(PKG, "dist", "cli.js");
+
+  function isolatedEnv(overrides: Record<string, string> = {}): Record<string, string | undefined> {
+    const env: Record<string, string | undefined> = {};
+    for (const key of ["PATH", "HOME", "TMPDIR", "TMP", "TEMP", "LANG", "LC_ALL", "SYSTEMROOT"]) {
+      const value = process.env[key];
+      if (value !== undefined) env[key] = value;
+    }
+    return { ...env, ...overrides };
+  }
+
+  async function createViaBuiltCli(
+    args: string[],
+    env: Record<string, string> = {},
+  ): Promise<{ target: string; output: string }> {
+    const root = await tempDir("create-vice-pm-");
+    const target = path.join(root, "app");
+    try {
+      const { out, err } = await runBin(
+        [...args, target, "--no-install", "--no-git"],
+        "node",
+        dist,
+        { cwd: root, env: isolatedEnv(env) },
+      );
+      return { target, output: out + err };
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }
+
+  test("detects npm, pnpm and bun from user agent and execpath", async () => {
+    const cases: [string, Record<string, string>, string][] = [
+      [
+        "npm user agent",
+        { npm_config_user_agent: "npm/10.8.2 node/v22.12.0 linux x64" },
+        "npm run dev",
+      ],
+      [
+        "pnpm user agent",
+        { npm_config_user_agent: "pnpm/9.15.0 npm/? node/v22.12.0 linux x64" },
+        "pnpm dev",
+      ],
+      [
+        "bun user agent",
+        { npm_config_user_agent: "bun/1.3.3 npm/? node/v22.12.0 linux x64" },
+        "bun run dev",
+      ],
+      ["npm execpath", { npm_execpath: "/usr/lib/node_modules/npm/bin/npm-cli.js" }, "npm run dev"],
+      [
+        "pnpm execpath",
+        { npm_execpath: "/usr/local/lib/node_modules/pnpm/bin/pnpm.cjs" },
+        "pnpm dev",
+      ],
+      ["bun execpath", { npm_execpath: "/home/user/.bun/bin/bun" }, "bun run dev"],
+    ];
+    for (const [name, env, command] of cases) {
+      const { target, output } = await createViaBuiltCli([], env);
+      expect(output, name).toContain(`Next: cd ${target} && ${command}`);
+    }
+  });
+
+  test("explicit --pm overrides detected package manager", async () => {
+    const cases: [Record<string, string>, string, string][] = [
+      [{ npm_config_user_agent: "npm/10.8.2 node/v22.12.0 linux x64" }, "pnpm", "pnpm dev"],
+      [{ npm_execpath: "/usr/local/lib/node_modules/pnpm/bin/pnpm.cjs" }, "npm", "npm run dev"],
+      [
+        { npm_config_user_agent: "pnpm/9.15.0 npm/? node/v22.12.0 linux x64" },
+        "bun",
+        "bun run dev",
+      ],
+    ];
+    for (const [env, pm, command] of cases) {
+      const { target, output } = await createViaBuiltCli(["--pm", pm], env);
+      expect(output).toContain(`Next: cd ${target} && ${command}`);
+    }
+  });
+
+  test("unknown or absent package manager falls back to bun noninteractively", async () => {
+    const cases: [Record<string, string>, string][] = [
+      [{}, "absent env"],
+      [
+        { npm_config_user_agent: "yarn/1.22.22 npm/? node/v20.11.0 linux x64" },
+        "unknown user agent",
+      ],
+      [{ npm_execpath: "/usr/bin/yarn" }, "unknown execpath"],
+    ];
+    for (const [env, name] of cases) {
+      const { target, output } = await createViaBuiltCli([], env);
+      expect(output, name).toContain(`Next: cd ${target} && bun run dev`);
+    }
+  });
 
   test("list --json names all 8 examples", async () => {
     const { out } = await runBin(["list", "--json"], "bun", path.join(PKG, "src", "cli.ts"));
@@ -513,7 +617,6 @@ describe("cli subprocess", () => {
   });
 
   test("dist bundle runs under node", async () => {
-    const dist = path.join(PKG, "dist", "cli.js");
     if (!(await fileExists(dist))) return;
     const { out } = await runBin(["list", "--json"], "node", dist);
     const data = JSON.parse(out) as { examples: unknown[] };

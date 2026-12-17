@@ -3,12 +3,19 @@
 Scaffold VICE projects — Void + Ilha + Cello + Effect, styled with StyleX + coatx.
 
 ```sh
-bunx create-vice my-shop --template app --examples passkeys,photos
+bun create vice my-shop --template app --examples passkeys,photos
+# or
+npm create vice my-shop -- --template app --examples passkeys,photos
 ```
 
-Without flags it prompts (template, examples, package manager, install,
-git). `--yes` takes the defaults: app template, no examples, bun,
-install, git init plus an initial commit.
+The package manager is detected from the invoking CLI (`npm`, `pnpm`, or
+`bun` via `npm_config_user_agent` or `npm_execpath`); pass `--pm` to
+override it. Without flags it prompts (template, examples, package
+manager, install, git). `--yes` takes the defaults: app template, no
+examples, detected package manager (bun if unknown), install, git init
+plus an initial commit. If the package manager cannot be detected,
+interactive runs ask; non-interactive runs fall back to bun. npm needs
+the extra `--` before CLI flags.
 
 Templates: `app` (Void + Ilha + Effect + D1 + PWA), `website` (Astro +
 `@ilha/astro`), and `game` (static Vite + Canvas 2D game on a headless

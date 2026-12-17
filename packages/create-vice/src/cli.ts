@@ -45,7 +45,9 @@ Commands:
   create (default)  Copy the template, set package/brand names from the
                     directory, apply examples, install, git init. Prompts
                     for missing flags on a TTY; --yes takes the defaults
-                    (app template, no examples, bun, install, git).
+                    (app template, no examples, install, git).
+                    Uses the invoking npm, Bun or pnpm unless --pm is set.
+                    With no detected manager, prompts or defaults to Bun.
                     The game template ships without examples.
   add               Apply examples to an existing project. The template
                     comes from vice.json (astro.config.mjs, pages/_nav.ts,
@@ -207,7 +209,7 @@ export function parseArgs(argv: string[]): Plan {
   const { flags, positionals } = parseFlags(tokens, { template: true, examples: true, pm: true });
   knownFlag(flags, ["template", "examples", "pm", "no-install", "no-git", "yes", "json"]);
   if (positionals.length > 1) throw usageError("create-vice takes at most one directory");
-  const pm = flagString(flags, "pm");
+  const pm = flagString(flags, "pm") ?? invokingPackageManager();
   if (pm !== undefined && pm !== "bun" && pm !== "npm" && pm !== "pnpm")
     throw usageError("--pm must be bun|npm|pnpm");
   return {
@@ -221,6 +223,18 @@ export function parseArgs(argv: string[]): Plan {
     yes: flags.has("yes"),
     json: flags.has("json"),
   };
+}
+
+function invokingPackageManager(): PackageManager | undefined {
+  const agent = process.env.npm_config_user_agent?.split("/", 1)[0];
+  if (agent === "npm" || agent === "bun" || agent === "pnpm") return agent;
+  if (agent) return undefined;
+
+  const executable = path.basename(process.env.npm_execpath ?? "");
+  if (/^npm(?:-cli\.js|\.cmd)?$/.test(executable)) return "npm";
+  if (/^pnpm(?:\.cjs|-native|\.exe|\.cmd)?$/.test(executable)) return "pnpm";
+  if (/^bun(?:\.exe)?$/.test(executable)) return "bun";
+  return undefined;
 }
 
 async function promptCreate(
@@ -311,27 +325,19 @@ export async function runPlan(plan: Plan): Promise<void> {
       return;
     }
     case "create": {
-      if (!plan.yes && !isTTY && plan.dir === undefined)
+      const interactive = !plan.yes && process.stdin.isTTY && process.stdout.isTTY;
+      if (!plan.yes && !interactive && plan.dir === undefined)
         throw usageError("no target directory: pass [dir] or re-run with --yes");
-      const full = plan.yes
-        ? {
+      const full = interactive
+        ? await promptCreate(plan)
+        : {
             dir: plan.dir ?? "vice-app",
             template: plan.template ?? "app",
             examples: plan.examples ?? [],
             pm: plan.pm ?? "bun",
             install: plan.install ?? true,
             git: plan.git ?? true,
-          }
-        : isTTY
-          ? await promptCreate(plan)
-          : {
-              dir: plan.dir ?? "vice-app",
-              template: plan.template ?? "app",
-              examples: plan.examples ?? [],
-              pm: plan.pm ?? "bun",
-              install: plan.install ?? true,
-              git: plan.git ?? true,
-            };
+          };
       const result = await runCreate(full, { quiet: plan.json });
       if (plan.json) {
         printJson({ ok: true, ...result });

@@ -36,9 +36,16 @@ versions, and how to upgrade.
 ## Use
 
 ```sh
-bunx create-vice my-shop --template app --examples passkeys,photos
+bun create vice my-shop --template app --examples passkeys,photos
+# or with npm (note the extra -- before flags):
+npm create vice my-shop -- --template app --examples passkeys,photos
 cd my-shop && bun run dev
 ```
+
+`create-vice` detects the package manager that invoked it (`npm`, `pnpm`,
+or `bun`) from `npm_config_user_agent` / `npm_execpath`. `--pm` overrides
+detection; if detection fails, interactive runs prompt and
+non-interactive runs fall back to Bun.
 
 Agents: `vice create-json --json '<payload>'`, `vice add-json`,
 `vice schema`, and `vice mcp` (stdio MCP server with `list`, `create`,

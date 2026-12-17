@@ -10,7 +10,7 @@
     },
     "packages/create-vice": {
       "name": "create-vice",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "bin": {
         "create-vice": "dist/cli.js",
         "vice": "dist/cli.js",
