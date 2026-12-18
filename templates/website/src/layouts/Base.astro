@@ -64,7 +64,12 @@ const brandOverrides = themeStyle({
     <meta property="og:site_name" content={siteBrand.name} />
     <meta property="og:image" content={image} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="alternate" type="application/rss+xml" title={`${siteBrand.name} blog`} href="/rss.xml" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${siteBrand.name} blog`}
+      href="/rss.xml"
+    />
     <!-- Apply the saved theme before first paint so the toggle never
       flashes the wrong one. The class lists ride on the root's own data
       attributes (coatx hashes them at build time), so this script swaps
@@ -72,8 +77,12 @@ const brandOverrides = themeStyle({
     <script is:inline>
       try {
         var root = document.getElementById("vice-root");
-        var light = (root && root.dataset.themeLight ? root.dataset.themeLight : "").split(" ").filter(Boolean);
-        var dark = (root && root.dataset.themeDark ? root.dataset.themeDark : "").split(" ").filter(Boolean);
+        var light = (root && root.dataset.themeLight ? root.dataset.themeLight : "")
+          .split(" ")
+          .filter(Boolean);
+        var dark = (root && root.dataset.themeDark ? root.dataset.themeDark : "")
+          .split(" ")
+          .filter(Boolean);
         var saved = localStorage.getItem("theme");
         var mode =
           saved === "light" || saved === "dark"
@@ -119,19 +128,17 @@ const brandOverrides = themeStyle({
                 {/* Roomier screens get the links up top; phones get the menu below. */}
                 <nav class={`${navigationMenu()} ${classes.desktopNav}`} aria-label="Primary">
                   <ul class={navigationMenuList()}>
-                    {
-                      links.map((link) => (
-                        <li class={navigationMenuItem()}>
-                          <a
-                            href={link.href}
-                            aria-current={isActive(link.href) ? "page" : undefined}
-                            class={navigationMenuLink({ active: isActive(link.href) })}
-                          >
-                            {link.label}
-                          </a>
-                        </li>
-                      ))
-                    }
+                    {links.map((link) => (
+                      <li class={navigationMenuItem()}>
+                        <a
+                          href={link.href}
+                          aria-current={isActive(link.href) ? "page" : undefined}
+                          class={navigationMenuLink({ active: isActive(link.href) })}
+                        >
+                          {link.label}
+                        </a>
+                      </li>
+                    ))}
                   </ul>
                 </nav>
                 {/* Hydrates in place; static button HTML until it loads. */}
@@ -150,24 +157,28 @@ const brandOverrides = themeStyle({
           bottom padding is the badge's own strip on Free pages, 0 on Pro. */}
         <footer
           class={`${classes.container} ${classes.footer}`}
-          style="padding-bottom:calc(1.5rem + var(--outer-badge-space, 0px))"
+          style="padding-bottom: calc(1.5rem + var(--outer-badge-space, 0px))"
         >
-          <div class={separator()} role="separator" style="width:100%"></div>
+          <div class={separator()} role="separator" style="width: 100%"></div>
           <nav aria-label="Footer">
             <ul class={classes.footerLinks}>
-              {
-                links.map((link) => (
-                  <li>
-                    <a href={link.href} class={button({ variant: "link" })}>
-                      {link.label}
-                    </a>
-                  </li>
-                ))
-              }
-              <li><a href="/rss.xml" class={button({ variant: "link" })}>RSS</a></li>
+              {links.map((link) => (
+                <li>
+                  <a href={link.href} class={button({ variant: "link" })}>
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a href="/rss.xml" class={button({ variant: "link" })}>
+                  RSS
+                </a>
+              </li>
             </ul>
           </nav>
-          <p>© {new Date().getFullYear()} {siteBrand.name}</p>
+          <p>
+            © {new Date().getFullYear()} {siteBrand.name}
+          </p>
         </footer>
       </div>
     </div>

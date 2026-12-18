@@ -56,6 +56,7 @@ primitives at the top level, in the same order every render — never in
 ---
 import Signup from "../islands/Signup.tsx";
 ---
+
 <Signup client:load />
 ```
 

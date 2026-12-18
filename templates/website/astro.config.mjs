@@ -180,9 +180,9 @@ const emitCelloConfig = () => ({
 
 // Astro + Ilha islands, deployed the Void way. `voidPlugin()` gives the
 // build Void's resource detection (D1/KV/R2 bindings, migrations); the
-// Cloudflare adapter reads its wrangler config from
-// `./.void-wrangler.jsonc` (generated from `void.config.ts`, gitignored —
-// never commit it) and emits the Worker + static assets into `dist/`.
+// Cloudflare adapter reads the generated Wrangler config. Stay on 14 while
+// Void emits `.void-wrangler.jsonc`: 15 ignores `configPath` and no longer
+// writes the Wrangler config that `emitCelloConfig` consumes.
 // `session: false` opts out of Astro sessions so the adapter does not
 // declare a SESSION KV namespace the site never uses; if the site needs
 // sessions later, drop this and declare the KV namespace in
@@ -193,8 +193,7 @@ const emitCelloConfig = () => ({
 // (the `/__void` dev-trigger interceptor, written on every dev start)
 // statically imports `cloudflare:workers`, which only resolves when the
 // workerd runtime backs the render — under `"node"`, dev 500s on every
-// page with `Failed to load url cloudflare:workers` (void 1.12–1.13,
-// `@astrojs/cloudflare` 14; reproducible on the untouched template).
+// page with `Failed to load url cloudflare:workers`.
 // Server routes (`prerender = false`) run in the Worker runtime as usual
 // either way. (`astro dev` sets `NODE_ENV=development`, `astro build`
 // sets `production`, so this tracks the command, not user env.)

@@ -1,4 +1,4 @@
-import { Clock, Random } from "@typeonce/ritmo"
+import { Clock, Command, Random } from "@typeonce/ritmo"
 import { InputCapture } from "@typeonce/ritmo-browser"
 
 import { PlayerQuery, TargetQuery } from "./queries"
@@ -50,7 +50,7 @@ const targetDraft = Game.Command.spawn(
 /** Spawns the player at the centre and the first target to its right. */
 export const SetupGame = Game.System(
   "Game/SetupGame",
-  { commands: Game.System.commands(Game.System.spawns(Player, Target)) },
+  { commands: Command.allow(Command.spawns(Player, Target)) },
   ({ commands }) => {
     commands.spawn(playerDraft)
     commands.spawn(targetDraft)
@@ -78,16 +78,14 @@ export const UpdateGame = Game.System(
 
     const playerEntity = player.value
     const targetEntity = target.value
-    const playerData = queries.player.data
-    const targetData = queries.target.data
-    const position = playerData.position.get(playerEntity)
-    const targetPosition = targetData.position.get(targetEntity)
+    const position = queries.player.read(playerEntity, "position")
+    const targetPosition = queries.target.read(targetEntity, "position")
     const input = resources.input.get()
 
     if (input.actions.reset.pressed) {
-      const wrotePlayer = playerData.position.setRaw(playerEntity, { x: PLAYER_START_X, y: PLAYER_START_Y })
+      const wrotePlayer = queries.player.setRaw(playerEntity, "position", { x: PLAYER_START_X, y: PLAYER_START_Y })
       if (!wrotePlayer.ok) return wrotePlayer
-      const wroteTarget = targetData.position.setRaw(targetEntity, { x: FIRST_TARGET_X, y: FIRST_TARGET_Y })
+      const wroteTarget = queries.target.setRaw(targetEntity, "position", { x: FIRST_TARGET_X, y: FIRST_TARGET_Y })
       if (!wroteTarget.ok) return wroteTarget
       const wroteScore = resources.score.setRaw(0)
       if (!wroteScore.ok) return wroteScore
@@ -99,7 +97,7 @@ export const UpdateGame = Game.System(
     const move = input.vectors.move
     const x = clamp(position.x + move.x * PLAYER_SPEED * DT, PLAYER_RADIUS, BOARD_SIZE - PLAYER_RADIUS)
     const y = clamp(position.y + move.y * PLAYER_SPEED * DT, PLAYER_RADIUS, BOARD_SIZE - PLAYER_RADIUS)
-    const wrotePlayer = playerData.position.setRaw(playerEntity, { x, y })
+    const wrotePlayer = queries.player.setRaw(playerEntity, "position", { x, y })
     if (!wrotePlayer.ok) return wrotePlayer
 
     const gapX = targetPosition.x - x
@@ -128,7 +126,7 @@ export const UpdateGame = Game.System(
       nextX = x < BOARD_SIZE / 2 ? TARGET_SPAN : TARGET_MIN
       nextY = y < BOARD_SIZE / 2 ? TARGET_SPAN : TARGET_MIN
     }
-    const wroteTarget = targetData.position.setRaw(targetEntity, { x: nextX, y: nextY })
+    const wroteTarget = queries.target.setRaw(targetEntity, "position", { x: nextX, y: nextY })
     if (!wroteTarget.ok) return wroteTarget
   }
 )

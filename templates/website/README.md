@@ -94,16 +94,17 @@ build and the fleet), never in `void.config.ts`.
 
 | Piece              | Version       |
 | ------------------ | ------------- |
-| astro              | ^7            |
-| ilha               | ^0.17.2       |
-| @ilha/astro        | ^0.4.5        |
-| @ilha/ui-sdk       | 0.1.0-beta.2  |
-| @ui-sdk/core       | 0.1.0-beta.24 |
+| astro              | ^7.5.2        |
+| ilha               | ^0.17.4       |
+| @ilha/astro        | ^0.4.6        |
+| @ilha/ui-sdk       | 0.1.0-beta.3  |
+| @ui-sdk/core       | 0.1.0-beta.25 |
 | @stylexjs/stylex   | ^0.19.2       |
 | @stylexjs/unplugin | ^0.19.2       |
-| void               | ^1.13.1       |
+| void               | ^1.18.1       |
 | coatx              | ^0.1.0-beta.3 |
-| effect             | ^4            |
+| effect             | ^4.2.1        |
+| typescript         | ^7.1.2        |
 
 ## License
 

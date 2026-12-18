@@ -12,7 +12,7 @@
  * }
  * ```
  */
-import { Clock, HostClock, Random } from "@typeonce/ritmo"
+import { Clock, Debug, HostClock, Inspector, Query, Random } from "@typeonce/ritmo"
 import { Keyboard } from "@typeonce/ritmo-browser"
 
 import { PlayerViewQuery, TargetViewQuery } from "./queries"
@@ -44,7 +44,7 @@ export const createSimulation = (options: SimulationOptions) => {
       Game.Runtime.service(ControlsInput, makeControls({ keyboard: options.keyboard }))
     ),
     resources: initialResources(),
-    debug: { hostClock: options.hostClock ?? HostClock.standard }
+    debug: Debug.enable({ hostClock: options.hostClock ?? HostClock.standard })
   })
   if (!made.ok) return made
   const runtime = made.value
@@ -67,8 +67,8 @@ const GameView = Game.Inspector(
     resources: { score: Game.System.readResource(Score) }
   },
   ({ queries, resources }) => {
-    const player = queries.player.rows()[0]?.values.position ?? { x: PLAYER_START_X, y: PLAYER_START_Y }
-    const target = queries.target.rows()[0]?.values.position ?? { x: FIRST_TARGET_X, y: FIRST_TARGET_Y }
+    const player = Query.rows(queries.player)[0]?.values.position ?? { x: PLAYER_START_X, y: PLAYER_START_Y }
+    const target = Query.rows(queries.target)[0]?.values.position ?? { x: FIRST_TARGET_X, y: FIRST_TARGET_Y }
     return {
       x: player.x,
       y: player.y,
@@ -79,10 +79,8 @@ const GameView = Game.Inspector(
   }
 )
 
-/** The read-only slice of a running simulation's runtime that `readGame` needs. */
-export interface GameRuntimeReader {
-  readonly inspect: (inspector: typeof GameView) => GameState
-}
+/** The runtime returned by `createSimulation`. */
+export type GameRuntimeReader = Extract<ReturnType<typeof createSimulation>, { readonly ok: true }>["value"]["runtime"]
 
 /** Reads the host-facing snapshot of the world. */
-export const readGame = (runtime: GameRuntimeReader): GameState => runtime.inspect(GameView)
+export const readGame = (runtime: GameRuntimeReader): GameState => Inspector.run(runtime, GameView)

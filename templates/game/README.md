@@ -76,17 +76,18 @@ bun run build      # static production build → dist/
 
 | Piece                        | Version |
 | ---------------------------- | ------- |
-| @typeonce/ritmo              | 0.29.0  |
-| @typeonce/ritmo-browser      | 0.29.0  |
-| effect                       | ^4.2.0  |
-| ilha                         | ^0.17.2 |
-| @ilha/ui-sdk                 | 0.1.0-beta.2 |
+| @typeonce/ritmo              | 0.30.0  |
+| @typeonce/ritmo-browser      | 0.30.0  |
+| effect                       | ^4.2.1  |
+| ilha                         | ^0.17.4 |
+| @ilha/ui-sdk                 | 0.1.0-beta.3 |
+| @ui-sdk/core                 | 0.1.0-beta.25 |
 | coatx                        | ^0.1.0-beta.3 |
 | @stylexjs/stylex             | ^0.19.2 |
-| @typeonce/oxlint-plugin-ritmo | 0.29.0 |
+| @typeonce/oxlint-plugin-ritmo | 0.30.0 |
 | oxlint                       | ^1.98.0 |
-| typescript                   | ^7.0.2  |
-| vite                         | ^8.4.3  |
+| typescript                   | ^7.1.2  |
+| vite                         | ^8.4.4  |
 | vitest                       | ^5.1.2  |
 
 ## License

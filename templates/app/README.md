@@ -95,17 +95,18 @@ build and the fleet), never in `void.config.ts`.
 
 ## Stack
 
-| Piece             | Version          |
-| ----------------- | ---------------- |
-| ilha / @ilha/void | ^0.17.2 / ^0.1.9 |
-| void              | ^1.13.1          |
-| coatx             | ^0.1.0-beta.3    |
-| @ilha/ui-sdk      | 0.1.0-beta.2     |
-| @ui-sdk/core      | 0.1.0-beta.24    |
-| @stylexjs         | ^0.19.2          |
-| effect            | ^4.2.0           |
-| vite              | ^8               |
-| vite-plugin-pwa   | ^2               |
+| Piece             | Version           |
+| ----------------- | ----------------- |
+| ilha / @ilha/void | ^0.17.4 / ^0.1.10 |
+| void              | ^1.18.1           |
+| coatx             | ^0.1.0-beta.3     |
+| @ilha/ui-sdk      | 0.1.0-beta.3      |
+| @ui-sdk/core      | 0.1.0-beta.25     |
+| @stylexjs         | ^0.19.2           |
+| effect            | ^4.2.1            |
+| vite              | ^8                |
+| vite-plugin-pwa   | ^2                |
+| typescript        | ^7.1.2            |
 
 ## License
 
