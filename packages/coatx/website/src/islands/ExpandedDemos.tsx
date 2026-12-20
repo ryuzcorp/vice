@@ -198,7 +198,7 @@ const CAROUSEL_SLIDES = [
     title: "Scoped Tokens",
   },
   {
-    desc: "Deduplicated atomic StyleX rules in 38.6 kB uncompressed.",
+    desc: "Deduplicated atomic StyleX rules in 39.1 kB uncompressed.",
     title: "Compact CSS",
   },
   {

@@ -83,12 +83,12 @@ Open/closed visuals follow `data-open` / `data-closed` automatically — no extr
 A plain HTML page can load both libraries from a CDN with no install. `web@0.js` defines each component the first time its tags appear; the import map lets the recipe modules resolve `coatx/*` and `@stylexjs/stylex` from jsDelivr (open the page through a server — browsers only run module scripts that way):
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/coatx@0.1.0-beta.3/dist/styles.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/coatx@0.1.0-beta.4/dist/styles.css" />
 <script type="module" src="https://ui-sdk.dev/web@0.js"></script>
 <script type="importmap">
   {
     "imports": {
-      "coatx/": "https://cdn.jsdelivr.net/npm/coatx@0.1.0-beta.3/dist/",
+      "coatx/": "https://cdn.jsdelivr.net/npm/coatx@0.1.0-beta.4/dist/",
       "@stylexjs/stylex": "https://cdn.jsdelivr.net/npm/@stylexjs/stylex@0.19.2/+esm"
     }
   }

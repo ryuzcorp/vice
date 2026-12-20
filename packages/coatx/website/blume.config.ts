@@ -132,14 +132,15 @@ const sinkStylexIntegration = (): AstroIntegration => ({
 export default defineConfig({
   agents: { llmsTxt: true },
   deployment: {
-    site: "https://coatx.ilha.build",
+    base: "/coatx",
+    site: "https://ryuzcorp.com",
   },
   description:
     "Framework-neutral shadcn/ui styling ported to StyleX — ships pre-compiled atomic CSS, zero-compiler recipes, and composable StyleX tokens.",
   github: {
-    dir: "website",
-    owner: "ilhajs",
-    repo: "coatx",
+    dir: "packages/coatx/website",
+    owner: "ryuzcorp",
+    repo: "vice",
   },
   integrations: [ilha(), sinkStylexIntegration()],
   logo: "/logo.svg",
