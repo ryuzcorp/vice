@@ -11,14 +11,16 @@ import { h1, lead } from "coatx/typography";
     It never touches the section edges, so there is no box edge to clip. */}
   <div aria-hidden="true" class={landingClasses.glow}></div>
   <div class={landingClasses.heroBody}>
-    <p class={landingClasses.eyebrow}>
-      {siteBrand.name} — notes &amp; projects
-    </p>
+    <p class={landingClasses.eyebrow}>{siteBrand.name} — notes &amp; projects</p>
     <h1 class={h1()}>Calm work for a loud internet.</h1>
     <p class={lead()}>{siteBrand.description}</p>
     <div class={landingClasses.heroActions}>
-      <a href="/blog" class={button({ size: "lg" })}>Read the journal</a>
-      <a href="/about" class={button({ variant: "ghost", size: "lg" })}>About →</a>
+      <a href="/blog" class={button({ size: "lg" })}>
+        Read the journal
+      </a>
+      <a href="/about" class={button({ variant: "ghost", size: "lg" })}>
+        About →
+      </a>
     </div>
   </div>
 </section>

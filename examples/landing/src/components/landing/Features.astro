@@ -25,26 +25,24 @@ const services = [
 ---
 
 <section aria-label="What we do" class={landingClasses.grid}>
-  {
-    services.map((service) => (
-      <div class={card()}>
-        <span aria-hidden="true">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class={landingClasses.icon}
-          >
-            {service.circle ? <circle cx="12" cy="12" r="3.2" /> : null}
-            <path d={service.icon} />
-          </svg>
-        </span>
-        <h2 class={cardTitle()}>{service.title}</h2>
-        <p class={cardDescription()}>{service.body}</p>
-      </div>
-    ))
-  }
+  {services.map((service) => (
+    <div class={card()}>
+      <span aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class={landingClasses.icon}
+        >
+          {service.circle ? <circle cx="12" cy="12" r="3.2" /> : null}
+          <path d={service.icon} />
+        </svg>
+      </span>
+      <h2 class={cardTitle()}>{service.title}</h2>
+      <p class={cardDescription()}>{service.body}</p>
+    </div>
+  ))}
 </section>

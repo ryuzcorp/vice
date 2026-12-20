@@ -28,40 +28,31 @@ function formatDate(date: Date): string {
     <div class={blogClasses.header}>
       <span class={badge({ variant: "secondary" })}>Journal</span>
       <h1 class={h1()}>Notes from the studio</h1>
-      <p class={lead()}>
-        Essays and short notes on design, the web, and working small.
-      </p>
+      <p class={lead()}>Essays and short notes on design, the web, and working small.</p>
     </div>
-    {
-      posts.length ? (
-        <ul class={blogClasses.grid}>
-          {posts.map((post) => (
-            <li>
-              <a
-                href={`/blog/${postSlug(post.id)}`}
-                class={card({ class: blogClasses.cardLink })}
-              >
-                <div class={`${cardHeader()} ${blogClasses.cardBody}`}>
-                  <span class={badge({ variant: "outline" })}>
-                    {formatDate(post.data.date)} · {readingTime(post.body ?? "")} min read
-                  </span>
-                  <h2 class={cardTitle()}>{post.data.title}</h2>
-                </div>
-                <div class={cardContent()}>
-                  <p class={cardDescription()}>{post.data.description}</p>
-                </div>
-                <span class={`${button({ variant: "link" })} ${blogClasses.readMore}`}>
-                  Read →
+    {posts.length ? (
+      <ul class={blogClasses.grid}>
+        {posts.map((post) => (
+          <li>
+            <a href={`/blog/${postSlug(post.id)}`} class={card({ class: blogClasses.cardLink })}>
+              <div class={`${cardHeader()} ${blogClasses.cardBody}`}>
+                <span class={badge({ variant: "outline" })}>
+                  {formatDate(post.data.date)} · {readingTime(post.body ?? "")} min read
                 </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div role="status" class={alert()}>
-          <p class={alertDescription()}>No posts yet — check back soon.</p>
-        </div>
-      )
-    }
+                <h2 class={cardTitle()}>{post.data.title}</h2>
+              </div>
+              <div class={cardContent()}>
+                <p class={cardDescription()}>{post.data.description}</p>
+              </div>
+              <span class={`${button({ variant: "link" })} ${blogClasses.readMore}`}>Read →</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <div role="status" class={alert()}>
+        <p class={alertDescription()}>No posts yet — check back soon.</p>
+      </div>
+    )}
   </div>
 </Base>

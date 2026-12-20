@@ -1,6 +1,8 @@
 ---
-{/* Social proof: one strong quote beats a wall of logos at this size.
-  The quote and name below are placeholders — rewrite both before launch. */}
+{
+  /* Social proof: one strong quote beats a wall of logos at this size.
+  The quote and name below are placeholders — rewrite both before launch. */
+}
 import { landingClasses } from "../../styles/landing.stylex.ts";
 import { card, cardContent } from "coatx/card";
 import { large, muted } from "coatx/typography";
@@ -9,17 +11,14 @@ import { large, muted } from "coatx/typography";
 <section class={card()}>
   <div class={`${cardContent()} ${landingClasses.quote}`}>
     <div aria-hidden="true" class={landingClasses.stars}>
-      {
-        [0, 1, 2, 3, 4].map(() => (
-          <svg viewBox="0 0 24 24" fill="currentColor" class={landingClasses.star}>
-            <path d="M12 2.5 14.9 8.6l6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9Z" />
-          </svg>
-        ))
-      }
+      {[0, 1, 2, 3, 4].map(() => (
+        <svg viewBox="0 0 24 24" fill="currentColor" class={landingClasses.star}>
+          <path d="M12 2.5 14.9 8.6l6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9Z" />
+        </svg>
+      ))}
     </div>
     <blockquote class={large()}>
-      “They rebuilt our site in a month. It loads instantly, and enquiries
-      doubled by spring.”
+      “They rebuilt our site in a month. It loads instantly, and enquiries doubled by spring.”
     </blockquote>
     <p class={muted()}>Placeholder Client — founder, Example Company</p>
   </div>

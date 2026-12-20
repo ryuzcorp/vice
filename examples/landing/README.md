@@ -27,6 +27,7 @@ and `src/pages/landing.astro` (the example page composing them).
 Call `examples landing` to get the files, then in one commit: copy the
 five files onto the same paths, plus `src/pages/landing.astro`, or compose
 them in `src/pages/index.astro` directly with this snippet:
+
 ```astro
 ---
 import Base from "../layouts/Base.astro";
@@ -49,6 +50,7 @@ import { landingClasses } from "../styles/landing.stylex.ts";
   </div>
 </Base>
 ```
+
 Then `check`, `ship`, and `look_at_app`: read the whole page on a phone —
 buttons need 44px targets and no horizontal scroll.
 
