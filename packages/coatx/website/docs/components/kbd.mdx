@@ -1,0 +1,27 @@
+---
+title: Kbd
+description: Monospace keyboard keycap badge and inline keycap group.
+---
+
+<Demo name="kbd" />
+
+## Usage
+
+```tsx
+import { kbd, kbdGroup } from "coatx/kbd";
+
+export const ShortcutHint = () => (
+  <span class={kbdGroup()}>
+    <kbd class={kbd()}>⌘</kbd>
+    <kbd class={kbd()}>K</kbd>
+  </span>
+);
+```
+
+## Exports (`coatx/kbd`)
+
+| Export               | Description               |
+| -------------------- | ------------------------- |
+| `kbd(options?)`      | Single keycap badge       |
+| `kbdGroup(options?)` | Inline cluster of keycaps |
+| `kbdStyles`          | Compiled StyleX style map |

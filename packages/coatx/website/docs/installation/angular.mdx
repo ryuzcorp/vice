@@ -1,0 +1,112 @@
+---
+title: Angular
+description: Pair coatx with @ui-sdk/angular — directives on your own elements, classes bound with [class].
+---
+
+Pair coatx with [`@ui-sdk/angular`](https://ui-sdk.dev/docs/angular) — it renders the headless behaviors, coatx styles the parts. Each part is a directive you put on your own elements. Requires **Angular 21 or newer** (works with or without Zone.js). Import the parts you need, add them to your component's `imports`, and bind the recipe classes with `[class]`.
+
+## 1. Install coatx with ui-sdk
+
+```bash
+bun add coatx @ui-sdk/angular @ui-sdk/core
+```
+
+## 2. Import the stylesheets
+
+Import the ui-sdk layer first so its hidden/popover rules sit below coatx, then the pre-compiled coatx stylesheet — at the top of your global stylesheet, `src/styles.css`. Do **not** also import `@ui-sdk/core/web.css` — coatx replaces that default look:
+
+```css
+@import "@ui-sdk/core/layer.css";
+@import "coatx/styles.css";
+```
+
+## 3. Style a Switch
+
+Each part is an attribute directive on an element you write. Child parts (like the thumb) carry the state attributes themselves, so style them directly:
+
+```ts
+import { Component } from "@angular/core";
+import { Switch, SwitchThumb } from "@ui-sdk/angular/switch";
+import { switchRoot, switchThumb } from "coatx/switch";
+
+@Component({
+  selector: "app-airplane-mode",
+  imports: [Switch, SwitchThumb],
+  template: `
+    <label>
+      Airplane mode
+      <button uiSwitch [class]="switchClass">
+        <span uiSwitchThumb [class]="thumbClass"></span>
+      </button>
+    </label>
+  `,
+})
+export class AirplaneMode {
+  protected readonly switchClass = switchRoot();
+  protected readonly thumbClass = switchThumb();
+}
+```
+
+## 4. Style a Dialog
+
+The dialog itself sits on an `<ng-container>`; backdrop and content are structural directives. The trigger is a plain button, so style it with the button recipe:
+
+```ts
+import { Component } from "@angular/core";
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@ui-sdk/angular/dialog";
+import { button } from "coatx/button";
+import {
+  dialogBackdrop,
+  dialogClose,
+  dialogContent,
+  dialogDescription,
+  dialogTitle,
+} from "coatx/dialog";
+
+@Component({
+  selector: "app-share-dialog",
+  imports: [
+    Dialog,
+    DialogBackdrop,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogTitle,
+    DialogTrigger,
+  ],
+  template: `
+    <ng-container uiDialog>
+      <button uiDialogTrigger [class]="triggerClass">Share</button>
+      <div *uiDialogBackdrop [class]="backdropClass"></div>
+      <div *uiDialogContent [class]="contentClass">
+        <h2 uiDialogTitle [class]="titleClass">Share link</h2>
+        <p uiDialogDescription [class]="descriptionClass">Anyone with this link can view.</p>
+        <button uiDialogClose [class]="closeClass">Done</button>
+      </div>
+    </ng-container>
+  `,
+})
+export class ShareDialog {
+  protected readonly triggerClass = button();
+  protected readonly backdropClass = dialogBackdrop();
+  protected readonly contentClass = dialogContent();
+  protected readonly titleClass = dialogTitle();
+  protected readonly descriptionClass = dialogDescription();
+  protected readonly closeClass = dialogClose();
+}
+```
+
+Open/closed visuals follow `data-open` / `data-closed` automatically — no extra wiring.
+
+## Notes
+
+- Bind state with `[(open)]`, `[checked]`, `[defaultChecked]` on the directives for controlled parts, or feed plain JS booleans into the recipes (`switchRoot({ checked: true })`).
+- Set `dir="rtl"` on the page or a container for right-to-left — arrow keys and popup placement follow it. All ui-sdk state arrives as `data-*` attributes — see [Headless UI & state](/headless-ui) for the full selector list.

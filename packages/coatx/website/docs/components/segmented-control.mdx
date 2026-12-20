@@ -1,0 +1,42 @@
+---
+title: Segmented Control
+description: Compact mutually-exclusive segmented bar with elevated active item.
+---
+
+<Demo name="segmented-control" />
+
+## Usage
+
+```tsx
+import { SegmentedControl, SegmentedControlItem } from "@ilha/ui-sdk/segmented-control";
+import { segmentedControl, segmentedControlItem } from "coatx/segmented-control";
+
+export const ViewMode = () => (
+  <SegmentedControl aria-label="View" defaultValue="grid" class={segmentedControl()}>
+    <SegmentedControlItem value="list" class={(s) => segmentedControlItem({ checked: s.checked })}>
+      List
+    </SegmentedControlItem>
+    <SegmentedControlItem value="grid" class={(s) => segmentedControlItem({ checked: s.checked })}>
+      Grid
+    </SegmentedControlItem>
+  </SegmentedControl>
+);
+```
+
+## Exports (`coatx/segmented-control`)
+
+| Export                                | Description                   |
+| ------------------------------------- | ----------------------------- |
+| `segmentedControl(options?)`          | Root segmented track          |
+| `segmentedControlItem(options?)`      | Individual option item        |
+| `segmentedControlIndicator(options?)` | Sliding active pill indicator |
+| `segmentedControlStyles`              | Compiled StyleX style map     |
+
+## Options
+
+| Option        | Type                                | Default        |
+| ------------- | ----------------------------------- | -------------- |
+| `orientation` | `"horizontal"`, `"vertical"` (root) | `"horizontal"` |
+| `fullWidth`   | `boolean` (root)                    | `false`        |
+| `checked`     | `boolean` (item)                    | `false`        |
+| `size`        | `"default"`, `"sm"` (item)          | `"default"`    |

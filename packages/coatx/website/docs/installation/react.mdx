@@ -1,0 +1,91 @@
+---
+title: React
+description: Pair coatx with @ui-sdk/react — install, import the stylesheet, pass class strings to parts.
+---
+
+Pair coatx with [`@ui-sdk/react`](https://ui-sdk.dev/docs/react) — it renders the headless behaviors, coatx styles the parts. Every part renders the same `data-*` state attributes, so CSS follows the attributes with no state wiring. Every coatx recipe returns a class string — pass it as `className`.
+
+## 1. Install coatx with ui-sdk
+
+```bash
+bun add coatx @ui-sdk/react @ui-sdk/core
+```
+
+## 2. Import the stylesheets
+
+Import the ui-sdk layer first so its hidden/popover rules sit below coatx, then the pre-compiled coatx stylesheet. Do **not** also import `@ui-sdk/core/web.css` — coatx replaces that default look:
+
+```tsx
+import "@ui-sdk/core/layer.css";
+import "coatx/styles.css";
+```
+
+## 3. Style a Switch
+
+Pass one static recipe class per part via `className`. Every part, child parts like `SwitchThumb` included, carries its own state attributes (`data-checked`, `data-disabled`, …), and the coatx CSS follows them, so no state wiring is needed:
+
+```tsx
+import "@ui-sdk/core/layer.css";
+import "coatx/styles.css";
+import { Switch, SwitchThumb } from "@ui-sdk/react/switch";
+import { switchRoot, switchThumb } from "coatx/switch";
+
+export function AirplaneMode() {
+  return (
+    <label>
+      Airplane mode
+      <Switch className={switchRoot()}>
+        <SwitchThumb className={switchThumb()} />
+      </Switch>
+    </label>
+  );
+}
+```
+
+## 4. Style a Dialog
+
+Pass one recipe class per part via `className`. The trigger is a plain button, so style it with the button recipe:
+
+```tsx
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@ui-sdk/react/dialog";
+import { button } from "coatx/button";
+import {
+  dialogBackdrop,
+  dialogClose,
+  dialogContent,
+  dialogDescription,
+  dialogTitle,
+} from "coatx/dialog";
+
+export function ShareDialog() {
+  return (
+    <Dialog>
+      <DialogTrigger className={button()}>Share</DialogTrigger>
+      <DialogBackdrop className={dialogBackdrop()} />
+      <DialogContent className={dialogContent()}>
+        <DialogTitle className={dialogTitle()}>Share link</DialogTitle>
+        <DialogDescription className={dialogDescription()}>
+          Anyone with this link can view.
+        </DialogDescription>
+        <DialogClose className={dialogClose()}>Done</DialogClose>
+      </DialogContent>
+    </Dialog>
+  );
+}
+```
+
+Open/closed visuals follow `data-open` / `data-closed` automatically — no render prop needed.
+
+## Notes
+
+- Extra classes merge via the recipe's `class` option (`button({ variant: "outline", class: "w-full" })`); put `style` on the element itself — recipes never emit inline style. Where an element previously had both a recipe spread and its own `class`, merge via the recipe: `className={button({ class: "mine" })}`.
+- Stateful recipes also take plain JS booleans (`switchRoot({ checked: true })`), which compose with `useState` for fully controlled parts.
+- All ui-sdk state (checked, open, highlighted, selected, pressed, disabled, invalid, …) arrives as `data-*` attributes — see [Headless UI & state](/headless-ui) for the full selector list.

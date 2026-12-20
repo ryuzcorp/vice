@@ -1,0 +1,35 @@
+---
+title: Button Group
+description: Segmented horizontal or vertical button groups with dividers and text addons.
+---
+
+<Demo name="button-group" />
+
+## Usage
+
+```tsx
+import { button } from "coatx/button";
+import { buttonGroup, buttonGroupSeparator, buttonGroupText } from "coatx/button-group";
+
+export const ToolbarGroup = () => (
+  <div class={buttonGroup()}>
+    <span class={buttonGroupText()}>Sort</span>
+    <button type="button" class={button({ size: "sm", variant: "outline" })}>
+      Newest
+    </button>
+    <div class={buttonGroupSeparator()} />
+    <button type="button" class={button({ size: "sm", variant: "outline" })}>
+      Popular
+    </button>
+  </div>
+);
+```
+
+## Exports (`coatx/button-group`)
+
+| Export                           | Description                                                    |
+| -------------------------------- | -------------------------------------------------------------- |
+| `buttonGroup(options?)`          | Group container (`orientation`: `"horizontal"`, `"vertical"`)  |
+| `buttonGroupSeparator(options?)` | Hairline divider (`orientation`: `"vertical"`, `"horizontal"`) |
+| `buttonGroupText(options?)`      | Muted inline text addon matching button height                 |
+| `buttonGroupStyles`              | Compiled StyleX style map                                      |

@@ -1,0 +1,64 @@
+---
+title: Dialog
+description: Centered modal dialog and alert dialog backdrop, panel, header, footer, and close button.
+---
+
+<Demo name="dialog" />
+
+## Usage
+
+```tsx
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@ilha/ui-sdk/dialog";
+import { button } from "coatx/button";
+import {
+  dialogBackdrop,
+  dialogClose,
+  dialogContent,
+  dialogDescription,
+  dialogHeader,
+  dialogTitle,
+} from "coatx/dialog";
+
+export const ConfirmModal = () => (
+  <Dialog>
+    <DialogTrigger class={button({ variant: "outline" })}>Open</DialogTrigger>
+    <DialogBackdrop class={dialogBackdrop()} />
+    <DialogContent class={dialogContent({ size: "sm" })}>
+      <div class={dialogHeader()}>
+        <DialogTitle class={dialogTitle()}>Confirm</DialogTitle>
+        <DialogDescription class={dialogDescription()}>Proceed with publish?</DialogDescription>
+      </div>
+      <DialogClose aria-label="Close" class={dialogClose()}>
+        ×
+      </DialogClose>
+    </DialogContent>
+  </Dialog>
+);
+```
+
+## Exports (`coatx/dialog`)
+
+| Export                        | Description                                  |
+| ----------------------------- | -------------------------------------------- |
+| `dialogBackdrop(options?)`    | Dimmed viewport backdrop                     |
+| `dialogContent(options?)`     | Centered modal surface (sm, default, lg, xl) |
+| `dialogHeader(options?)`      | Title + description stack                    |
+| `dialogFooter(options?)`      | Right-aligned footer actions                 |
+| `dialogTitle(options?)`       | Dialog heading                               |
+| `dialogDescription(options?)` | Dialog description copy                      |
+| `dialogClose(options?)`       | Top-right dismiss button                     |
+| `dialogStyles`                | Compiled StyleX style map                    |
+
+## Options
+
+| Option | Type                                          | Default     |
+| ------ | --------------------------------------------- | ----------- |
+| `size` | `"sm"`, `"default"`, `"lg"`, `"xl"` (content) | `"default"` |

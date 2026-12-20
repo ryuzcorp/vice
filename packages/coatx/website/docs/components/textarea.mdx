@@ -1,0 +1,30 @@
+---
+title: Textarea
+description: Multi-line text input styled with matching focus ring and invalid states.
+---
+
+<Demo name="textarea" />
+
+## Usage
+
+```tsx
+import { textarea } from "coatx/textarea";
+
+export const BioField = () => (
+  <textarea rows={4} placeholder="Write a short bio..." class={textarea()} />
+);
+```
+
+## Exports (`coatx/textarea`)
+
+| Export               | Description               |
+| -------------------- | ------------------------- |
+| `textarea(options?)` | Textarea recipe           |
+| `textareaStyles`     | Compiled StyleX style map |
+
+## Options
+
+| Option     | Type      | Default |
+| ---------- | --------- | ------- |
+| `invalid`  | `boolean` | `false` |
+| `disabled` | `boolean` | `false` |

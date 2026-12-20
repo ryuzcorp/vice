@@ -1,0 +1,34 @@
+---
+title: Avatar
+description: Circular user avatar frame with image and fallback initials slots.
+---
+
+<Demo name="avatar" />
+
+## Usage
+
+```tsx
+import { Avatar, AvatarFallback } from "@ilha/ui-sdk/avatar";
+import { avatar, avatarFallback } from "coatx/avatar";
+
+export const UserAvatar = () => (
+  <Avatar class={avatar({ size: "lg" })}>
+    <AvatarFallback class={avatarFallback()}>CX</AvatarFallback>
+  </Avatar>
+);
+```
+
+## Exports (`coatx/avatar`)
+
+| Export                     | Description               |
+| -------------------------- | ------------------------- |
+| `avatar(options?)`         | Avatar frame recipe       |
+| `avatarImage(options?)`    | Avatar `<img>` recipe     |
+| `avatarFallback(options?)` | Fallback initials slot    |
+| `avatarStyles`             | Compiled StyleX style map |
+
+## Options
+
+| Option | Type                        | Default     |
+| ------ | --------------------------- | ----------- |
+| `size` | `"sm"`, `"default"`, `"lg"` | `"default"` |

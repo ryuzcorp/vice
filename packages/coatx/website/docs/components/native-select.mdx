@@ -1,0 +1,32 @@
+---
+title: Native Select
+description: Styled native HTML select element with coarse-pointer sizing and custom chevron slot.
+---
+
+<Demo name="native-select" />
+
+## Usage
+
+```tsx
+import { nativeSelect, nativeSelectIcon, nativeSelectWrapper } from "coatx/native-select";
+
+export const RuntimeSelect = () => (
+  <div class={nativeSelectWrapper()}>
+    <select aria-label="Runtime" class={nativeSelect()}>
+      <option value="bun">Bun</option>
+      <option value="node">Node.js</option>
+      <option value="deno">Deno</option>
+    </select>
+    <span class={nativeSelectIcon()}>▾</span>
+  </div>
+);
+```
+
+## Exports (`coatx/native-select`)
+
+| Export                          | Description                                                            |
+| ------------------------------- | ---------------------------------------------------------------------- |
+| `nativeSelectWrapper(options?)` | Relative wrapper positioning the trailing chevron icon                 |
+| `nativeSelect(options?)`        | Styled `<select>` (`size`: `"default"`, `"sm"`; `invalid`, `disabled`) |
+| `nativeSelectIcon(options?)`    | Non-interactive trailing chevron indicator                             |
+| `nativeSelectStyles`            | Compiled StyleX style map                                              |

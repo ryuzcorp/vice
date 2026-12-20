@@ -1,0 +1,36 @@
+---
+title: Input
+description: Single-line text input, grouped container, and prefix/suffix addons.
+---
+
+<Demo name="input" />
+
+## Usage
+
+```tsx
+import { input, inputAddon, inputGroup } from "coatx/input";
+
+export const DomainInput = () => (
+  <div class={inputGroup()}>
+    <span class={inputAddon()}>https://</span>
+    <input type="text" placeholder="example.com" class={input({ size: "sm" })} />
+  </div>
+);
+```
+
+## Exports (`coatx/input`)
+
+| Export                 | Description                                |
+| ---------------------- | ------------------------------------------ |
+| `input(options?)`      | Text input recipe                          |
+| `inputGroup(options?)` | Flex wrapper grouping an input with addons |
+| `inputAddon(options?)` | Muted prefix or suffix addon slot          |
+| `inputStyles`          | Compiled StyleX style map                  |
+
+## Options
+
+| Option     | Type                        | Default     |
+| ---------- | --------------------------- | ----------- |
+| `size`     | `"default"`, `"sm"`, `"lg"` | `"default"` |
+| `invalid`  | `boolean`                   | `false`     |
+| `disabled` | `boolean`                   | `false`     |

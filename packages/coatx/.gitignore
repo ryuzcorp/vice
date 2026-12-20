@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-pages/
+*.tgz
+website/.astro/
+website/.blume/
+website/dist/
+website/node_modules/
+website/public/sink-fonts/
+.DS_Store
+.vite-hooks/_

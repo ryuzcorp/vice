@@ -1,0 +1,35 @@
+---
+title: Switch
+description: Sliding pill toggle switch track and animated thumb.
+---
+
+<Demo name="switch" />
+
+## Usage
+
+```tsx
+import { Switch, SwitchThumb } from "@ilha/ui-sdk/switch";
+import { switchRoot, switchThumb } from "coatx/switch";
+
+export const AlertsSwitch = () => (
+  <Switch aria-label="Alerts" class={(state) => switchRoot({ checked: state.checked })}>
+    <SwitchThumb class={(state) => switchThumb({ checked: state.checked })} />
+  </Switch>
+);
+```
+
+## Exports (`coatx/switch`)
+
+| Export                  | Description               |
+| ----------------------- | ------------------------- |
+| `switchRoot(options?)`  | Switch track recipe       |
+| `switchThumb(options?)` | Sliding thumb recipe      |
+| `switchStyles`          | Compiled StyleX style map |
+
+## Options
+
+| Option     | Type                | Default     |
+| ---------- | ------------------- | ----------- |
+| `checked`  | `boolean`           | `false`     |
+| `size`     | `"default"`, `"sm"` | `"default"` |
+| `disabled` | `boolean`           | `false`     |

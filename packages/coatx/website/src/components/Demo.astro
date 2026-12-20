@@ -1,0 +1,13 @@
+---
+import { ComponentDemo, type DemoName } from "../islands/ComponentDemo";
+
+interface Props {
+  name: DemoName;
+}
+
+const { name } = Astro.props;
+---
+
+<div class="not-prose my-6">
+  <ComponentDemo client:load name={name} />
+</div>

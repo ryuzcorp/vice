@@ -1,0 +1,117 @@
+---
+title: Web Components
+description: Pair coatx with @ui-sdk/web custom elements — classes on the tags, bundler or no-build.
+---
+
+Pair coatx with [`@ui-sdk/web`](https://ui-sdk.dev/docs/web-components) custom elements — import each component from its own entry to register its tags, then put the recipe classes on the tags. The tags carry the same `data-*` state attributes as every other ui-sdk package, so CSS follows the attributes with no state wiring.
+
+## 1. Install coatx with ui-sdk
+
+```bash
+bun add coatx @ui-sdk/web @ui-sdk/core
+```
+
+## 2. Import the stylesheets
+
+Import the ui-sdk layer first so its hidden/popover rules sit below coatx, then the pre-compiled coatx stylesheet. Do **not** also import `@ui-sdk/core/web.css` — coatx replaces that default look:
+
+```ts
+import "@ui-sdk/core/layer.css";
+import "coatx/styles.css";
+```
+
+## 3. Style a Switch
+
+Child parts (like `ui-switch-thumb`) carry the state attributes themselves, so style them directly:
+
+```html
+<script type="module">
+  import "@ui-sdk/web/switch";
+  import { switchRoot, switchThumb } from "coatx/switch";
+
+  document.querySelector("ui-switch").className = switchRoot();
+  document.querySelector("ui-switch-thumb").className = switchThumb();
+</script>
+
+<label>
+  Airplane mode
+  <ui-switch>
+    <ui-switch-thumb></ui-switch-thumb>
+  </ui-switch>
+</label>
+```
+
+## 4. Style a Dialog
+
+The trigger wraps a native button — put the button recipe on that inner button. Content parts take their recipes directly:
+
+```html
+<script type="module">
+  import "@ui-sdk/web/dialog";
+  import { button } from "coatx/button";
+  import {
+    dialogBackdrop,
+    dialogClose,
+    dialogContent,
+    dialogDescription,
+    dialogTitle,
+  } from "coatx/dialog";
+
+  document.querySelector("ui-dialog-trigger > button").className = button();
+  document.querySelector("ui-dialog-backdrop").className = dialogBackdrop();
+  document.querySelector("ui-dialog-content").className = dialogContent();
+  document.querySelector("ui-dialog-title").className = dialogTitle();
+  document.querySelector("ui-dialog-description").className = dialogDescription();
+  document.querySelector("ui-dialog-close > button").className = dialogClose();
+</script>
+
+<ui-dialog>
+  <ui-dialog-trigger><button>Share</button></ui-dialog-trigger>
+  <ui-dialog-backdrop hidden></ui-dialog-backdrop>
+  <ui-dialog-content hidden>
+    <ui-dialog-title>Share link</ui-dialog-title>
+    <ui-dialog-description> Anyone with this link can view. </ui-dialog-description>
+    <ui-dialog-close><button>Done</button></ui-dialog-close>
+  </ui-dialog-content>
+</ui-dialog>
+```
+
+Open/closed visuals follow `data-open` / `data-closed` automatically — no extra wiring.
+
+## 5. Without a build step
+
+A plain HTML page can load both libraries from a CDN with no install. `web@0.js` defines each component the first time its tags appear; the import map lets the recipe modules resolve `coatx/*` and `@stylexjs/stylex` from jsDelivr (open the page through a server — browsers only run module scripts that way):
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/coatx@0.1.0-beta.3/dist/styles.css" />
+<script type="module" src="https://ui-sdk.dev/web@0.js"></script>
+<script type="importmap">
+  {
+    "imports": {
+      "coatx/": "https://cdn.jsdelivr.net/npm/coatx@0.1.0-beta.3/dist/",
+      "@stylexjs/stylex": "https://cdn.jsdelivr.net/npm/@stylexjs/stylex@0.19.2/+esm"
+    }
+  }
+</script>
+
+<label>
+  Airplane mode
+  <ui-switch>
+    <ui-switch-thumb></ui-switch-thumb>
+  </ui-switch>
+</label>
+
+<script type="module">
+  import { switchRoot, switchThumb } from "coatx/switch";
+
+  document.querySelector("ui-switch").className = switchRoot();
+  document.querySelector("ui-switch-thumb").className = switchThumb();
+</script>
+```
+
+`@0` follows the newest 0.x release; pin both files to an exact version (as above) to keep a page on one release.
+
+## Notes
+
+- Stateful recipes take plain JS booleans (`switchRoot({ checked: true })`) — recompute and re-apply the class for controlled parts.
+- All ui-sdk state (checked, open, highlighted, selected, pressed, disabled, invalid, …) arrives as `data-*` attributes on the tags — see [Headless UI & state](/headless-ui) for the full selector list.

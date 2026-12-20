@@ -1,0 +1,2 @@
+/* Pin cascade order before any stylesheet declares layers: StyleX priority layers (coatx + sink) above Tailwind preflight, below utilities. */
+@layer theme, base, priority1, priority2, priority3, priority4, priority5, priority6, priority7, components, utilities;

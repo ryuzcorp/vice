@@ -1,0 +1,33 @@
+---
+title: Popover
+description: Floating popover card with directional arrow, title, and description slots.
+---
+
+<Demo name="popover" />
+
+## Usage
+
+```tsx
+import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@ilha/ui-sdk/popover";
+import { button } from "coatx/button";
+import { popoverContent, popoverTitle } from "coatx/popover";
+
+export const InfoPopover = () => (
+  <Popover>
+    <PopoverTrigger class={button({ variant: "outline" })}>Info</PopoverTrigger>
+    <PopoverContent class={popoverContent()}>
+      <PopoverTitle class={popoverTitle()}>Details</PopoverTitle>
+    </PopoverContent>
+  </Popover>
+);
+```
+
+## Exports (`coatx/popover`)
+
+| Export                         | Description               |
+| ------------------------------ | ------------------------- |
+| `popoverContent(options?)`     | Floating popover panel    |
+| `popoverArrow(options?)`       | Pointer arrow tip         |
+| `popoverTitle(options?)`       | Popover heading           |
+| `popoverDescription(options?)` | Popover body copy         |
+| `popoverStyles`                | Compiled StyleX style map |

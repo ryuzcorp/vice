@@ -1,0 +1,36 @@
+---
+title: Badge
+description: Compact pill label in seven variants.
+---
+
+<Demo name="badge" />
+
+## Usage
+
+```tsx
+import { badge } from "coatx/badge";
+
+export const StatusBadges = () => (
+  <>
+    <span class={badge()}>Default</span>
+    <span class={badge({ variant: "secondary" })}>Beta</span>
+    <span class={badge({ variant: "outline" })}>MIT</span>
+    <span class={badge({ variant: "success" })}>Stable</span>
+    <span class={badge({ variant: "warning" })}>Beta</span>
+    <span class={badge({ variant: "info" })}>New</span>
+  </>
+);
+```
+
+## Exports (`coatx/badge`)
+
+| Export            | Description               |
+| ----------------- | ------------------------- |
+| `badge(options?)` | Badge pill recipe         |
+| `badgeStyles`     | Compiled StyleX style map |
+
+## Options
+
+| Option    | Type                                                                                         | Default     |
+| --------- | -------------------------------------------------------------------------------------------- | ----------- |
+| `variant` | `"default"`, `"secondary"`, `"destructive"`, `"outline"`, `"success"`, `"warning"`, `"info"` | `"default"` |

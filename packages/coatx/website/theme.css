@@ -1,0 +1,4 @@
+@import "coatx/styles.css";
+
+@source "./pages";
+@source "./src/components";

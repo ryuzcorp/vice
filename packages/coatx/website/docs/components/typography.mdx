@@ -1,0 +1,47 @@
+---
+title: Typography
+description: Opt-in prose and heading recipes with zero global element resets.
+---
+
+<Demo name="typography" />
+
+## Usage
+
+```tsx
+import {
+  blockquote,
+  h1,
+  h2,
+  h3,
+  h4,
+  inlineCode,
+  large,
+  lead,
+  list,
+  muted,
+  p,
+  small,
+} from "coatx/typography";
+
+export const Article = () => (
+  <article>
+    <h1 class={h1()}>Zero-reset typography</h1>
+    <p class={lead()}>Opt in element by element without global CSS resets.</p>
+    <p class={p()}>
+      Spread <code class={inlineCode()}>coatx/typography</code> recipes onto any heading, paragraph,
+      blockquote, or list.
+    </p>
+  </article>
+);
+```
+
+## Exports (`coatx/typography`)
+
+| Export                                 | Description                                          |
+| -------------------------------------- | ---------------------------------------------------- |
+| `h1`, `h2`, `h3`, `h4`                 | Balanced heading scale (`<h1>`–`<h4>`)               |
+| `p`, `lead`, `large`, `small`, `muted` | Body, lead, callout, caption, and muted text recipes |
+| `blockquote`                           | Bordered italic quotation                            |
+| `inlineCode`                           | Monospace inline code chip                           |
+| `list`                                 | Bulleted prose list                                  |
+| `typographyStyles`                     | Compiled StyleX style map                            |

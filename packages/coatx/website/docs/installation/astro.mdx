@@ -1,0 +1,73 @@
+---
+title: Astro
+description: Use coatx in Astro — pass class strings in .astro templates, hydrate islands for interactivity.
+---
+
+Astro templates accept `class` directly, so coatx recipe strings need no adapter. Use `.astro` files for static markup, and hydrate an island for anything interactive — any `@ui-sdk` framework package works inside islands, or Ilha via `@ilha/astro`.
+
+## 1. Install coatx with ui-sdk
+
+```bash
+bun add coatx @ui-sdk/react @ui-sdk/core
+```
+
+Pick the `@ui-sdk/<framework>` package that matches your island framework (`@ui-sdk/solid`, `@ui-sdk/vue`, `@ui-sdk/svelte` work the same way).
+
+## 2. Import the stylesheets
+
+Import the ui-sdk layer first so its hidden/popover rules sit below coatx, then the pre-compiled coatx stylesheet. Do **not** also import `@ui-sdk/core/web.css` — coatx replaces that default look:
+
+```astro
+---
+import "@ui-sdk/core/layer.css";
+import "coatx/styles.css";
+---
+```
+
+## 3. Put a recipe class on any element
+
+```astro
+---
+import "coatx/styles.css";
+import { button } from "coatx/button";
+import { theme } from "coatx/themes.stylex";
+---
+
+<div class={theme("dark")}>
+  <button type="button" class={button({ variant: "outline" })}>Save</button>
+</div>
+```
+
+## 4. Hydrate an interactive island
+
+Static markup cannot toggle a switch or open a dialog — put the ui-sdk parts in an island and hydrate it. This React island passes one recipe class per part via `className` (child parts carry the state attributes themselves):
+
+```tsx
+// src/islands/AirplaneMode.tsx
+import { Switch, SwitchThumb } from "@ui-sdk/react/switch";
+import { switchRoot, switchThumb } from "coatx/switch";
+
+export function AirplaneMode() {
+  return (
+    <label>
+      Airplane mode
+      <Switch className={switchRoot()}>
+        <SwitchThumb className={switchThumb()} />
+      </Switch>
+    </label>
+  );
+}
+```
+
+```astro
+---
+import { AirplaneMode } from "../islands/AirplaneMode";
+---
+
+<AirplaneMode client:load />
+```
+
+## Notes
+
+- For Ilha islands, register `@ilha/astro` and pass `class={recipe()}` to `@ilha/ui-sdk` parts — see [Ilha](/installation/ilha). React islands use `className={recipe()}`; Astro templates and plain HTML use `class={recipe()}`.
+- Stateful recipes take plain JS booleans (`switchRoot({ checked: true })`); interactive state itself lives in the ui-sdk parts and reaches CSS as `data-*` attributes — see [Headless UI & state](/headless-ui).

@@ -1,0 +1,49 @@
+---
+title: Scroll Area
+description: Scrollable viewport with custom vertical and horizontal scrollbar rails.
+---
+
+<Demo name="scroll-area" />
+
+## Usage
+
+```tsx
+import {
+  ScrollArea,
+  ScrollAreaScrollbar,
+  ScrollAreaThumb,
+  ScrollAreaViewport,
+} from "@ilha/ui-sdk/scroll-area";
+import {
+  scrollArea,
+  scrollAreaScrollbar,
+  scrollAreaThumb,
+  scrollAreaViewport,
+} from "coatx/scroll-area";
+
+export const LogPane = () => (
+  <ScrollArea class={scrollArea()} style="height:200px">
+    <ScrollAreaViewport class={scrollAreaViewport()}>...</ScrollAreaViewport>
+    <ScrollAreaScrollbar orientation="vertical" class={scrollAreaScrollbar()}>
+      <ScrollAreaThumb class={scrollAreaThumb()} />
+    </ScrollAreaScrollbar>
+  </ScrollArea>
+);
+```
+
+## Exports (`coatx/scroll-area`)
+
+| Export                          | Description                           |
+| ------------------------------- | ------------------------------------- |
+| `scrollArea(options?)`          | Root scroll container                 |
+| `scrollAreaViewport(options?)`  | Scrollable viewport                   |
+| `scrollAreaScrollbar(options?)` | Vertical or horizontal scrollbar rail |
+| `scrollAreaThumb(options?)`     | Draggable thumb handle                |
+| `scrollAreaCorner(options?)`    | Intersection corner                   |
+| `scrollAreaStyles`              | Compiled StyleX style map             |
+
+## Options
+
+| Option        | Type                                     | Default      |
+| ------------- | ---------------------------------------- | ------------ |
+| `orientation` | `"vertical"`, `"horizontal"` (scrollbar) | `"vertical"` |

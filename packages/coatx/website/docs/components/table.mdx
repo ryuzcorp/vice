@@ -1,0 +1,58 @@
+---
+title: Table
+description: Responsive semantic table with hoverable and selectable rows.
+---
+
+<Demo name="table" />
+
+## Usage
+
+```tsx
+import {
+  table,
+  tableBody,
+  tableCell,
+  tableContainer,
+  tableHead,
+  tableHeader,
+  tableRow,
+} from "coatx/table";
+
+export const SimpleTable = () => (
+  <div class={tableContainer()}>
+    <table class={table()}>
+      <thead class={tableHeader()}>
+        <tr class={tableRow()}>
+          <th class={tableHead()}>Name</th>
+        </tr>
+      </thead>
+      <tbody class={tableBody()}>
+        <tr class={tableRow({ selected: true })}>
+          <td class={tableCell()}>coatx</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+);
+```
+
+## Exports (`coatx/table`)
+
+| Export                     | Description                             |
+| -------------------------- | --------------------------------------- |
+| `tableContainer(options?)` | Horizontally scrollable wrapper         |
+| `table(options?)`          | Semantic `<table>`                      |
+| `tableHeader(options?)`    | `<thead>` section                       |
+| `tableBody(options?)`      | `<tbody>` section                       |
+| `tableFooter(options?)`    | `<tfoot>` summary section               |
+| `tableRow(options?)`       | `<tr>` row with optional selected state |
+| `tableHead(options?)`      | `<th>` column header                    |
+| `tableCell(options?)`      | `<td>` data cell                        |
+| `tableCaption(options?)`   | `<caption>` element                     |
+| `tableStyles`              | Compiled StyleX style map               |
+
+## Options
+
+| Option     | Type            | Default |
+| ---------- | --------------- | ------- |
+| `selected` | `boolean (row)` | `false` |

@@ -1,0 +1,72 @@
+---
+title: Collapsible
+description: Disclosure trigger, panel, and chevron recipes for @ilha/ui-sdk/collapsible and native details.
+---
+
+<Demo name="collapsible" />
+
+## Usage
+
+```tsx
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ilha/ui-sdk/collapsible";
+import { collapsible, collapsibleContent, collapsibleTrigger } from "coatx/collapsible";
+
+export const Details = () => (
+  <Collapsible defaultOpen={false} class={collapsible()}>
+    <CollapsibleTrigger class={(s) => collapsibleTrigger({ open: s.open })}>
+      Toggle details
+    </CollapsibleTrigger>
+    <CollapsiblePanel class={collapsibleContent()}>Expanded panel content</CollapsiblePanel>
+  </Collapsible>
+);
+```
+
+## Native details
+
+The same recipes work on a native `<details>` element with no state wiring. Put `collapsible()` on the `<details>` itself: a marker class on the root lets the panel hide while the details stay closed and show on `[open]`, and lets the chevron follow the ancestor state. Closed panels also hide behind `data-closed` / `data-state=closed` (ui-sdk `keepMounted`) and the `open` prop.
+
+```tsx
+import {
+  collapsible,
+  collapsibleChevron,
+  collapsibleContent,
+  collapsibleTrigger,
+} from "coatx/collapsible";
+
+export const Faq = () => (
+  <details class={collapsible()}>
+    <summary class={collapsibleTrigger()}>
+      How does the panel hide?
+      <span class={collapsibleChevron()}>
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </span>
+    </summary>
+    <div class={collapsibleContent()}>
+      The marker on the root scopes the closed rule to this disclosure, so no page-level CSS is
+      needed.
+    </div>
+  </details>
+);
+```
+
+## Exports (`coatx/collapsible`)
+
+| Export                         | Description                                    |
+| ------------------------------ | ---------------------------------------------- |
+| `collapsible(options?)`        | Root vertical stack container                  |
+| `collapsibleTrigger(options?)` | Disclosure trigger button (`open`, `disabled`) |
+| `collapsibleContent(options?)` | Expandable content container (`open`)          |
+| `collapsibleStyles`            | Compiled StyleX style map                      |
+| `collapsibleChevron(options?)` | Chevron icon slot inside the trigger (`open`)  |

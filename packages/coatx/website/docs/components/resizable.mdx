@@ -1,0 +1,45 @@
+---
+title: Resizable
+description: Horizontal and vertical split-panel recipes with draggable handles pairing with @ilha/ui-sdk/resizable.
+---
+
+<Demo name="resizable" />
+
+## Usage
+
+```tsx
+import { Resizable, ResizableHandle, ResizablePanel } from "@ilha/ui-sdk/resizable";
+import {
+  resizableHandle,
+  resizableHandleGrip,
+  resizablePanel,
+  resizablePanelGroup,
+} from "coatx/resizable";
+
+export const SplitWorkspace = () => (
+  <Resizable orientation="horizontal" class={resizablePanelGroup()}>
+    <ResizablePanel defaultSize={35} class={resizablePanel()}>
+      Sidebar
+    </ResizablePanel>
+    <ResizableHandle
+      aria-label="Resize panels"
+      class={(s) => resizableHandle({ dragging: s.dragging })}
+    >
+      <div class={resizableHandleGrip()} />
+    </ResizableHandle>
+    <ResizablePanel defaultSize={65} class={resizablePanel()}>
+      Main pane
+    </ResizablePanel>
+  </Resizable>
+);
+```
+
+## Exports (`coatx/resizable`)
+
+| Export                          | Description                                                  |
+| ------------------------------- | ------------------------------------------------------------ |
+| `resizablePanelGroup(options?)` | Flex panel group (`direction`: `"horizontal"`, `"vertical"`) |
+| `resizablePanel(options?)`      | Flexible split pane                                          |
+| `resizableHandle(options?)`     | Draggable separator (`direction`, `dragging`)                |
+| `resizableHandleGrip(options?)` | Centered grip pill (`direction`)                             |
+| `resizableStyles`               | Compiled StyleX style map                                    |

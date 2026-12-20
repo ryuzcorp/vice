@@ -1,0 +1,35 @@
+---
+title: Carousel
+description: Touch-friendly scroll-snap carousel recipes with navigation controls and indicator dots.
+---
+
+<Demo name="carousel" />
+
+## Usage
+
+```tsx
+import {
+  carousel,
+  carouselContent,
+  carouselDot,
+  carouselDots,
+  carouselItem,
+  carouselNext,
+  carouselPrevious,
+  carouselViewport,
+} from "coatx/carousel";
+```
+
+## Exports (`coatx/carousel`)
+
+| Export                       | Description                                                        |
+| ---------------------------- | ------------------------------------------------------------------ |
+| `carousel(options?)`         | Relative carousel region container                                 |
+| `carouselViewport(options?)` | Scroll-snap viewport (`orientation`: `"horizontal"`, `"vertical"`) |
+| `carouselContent(options?)`  | Flex track holding slides (`orientation`)                          |
+| `carouselItem(options?)`     | Individual snap-aligned slide (`orientation`)                      |
+| `carouselPrevious(options?)` | Floating previous-slide circular button                            |
+| `carouselNext(options?)`     | Floating next-slide circular button                                |
+| `carouselDots(options?)`     | Centered pagination dot row                                        |
+| `carouselDot(options?)`      | Pagination indicator (`active?: boolean`)                          |
+| `carouselStyles`             | Compiled StyleX style map                                          |

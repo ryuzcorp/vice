@@ -1,0 +1,36 @@
+---
+title: Alert
+description: Callout banner with semantic color variants.
+---
+
+<Demo name="alert" />
+
+## Usage
+
+```tsx
+import { alert, alertDescription, alertTitle } from "coatx/alert";
+
+export const Notice = () => (
+  <div role="alert" class={alert({ variant: "destructive" })}>
+    <p class={alertTitle()}>Error</p>
+    <p class={alertDescription()}>Could not save settings.</p>
+  </div>
+);
+```
+
+## Exports (`coatx/alert`)
+
+| Export                       | Description               |
+| ---------------------------- | ------------------------- |
+| `alert(options?)`            | Alert container recipe    |
+| `alertTitle(options?)`       | Alert heading slot        |
+| `alertDescription(options?)` | Alert copy slot           |
+| `alertStyles`                | Compiled StyleX style map |
+
+`alertTitle()` inherits the variant color; `alertDescription()` stays muted in every variant.
+
+## Options
+
+| Option    | Type                                                             | Default     |
+| --------- | ---------------------------------------------------------------- | ----------- |
+| `variant` | `"default"`, `"destructive"`, `"success"`, `"warning"`, `"info"` | `"default"` |

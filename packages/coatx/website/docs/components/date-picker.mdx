@@ -1,0 +1,74 @@
+---
+title: Date Picker
+description: Interactive date input and calendar popup powered by @ilha/ui-sdk/date-picker, coatx/calendar, and coatx/popover.
+---
+
+<Demo name="date-picker" />
+
+## Usage
+
+Pair `@ilha/ui-sdk/date-picker` and `@ilha/ui-sdk/calendar` with `coatx/input`, `coatx/button`, `coatx/popover`, and `coatx/calendar`:
+
+```tsx
+import {
+  CalendarDay,
+  CalendarGrid,
+  CalendarHeading,
+  CalendarNext,
+  CalendarPrevious,
+  CalendarWeekday,
+  CalendarWeekdays,
+  CalendarWeeks,
+  type CalendarGridCell,
+} from "@ilha/ui-sdk/calendar";
+import {
+  DatePicker,
+  DatePickerContent,
+  DatePickerInput,
+  DatePickerTrigger,
+} from "@ilha/ui-sdk/date-picker";
+import { button } from "coatx/button";
+import {
+  calendarDay,
+  calendarGrid,
+  calendarHeader,
+  calendarHeading,
+  calendarNavButton,
+  calendarWeekday,
+} from "coatx/calendar";
+import { input } from "coatx/input";
+import { popoverContent } from "coatx/popover";
+
+export const EventDatePicker = () => (
+  <DatePicker locale="en-US" defaultValue="2026-12-15">
+    <DatePickerInput aria-label="Event date" class={input({ size: "sm" })} />
+    <DatePickerTrigger class={button({ size: "iconSm", variant: "outline" })}>📅</DatePickerTrigger>
+    <DatePickerContent class={popoverContent()}>
+      <div class={calendarHeader()}>
+        <CalendarPrevious class={calendarNavButton()}>‹</CalendarPrevious>
+        <CalendarHeading class={calendarHeading()} />
+        <CalendarNext class={calendarNavButton()}>›</CalendarNext>
+      </div>
+      <CalendarGrid class={calendarGrid()}>
+        <CalendarWeekdays>
+          {(i: number) => <CalendarWeekday index={i} class={calendarWeekday()} />}
+        </CalendarWeekdays>
+        <CalendarWeeks>
+          {(cell: CalendarGridCell) => (
+            <CalendarDay
+              value={cell.date}
+              class={(s) => calendarDay({ outside: s.outside, selected: s.selected })}
+            />
+          )}
+        </CalendarWeeks>
+      </CalendarGrid>
+    </DatePickerContent>
+  </DatePicker>
+);
+```
+
+## Related modules
+
+- [Calendar](/components/calendar) — month grid, day states, and range highlights
+- [Popover](/components/popover) — floating anchor surface
+- [Input](/components/input) & [Button](/components/button) — date field & trigger styling

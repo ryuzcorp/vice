@@ -1,0 +1,36 @@
+---
+title: Introduction
+description: Framework-neutral shadcn/ui styling ported to StyleX — pre-compiled atomic CSS, zero-compiler recipes, and composable StyleX tokens.
+---
+
+**coatx** brings shadcn/ui's Tailwind v4 `oklch` design language (inspired by [Basecoat](https://github.com/hunvreus/basecoat)) to [StyleX](https://stylexjs.com/). Every recipe returns a class string via `stylex.attrs(...)`, with zero dependency on React, Ilha, or any UI runtime.
+
+**coatx is not a component library with its own behaviour — it styles your elements, or any headless library you pair it with.**
+
+<Demo name="hero" />
+
+## Framework-neutral
+
+Recipes return class strings everywhere — `className={recipe()}` in React, `class={recipe()}` in Ilha, Astro, Solid, Preact, and Svelte, `:class` in Vue, `[class]` in Angular, `class="…"` in plain HTML. No adapters.
+
+## Headless-ready
+
+Stateful styles respond to native pseudo-classes and `data-*` / ARIA attributes, so the matching [`@ui-sdk/*`](https://ui-sdk.dev) headless package works with zero state wiring — spread a static coatx recipe on each part and the CSS follows the part's attributes. See [Headless UI](/headless-ui).
+
+## Dual-mode StyleX
+
+Works with **zero StyleX bundler plugin** (`import "coatx/styles.css"` + recipes) _and_ composes natively in **StyleX-compiled apps** (`stylex.createTheme(colors, ...)` + `stylex.attrs(buttonStyles.base, custom)`). See [StyleX](/stylex).
+
+## Beautiful defaults
+
+Every component reads scoped semantic `oklch` variables — hover states, focus rings, and subtle fills derive from those variables via `color-mix(in oklab, ...)`, so the default theme looks right before you customize anything. See [Theming](/theming).
+
+## Zero global reset
+
+Scoped semantic `oklch` variables and atomic utility classes only — no global CSS reset — so `coatx` coexists safely alongside existing stylesheets like daisyUI or Tailwind. All 51 shadcn/ui component modules share deduplicated StyleX rules totaling **38.6 kB** uncompressed CSS.
+
+## Next steps
+
+- Follow [Installation](/installation) to wire up zero-compiler or StyleX mode.
+- Customize light, dark, and brand accent tokens in [Theming](/theming).
+- Browse all component docs in [Components](/components), or explore the full 151-tile interactive [Sink](/sink).

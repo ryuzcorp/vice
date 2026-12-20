@@ -1,0 +1,40 @@
+---
+title: Input OTP
+description: Accessible one-time passcode slot recipes pairing with @ilha/ui-sdk/otp-input.
+---
+
+<Demo name="input-otp" />
+
+## Usage
+
+```tsx
+import { OTPInput, OTPInputGroup, OTPInputSeparator, OTPInputSlot } from "@ilha/ui-sdk/otp-input";
+import { inputOtp, inputOtpGroup, inputOtpSeparator, inputOtpSlot } from "coatx/input-otp";
+
+export const VerifyCode = () => (
+  <OTPInput maxLength={6} aria-label="Verification code" class={inputOtp()}>
+    <OTPInputGroup class={inputOtpGroup()}>
+      <OTPInputSlot index={0} class={(s) => inputOtpSlot({ active: s.active })} />
+      <OTPInputSlot index={1} class={(s) => inputOtpSlot({ active: s.active })} />
+      <OTPInputSlot index={2} class={(s) => inputOtpSlot({ active: s.active })} />
+    </OTPInputGroup>
+    <OTPInputSeparator class={inputOtpSeparator()}>-</OTPInputSeparator>
+    <OTPInputGroup class={inputOtpGroup()}>
+      <OTPInputSlot index={3} class={(s) => inputOtpSlot({ active: s.active })} />
+      <OTPInputSlot index={4} class={(s) => inputOtpSlot({ active: s.active })} />
+      <OTPInputSlot index={5} class={(s) => inputOtpSlot({ active: s.active })} />
+    </OTPInputGroup>
+  </OTPInput>
+);
+```
+
+## Exports (`coatx/input-otp`)
+
+| Export                        | Description                                           |
+| ----------------------------- | ----------------------------------------------------- |
+| `inputOtp(options?)`          | Root OTP input wrapper                                |
+| `inputOtpGroup(options?)`     | Connected group of character slots                    |
+| `inputOtpSlot(options?)`      | Individual slot box (`active`, `invalid`, `disabled`) |
+| `inputOtpSeparator(options?)` | Visual divider between slot groups                    |
+| `inputOtpCaret(options?)`     | Reduced-motion-aware blinking caret bar               |
+| `inputOtpStyles`              | Compiled StyleX style map                             |

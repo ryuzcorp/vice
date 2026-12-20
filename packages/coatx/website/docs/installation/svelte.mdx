@@ -1,0 +1,84 @@
+---
+title: Svelte
+description: Pair coatx with @ui-sdk/svelte — pass class strings as props, no adapter needed.
+---
+
+Pair coatx with [`@ui-sdk/svelte`](https://ui-sdk.dev/docs/svelte) — it renders the headless behaviors, coatx styles the parts. Every coatx recipe returns a class string, so Svelte needs no adapter — pass the result as the `class` prop.
+
+## 1. Install coatx with ui-sdk
+
+```bash
+bun add coatx @ui-sdk/svelte @ui-sdk/core
+```
+
+## 2. Import the stylesheets
+
+Import the ui-sdk layer first so its hidden/popover rules sit below coatx, then the pre-compiled coatx stylesheet. Do **not** also import `@ui-sdk/core/web.css` — coatx replaces that default look:
+
+```ts
+import "@ui-sdk/core/layer.css";
+import "coatx/styles.css";
+```
+
+## 3. Style a Switch
+
+Pass one recipe per part via `class`. Child parts (like `SwitchThumb`) carry the state attributes themselves, so style them directly:
+
+```svelte
+<script lang="ts">
+  import { Switch, SwitchThumb } from "@ui-sdk/svelte/switch";
+  import { switchRoot, switchThumb } from "coatx/switch";
+</script>
+
+<label>
+  Airplane mode
+  <Switch class={switchRoot()}>
+    <SwitchThumb class={switchThumb()} />
+  </Switch>
+</label>
+```
+
+## 4. Style a Dialog
+
+The trigger is a plain button, so style it with the button recipe:
+
+```svelte
+<script lang="ts">
+  import {
+    Dialog,
+    DialogBackdrop,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogTitle,
+    DialogTrigger,
+  } from "@ui-sdk/svelte/dialog";
+  import { button } from "coatx/button";
+  import {
+    dialogBackdrop,
+    dialogClose,
+    dialogContent,
+    dialogDescription,
+    dialogTitle,
+  } from "coatx/dialog";
+</script>
+
+<Dialog>
+  <DialogTrigger class={button()}>Share</DialogTrigger>
+  <DialogBackdrop class={dialogBackdrop()} />
+  <DialogContent class={dialogContent()}>
+    <DialogTitle class={dialogTitle()}>Share link</DialogTitle>
+    <DialogDescription class={dialogDescription()}>
+      Anyone with this link can view.
+    </DialogDescription>
+    <DialogClose class={dialogClose()}>Done</DialogClose>
+  </DialogContent>
+</Dialog>
+```
+
+Open/closed visuals follow `data-open` / `data-closed` automatically — no extra wiring.
+
+## Notes
+
+- Stateful recipes take plain JS booleans (`switchRoot({ checked: true })`), which compose with runes or local state for fully controlled parts.
+- All ui-sdk state (checked, open, highlighted, selected, pressed, disabled, invalid, …) arrives as `data-*` attributes — see [Headless UI & state](/headless-ui) for the full selector list.

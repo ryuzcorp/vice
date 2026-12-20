@@ -1,0 +1,88 @@
+---
+title: Vue
+description: Pair coatx with @ui-sdk/vue — bind class strings with :class, no adapter needed.
+---
+
+Pair coatx with [`@ui-sdk/vue`](https://ui-sdk.dev/docs/vue) — it renders the headless behaviors, coatx styles the parts. Every coatx recipe returns a class string, so Vue needs no adapter — bind the result with `:class`.
+
+## 1. Install coatx with ui-sdk
+
+```bash
+bun add coatx @ui-sdk/vue @ui-sdk/core
+```
+
+## 2. Import the stylesheets
+
+Import the ui-sdk layer first so its hidden/popover rules sit below coatx, then the pre-compiled coatx stylesheet. Do **not** also import `@ui-sdk/core/web.css` — coatx replaces that default look:
+
+```ts
+import "@ui-sdk/core/layer.css";
+import "coatx/styles.css";
+```
+
+## 3. Style a Switch
+
+Bind one recipe per part with `:class`. Child parts (like `SwitchThumb`) carry the state attributes themselves, so style them directly:
+
+```vue
+<script setup lang="ts">
+import { Switch, SwitchThumb } from "@ui-sdk/vue/switch";
+import { switchRoot, switchThumb } from "coatx/switch";
+</script>
+
+<template>
+  <label>
+    Airplane mode
+    <Switch :class="switchRoot()">
+      <SwitchThumb :class="switchThumb()" />
+    </Switch>
+  </label>
+</template>
+```
+
+## 4. Style a Dialog
+
+The trigger is a plain button, so style it with the button recipe:
+
+```vue
+<script setup lang="ts">
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@ui-sdk/vue/dialog";
+import { button } from "coatx/button";
+import {
+  dialogBackdrop,
+  dialogClose,
+  dialogContent,
+  dialogDescription,
+  dialogTitle,
+} from "coatx/dialog";
+</script>
+
+<template>
+  <Dialog>
+    <DialogTrigger :class="button()">Share</DialogTrigger>
+    <DialogBackdrop :class="dialogBackdrop()" />
+    <DialogContent :class="dialogContent()">
+      <DialogTitle :class="dialogTitle()">Share link</DialogTitle>
+      <DialogDescription :class="dialogDescription()">
+        Anyone with this link can view.
+      </DialogDescription>
+      <DialogClose :class="dialogClose()">Done</DialogClose>
+    </DialogContent>
+  </Dialog>
+</template>
+```
+
+Open/closed visuals follow `data-open` / `data-closed` automatically — no extra wiring.
+
+## Notes
+
+- Vue's `class` / `style` bindings are not functions of part state — style state with the `data-*` attributes instead (see [Headless UI & state](/headless-ui)), or read `state` in a `#render` slot. Stateful recipes also take plain JS booleans (`switchRoot({ checked: true })`) — pass refs or computed values straight into the recipe call.
+- Extra classes merge via the recipe's `class` option (`button({ class: "mine" })`); your listeners run first and `event.preventDefault()` skips the built-in behavior.

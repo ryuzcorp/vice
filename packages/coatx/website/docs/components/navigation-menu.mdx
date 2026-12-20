@@ -1,0 +1,33 @@
+---
+title: Navigation Menu
+description: Horizontal site navigation menu recipes with animated dropdown panels and active links.
+---
+
+<Demo name="navigation-menu" />
+
+## Usage
+
+```tsx
+import {
+  navigationMenu,
+  navigationMenuContent,
+  navigationMenuItem,
+  navigationMenuLink,
+  navigationMenuList,
+  navigationMenuTrigger,
+} from "coatx/navigation-menu";
+```
+
+## Exports (`coatx/navigation-menu`)
+
+| Export                              | Description                                        |
+| ----------------------------------- | -------------------------------------------------- |
+| `navigationMenu(options?)`          | Root `<nav>` wrapper                               |
+| `navigationMenuList(options?)`      | Horizontal `<ul>` trigger list                     |
+| `navigationMenuItem(options?)`      | Relative `<li>` wrapper                            |
+| `navigationMenuTrigger(options?)`   | Top-level menu trigger button (`open`, `disabled`) |
+| `navigationMenuContent(options?)`   | Origin-aware dropdown panel                        |
+| `navigationMenuLink(options?)`      | Link slot (`active?: boolean`)                     |
+| `navigationMenuViewport(options?)`  | Shared dropdown viewport surface                   |
+| `navigationMenuIndicator(options?)` | Active trigger indicator                           |
+| `navigationMenuStyles`              | Compiled StyleX style map                          |

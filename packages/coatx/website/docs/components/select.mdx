@@ -1,0 +1,60 @@
+---
+title: Select
+description: Trigger button, floating listbox content, option items, groups, labels, and separators.
+---
+
+<Demo name="select" />
+
+## Usage
+
+```tsx
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectList,
+  SelectTrigger,
+  SelectValue,
+} from "@ilha/ui-sdk/select";
+import { selectContent, selectItem, selectTrigger, selectValue } from "coatx/select";
+
+export const ThemeSelect = () => (
+  <Select defaultValue="vega">
+    <SelectTrigger aria-label="Theme" class={selectTrigger()}>
+      <SelectValue class={selectValue()} />
+    </SelectTrigger>
+    <SelectContent class={selectContent()}>
+      <SelectList>
+        <SelectItem
+          value="vega"
+          class={(s) => selectItem({ highlighted: s.highlighted, selected: s.selected }).class}
+        >
+          Neutral / Vega
+        </SelectItem>
+      </SelectList>
+    </SelectContent>
+  </Select>
+);
+```
+
+## Exports (`coatx/select`)
+
+| Export                      | Description                        |
+| --------------------------- | ---------------------------------- |
+| `selectTrigger(options?)`   | Trigger button recipe              |
+| `selectValue(options?)`     | Selected label or placeholder slot |
+| `selectContent(options?)`   | Popup listbox surface              |
+| `selectItem(options?)`      | Selectable option row              |
+| `selectGroup(options?)`     | Option group container             |
+| `selectLabel(options?)`     | Group heading label                |
+| `selectSeparator(options?)` | Divider between option groups      |
+| `selectStyles`              | Compiled StyleX style map          |
+
+## Options
+
+| Option        | Type                          | Default     |
+| ------------- | ----------------------------- | ----------- |
+| `size`        | `"default"`, `"sm"` (trigger) | `"default"` |
+| `highlighted` | `boolean` (item)              | `false`     |
+| `selected`    | `boolean` (item)              | `false`     |
+| `disabled`    | `boolean`                     | `false`     |

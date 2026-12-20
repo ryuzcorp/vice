@@ -1,0 +1,95 @@
+---
+title: Plain HTML
+description: Style native elements with zero JavaScript, or pair with @ui-sdk/web custom elements.
+---
+
+coatx CSS matches native pseudo-classes and ARIA attributes, so plain HTML elements pick up component styling with no framework and no JS props. For headless behaviors (switches, dialogs, selects) without a build step, pair with [`@ui-sdk/web`](https://ui-sdk.dev/docs/web-components) custom elements — see [Web Components](/installation/web-components).
+
+## 1. Install coatx
+
+```bash
+bun add coatx
+```
+
+## 2. Import the stylesheet
+
+Add the stylesheet first so your own CSS wins ties, then apply recipe classes at render time:
+
+```html
+<link rel="stylesheet" href="coatx/styles.css" />
+<!-- When combining with Tailwind or your own stylesheet, the coatx <link> goes first. -->
+```
+
+```js
+import { checkbox } from "coatx/checkbox";
+
+// Assign once at render time; the browser handles state changes.
+input.className = checkbox();
+```
+
+## 3. Use native elements
+
+Checking, unchecking, or disabling the input updates the visuals automatically — no re-render needed.
+
+## Native checkbox & radio
+
+The `checkbox` recipe styles `:checked`, `:indeterminate`, and `:disabled` natively:
+
+```html
+<label>
+  <input type="checkbox" class="..." />
+  Accept the terms
+</label>
+```
+
+## Native disclosure with details
+
+Accordion and collapsible styles respond to the `[open]` attribute, so `<details>` works out of the box:
+
+```html
+<details>
+  <summary>Shipping options</summary>
+  <p>Free standard shipping over $50.</p>
+</details>
+```
+
+Set `accordionItem()` / `collapsible()` as the `<details>` element's class and the open-state styles follow the native toggle.
+
+## Native dialog
+
+Dialog content styles respond to `[open]`, matching the native `<dialog>` element:
+
+```html
+<dialog id="confirm">
+  <h2>Discard changes?</h2>
+  <form method="dialog">
+    <button value="cancel">Cancel</button>
+    <button value="confirm">Discard</button>
+  </form>
+</dialog>
+
+<script>
+  document.getElementById("confirm").showModal();
+</script>
+```
+
+## Invalid fields with aria-invalid
+
+Inputs, textareas, selects, and checkboxes style `:user-invalid` and `[aria-invalid="true"]`:
+
+```html
+<label for="email">Email</label> <input id="email" type="email" required aria-invalid="true" />
+```
+
+Mark the field `aria-invalid="true"` from server-rendered validation errors (or let the browser apply `:user-invalid` after interaction) and the error ring appears — no JS state required.
+
+## No-build headless components
+
+Without a bundler, load the ui-sdk custom elements and the coatx stylesheet from a CDN, then apply recipe classes through an import map — full setup in [Web Components](/installation/web-components#5-without-a-build-step):
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/coatx@0.1.0-beta.3/dist/styles.css" />
+<script type="module" src="https://ui-sdk.dev/web@0.js"></script>
+```
+
+See [Headless UI & state](/headless-ui) for the full list of selectors coatx matches.

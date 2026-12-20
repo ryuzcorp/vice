@@ -1,0 +1,99 @@
+---
+title: Theming
+description: Scoped light and dark themes plus runtime oklch brand accent overrides.
+---
+
+Every `coatx` component reads semantic `oklch` tokens from `coatx/tokens.stylex`. Hover states, focus rings, and subtle fills derive from those variables via `color-mix(in oklab, ...)`, so overriding `primary` and `ring` updates interactive states automatically.
+
+<Demo name="theming" />
+
+## Scoped light & dark themes
+
+Call `theme(mode)` for the scoping class and set token overrides with `themeVars()` (frameworks whose `style` takes an object: React, Preact, Solid, Vue) or `themeStyle()` (frameworks whose `style` takes a string: Svelte, Astro, HTML, Angular). You can even nest a dark card inside a light page (or vice versa):
+
+```tsx
+import { theme, themeVars } from "coatx/themes.stylex";
+
+export function BrandPanel() {
+  return (
+    <section
+      className={theme("dark")}
+      style={themeVars({
+        colors: {
+          primary: "oklch(0.62 0.21 255)",
+          primaryForeground: "oklch(0.985 0 0)",
+          ring: "oklch(0.62 0.21 255)",
+        },
+      })}
+    >
+      {/* Every coatx recipe inside inherits this scoped theme */}
+    </section>
+  );
+}
+```
+
+Svelte, Astro, HTML, and Angular take the same overrides as a string via `themeStyle()`:
+
+```svelte
+<script lang="ts">
+  import { theme, themeStyle } from "coatx/themes.stylex";
+
+  const overrides = themeStyle({
+    colors: { primary: "oklch(0.62 0.21 255)" },
+  });
+</script>
+
+<section class={theme("dark")} style={overrides}>
+  <!-- Every coatx recipe inside inherits this scoped theme -->
+</section>
+```
+
+For switching between modes at runtime — toggling, persisting, and following the OS — see [Dark Mode](/dark-mode).
+
+## Override groups
+
+`themeVars(overrides)` / `themeStyle(overrides)` accept grouped overrides — one group per token family:
+
+```ts
+themeVars({
+  colors: { primary: "oklch(0.62 0.21 255)" }, // semantic palette + chart1–chart5
+  radii: { lg: "0.75rem" }, // xs, sm, md, lg, xl, full
+  radius: "0.625rem", // shadcn-style base: derives xs–xl unless radii is explicit
+  fonts: { sans: "Inter, sans-serif" }, // sans, mono
+  shadows: { md: "0 4px 12px rgb(0 0 0 / 0.15)" }, // xs, sm, md, lg
+  motion: { easeOut: "cubic-bezier(0.22, 1, 0.36, 1)" }, // easeOut, easeInOut, easeDrawer
+});
+```
+
+`radius` mirrors shadcn's `--radius`: `lg` equals the value, and `xs` / `sm` / `md` / `xl` derive from it (`calc(r - 6px)`, `calc(r - 4px)`, `calc(r - 2px)`, `calc(r + 4px)`). Explicit `radii` entries win over the derived values.
+
+`theme()` takes an optional second argument merging extra classes, exactly like recipe options:
+
+```ts
+theme("dark", { class: "my-panel" });
+```
+
+## Token overrides helper
+
+If you only want the token overrides without switching light/dark mode, call `themeVars(overrides)` for the custom-property object or `themeStyle(overrides)` for the inline style string:
+
+```ts
+import { themeStyle } from "coatx/themes.stylex";
+
+const style = themeStyle({
+  colors: {
+    primary: "oklch(0.55 0.22 258)",
+    ring: "oklch(0.62 0.2 258)",
+  },
+});
+```
+
+## Available token groups
+
+| Export    | Tokens                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `colors`  | `background`, `foreground`, `card`, `cardForeground`, `popover`, `popoverForeground`, `primary`, `primaryForeground`, `secondary`, `secondaryForeground`, `muted`, `mutedForeground`, `accent`, `accentForeground`, `destructive`, `destructiveForeground`, `success`, `successForeground`, `warning`, `warningForeground`, `info`, `infoForeground`, `border`, `input`, `inputBackground`, `ring`, `chart1`, `chart2`, `chart3`, `chart4`, `chart5` |
+| `radii`   | `xs`, `sm`, `md`, `lg`, `xl`, `full`                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `fonts`   | `sans`, `mono`                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `shadows` | `xs`, `sm`, `md`, `lg`                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `motion`  | `easeOut`, `easeInOut`, `easeDrawer`                                                                                                                                                                                                                                                                                                                                                                                                                 |

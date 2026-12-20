@@ -1,0 +1,36 @@
+---
+title: Label
+description: Form control label with disabled and invalid state styling.
+---
+
+<Demo name="label" />
+
+## Usage
+
+```tsx
+import { label } from "coatx/label";
+import { input } from "coatx/input";
+
+export const NameField = () => (
+  <>
+    <label for="name" class={label()}>
+      Name
+    </label>
+    <input id="name" class={input()} />
+  </>
+);
+```
+
+## Exports (`coatx/label`)
+
+| Export            | Description               |
+| ----------------- | ------------------------- |
+| `label(options?)` | Label recipe              |
+| `labelStyles`     | Compiled StyleX style map |
+
+## Options
+
+| Option     | Type      | Default |
+| ---------- | --------- | ------- |
+| `disabled` | `boolean` | `false` |
+| `invalid`  | `boolean` | `false` |

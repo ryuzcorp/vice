@@ -1,0 +1,58 @@
+---
+title: Accordion
+description: Expandable disclosure stack covering both Accordion and Collapsible patterns.
+---
+
+<Demo name="accordion" />
+
+## Usage
+
+```tsx
+import {
+  Accordion,
+  AccordionHeader,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
+} from "@ilha/ui-sdk/accordion";
+import {
+  accordion,
+  accordionContent,
+  accordionHeader,
+  accordionItem,
+  accordionTrigger,
+} from "coatx/accordion";
+
+export const Faq = () => (
+  <Accordion defaultValue={["a"]} class={accordion()}>
+    <AccordionItem value="a" class={accordionItem()}>
+      <AccordionHeader class={accordionHeader()}>
+        <AccordionTrigger class={(s) => accordionTrigger({ open: s.open })}>
+          Zero CSS reset?
+        </AccordionTrigger>
+      </AccordionHeader>
+      <AccordionPanel class={accordionContent()}>
+        Yes — every rule is atomic and scoped.
+      </AccordionPanel>
+    </AccordionItem>
+  </Accordion>
+);
+```
+
+## Exports (`coatx/accordion`)
+
+| Export                       | Description               |
+| ---------------------------- | ------------------------- |
+| `accordion(options?)`        | Root stack container      |
+| `accordionItem(options?)`    | Bordered item wrapper     |
+| `accordionHeader(options?)`  | Heading wrapper           |
+| `accordionTrigger(options?)` | Expand/collapse button    |
+| `accordionContent(options?)` | Collapsible panel body    |
+| `accordionStyles`            | Compiled StyleX style map |
+
+## Options
+
+| Option     | Type                          | Default        |
+| ---------- | ----------------------------- | -------------- |
+| `open`     | `boolean (trigger & content)` | `false / true` |
+| `disabled` | `boolean (trigger)`           | `false`        |

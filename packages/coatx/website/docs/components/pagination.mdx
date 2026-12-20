@@ -1,0 +1,47 @@
+---
+title: Pagination
+description: Page navigation bar with active page styling and ellipsis slot.
+---
+
+<Demo name="pagination" />
+
+## Usage
+
+```tsx
+import {
+  Pagination,
+  PaginationItem,
+  PaginationLink,
+  PaginationList,
+} from "@ilha/ui-sdk/pagination";
+import { pagination, paginationContent, paginationItem, paginationLink } from "coatx/pagination";
+
+export const Pages = () => (
+  <Pagination aria-label="Pages" pageCount={5} defaultPage={1} class={pagination()}>
+    <PaginationList class={paginationContent()}>
+      <PaginationItem class={paginationItem()}>
+        <PaginationLink page={1} class={(s) => paginationLink({ active: s.current })} />
+      </PaginationItem>
+    </PaginationList>
+  </Pagination>
+);
+```
+
+## Exports (`coatx/pagination`)
+
+| Export                         | Description               |
+| ------------------------------ | ------------------------- |
+| `pagination(options?)`         | Root `<nav>` landmark     |
+| `paginationContent(options?)`  | Horizontal `<ul>` list    |
+| `paginationItem(options?)`     | `<li>` slot               |
+| `paginationLink(options?)`     | Page link or step button  |
+| `paginationEllipsis(options?)` | Gap ellipsis slot         |
+| `paginationStyles`             | Compiled StyleX style map |
+
+## Options
+
+| Option     | Type                         | Default  |
+| ---------- | ---------------------------- | -------- |
+| `active`   | `boolean` (link)             | `false`  |
+| `size`     | `"icon"`, `"default"` (link) | `"icon"` |
+| `disabled` | `boolean` (link)             | `false`  |

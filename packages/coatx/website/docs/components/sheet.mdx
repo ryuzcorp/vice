@@ -1,0 +1,66 @@
+---
+title: Sheet
+description: Edge-anchored modal sheet panel supporting top, right, bottom, and left sides.
+---
+
+<Demo name="sheet" />
+
+## Usage
+
+```tsx
+import {
+  Drawer,
+  DrawerBackdrop,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@ilha/ui-sdk/drawer";
+import { button } from "coatx/button";
+import {
+  sheetBackdrop,
+  sheetClose,
+  sheetContent,
+  sheetDescription,
+  sheetHeader,
+  sheetTitle,
+} from "coatx/sheet";
+
+export const SideSheet = () => (
+  <Drawer side="right">
+    <DrawerTrigger class={button({ variant: "outline" })}>Open sheet</DrawerTrigger>
+    <DrawerBackdrop class={sheetBackdrop()} />
+    <DrawerContent class={sheetContent({ side: "right" })}>
+      <div class={sheetHeader()}>
+        <DrawerTitle class={sheetTitle()}>Inspector</DrawerTitle>
+        <DrawerDescription class={sheetDescription()}>
+          Press Escape or click outside to close.
+        </DrawerDescription>
+      </div>
+      <DrawerClose aria-label="Close" class={sheetClose()}>
+        ×
+      </DrawerClose>
+    </DrawerContent>
+  </Drawer>
+);
+```
+
+## Exports (`coatx/sheet`)
+
+| Export                       | Description                |
+| ---------------------------- | -------------------------- |
+| `sheetBackdrop(options?)`    | Dimmed backdrop            |
+| `sheetContent(options?)`     | Edge-anchored drawer panel |
+| `sheetHeader(options?)`      | Header stack               |
+| `sheetFooter(options?)`      | Bottom-pinned footer       |
+| `sheetTitle(options?)`       | Heading slot               |
+| `sheetDescription(options?)` | Description copy slot      |
+| `sheetClose(options?)`       | Dismiss button             |
+| `sheetStyles`                | Compiled StyleX style map  |
+
+## Options
+
+| Option | Type                                               | Default   |
+| ------ | -------------------------------------------------- | --------- |
+| `side` | `"top"`, `"right"`, `"bottom"`, `"left"` (content) | `"right"` |

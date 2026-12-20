@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  release:
+    name: Build, verify & publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build & test
+        run: bun run test
+
+      - name: Consumer matrix (tarball + 8 frameworks)
+        run: bun run test:consumers
+
+      - name: Check tag matches package version
+        run: test "$(node -p '"v"+require("./package.json").version')" = "${GITHUB_REF_NAME}" || (echo "tag ${GITHUB_REF_NAME} does not match package.json version" && exit 1)
+
+      # Versions published by hand (e.g. the first beta, before NPM_TOKEN existed) are verified above and not republished.
+      - name: Publish to npm
+        run: |
+          VERSION="$(node -p 'require("./package.json").version')"
+          if npm view "coatx@${VERSION}" version >/dev/null 2>&1; then echo "coatx@${VERSION} already on npm; skipping publish"; exit 0; fi
+          if [[ "${GITHUB_REF_NAME}" == *"-"* ]]; then TAG=beta; else TAG=latest; fi
+          npm publish --provenance --access public --tag "$TAG"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

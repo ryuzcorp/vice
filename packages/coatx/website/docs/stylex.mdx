@@ -1,0 +1,100 @@
+---
+title: StyleX
+description: Compose coatx tokens and style maps in Vite and Next.js apps with @stylexjs/babel-plugin.
+---
+
+Apps that already compile StyleX can skip the pre-compiled stylesheet and compose coatx tokens and style maps directly. Import tokens from `coatx/tokens.stylex` — the `.stylex` extension is required, because the Babel plugin only resolves token files ending in `.stylex`:
+
+```ts
+import * as stylex from "@stylexjs/stylex";
+import { buttonStyles } from "coatx/button";
+import { colors } from "coatx/tokens.stylex";
+
+export const brandTheme = stylex.createTheme(colors, {
+  primary: "oklch(0.62 0.21 255)",
+  ring: "oklch(0.62 0.21 255)",
+});
+
+const custom = stylex.create({
+  square: { borderRadius: 0 },
+});
+
+export const squarePrimaryButton = () =>
+  stylex.attrs(buttonStyles.base, buttonStyles.variantDefault, custom.square);
+```
+
+## Vite
+
+Add the StyleX Babel plugin to your Vite config:
+
+```ts
+import stylex from "@stylexjs/babel-plugin";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [/* your framework plugin, with babel config pointing at @stylexjs/babel-plugin */],
+});
+```
+
+The standard setup is `vite-plugin-babel` (or your framework's Babel integration) configured with `@stylexjs/babel-plugin`. See the [StyleX Vite docs](https://stylexjs.com/docs/api/babel-plugin/) for the current plugin options.
+
+## Next.js
+
+Configure the StyleX Next.js plugin, which wraps the Babel plugin for the App Router:
+
+```js
+// next.config.js
+const stylex = require("@stylexjs/nextjs-plugin");
+
+module.exports = stylex({})({
+  // your Next.js config
+});
+```
+
+See the [StyleX Next.js guide](https://stylexjs.com/docs/api/nextjs-plugin/) for version-specific setup.
+
+## Layered output
+
+coatx's pre-compiled `styles.css` is plain StyleX `useLayers: true` output in `@layer priority1` … `priority7`. StyleX numbers those layers by the priority groups present in **each compile**, so your app's own `priority1` is not coatx's `priority1`: an app without coatx's level-one group shifts every name by one, and coatx longhands start beating your layout. Never let the two sets share names. Nest coatx in one named layer declared before anything else:
+
+```css
+@layer coatx;
+@import "coatx/styles.css" layer(coatx);
+```
+
+Compile your app with `useLayers: true` (`useCSSLayers: true` in `@stylexjs/unplugin`). Its top-level `priority*` layers come after `coatx`, so every app rule beats every coatx rule on the same element, shorthands included — the same result as `stylex.props(coatxStyles, appStyles)`. Within each stylesheet StyleX's own ordering still holds. Put the `@layer coatx;` statement in the first stylesheet the page loads (or an inline `<style>` at the top of `<head>`): a layer's position is fixed by its first declaration.
+
+Without a compiler, compose the same style maps with `cx()` from `coatx` — it returns a class string, so the result works as any framework's class attribute:
+
+```ts
+import { buttonStyles } from "coatx/button";
+import { cx } from "coatx";
+
+const primaryClass = cx([buttonStyles.base, buttonStyles.variantDefault]);
+```
+
+Every recipe is itself a thin wrapper around `cx()` with its option-to-style mapping, so hand-rolled `cx()` calls compose identically.
+
+Alongside Tailwind v4 the same rule holds; declare `coatx` between preflight and utilities, and your StyleX output follows after:
+
+```css
+@layer theme, base, coatx, components, utilities;
+@import "tailwindcss";
+@import "coatx/styles.css" layer(coatx);
+```
+
+Plain unlayered app CSS always beats coatx.
+
+## Theming in compiler mode
+
+`stylex.createTheme(colors, {...})` produces the same `--x...` custom properties as the pre-compiled themes. Scope the returned class to any container, exactly like `theme()`:
+
+```tsx
+import { brandTheme } from "./brand-theme.css";
+
+export function BrandPanel({ children }) {
+  return <section {...stylex.props(brandTheme)}>{children}</section>;
+}
+```
+
+For the full token group reference, see [Theming](/theming).

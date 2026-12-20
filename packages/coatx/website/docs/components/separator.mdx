@@ -1,0 +1,27 @@
+---
+title: Separator
+description: Hairline horizontal or vertical divider.
+---
+
+<Demo name="separator" />
+
+## Usage
+
+```tsx
+import { separator } from "coatx/separator";
+
+export const Divider = () => <div role="separator" class={separator()} />;
+```
+
+## Exports (`coatx/separator`)
+
+| Export                | Description               |
+| --------------------- | ------------------------- |
+| `separator(options?)` | Divider line recipe       |
+| `separatorStyles`     | Compiled StyleX style map |
+
+## Options
+
+| Option        | Type                         | Default        |
+| ------------- | ---------------------------- | -------------- |
+| `orientation` | `"horizontal"`, `"vertical"` | `"horizontal"` |

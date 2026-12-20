@@ -1,0 +1,114 @@
+---
+title: Ilha
+description: Pair coatx recipes with @ilha/ui-sdk headless behaviors and hydrate islands in Astro with @ilha/astro.
+---
+
+Pair coatx with [`@ilha/ui-sdk`](https://github.com/ilhajs/ilha) — our port of ui-sdk's headless behaviors to Ilha. It renders the same `data-*` state attributes as ui-sdk, so static recipe classes style every state with no wiring; `class={(state) => …}` callbacks stay available when you want JS-driven variants.
+
+## 1. Install coatx with Ilha
+
+```bash
+bun add coatx ilha @ilha/ui-sdk @ui-sdk/core@0.1.0-beta.24 effect
+```
+
+## 2. Import the stylesheets
+
+Import the ui-sdk layer first so its hidden/popover rules sit below coatx, then the pre-compiled coatx stylesheet. Do **not** also import `@ui-sdk/core/web.css` — coatx replaces that default look:
+
+```tsx
+import "@ui-sdk/core/layer.css";
+import "coatx/styles.css";
+```
+
+## 3. Style the parts
+
+Pass one recipe class per part — static strings keep server HTML and hydrated DOM in sync with zero hydration mismatches. Child parts carry the state themselves, so style them directly (`class={(state) => …}` callbacks stay available when you want JS-driven variants):
+
+```tsx
+import "coatx/styles.css";
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@ilha/ui-sdk/dialog";
+import { Switch, SwitchThumb } from "@ilha/ui-sdk/switch";
+import { button } from "coatx/button";
+import {
+  dialogBackdrop,
+  dialogClose,
+  dialogContent,
+  dialogDescription,
+  dialogTitle,
+} from "coatx/dialog";
+import { switchRoot, switchThumb } from "coatx/switch";
+import { theme } from "coatx/themes.stylex";
+
+export const Settings = () => (
+  <div class={theme("dark")}>
+    <label>
+      Airplane mode
+      <Switch aria-label="Airplane mode" class={switchRoot()}>
+        <SwitchThumb class={switchThumb()} />
+      </Switch>
+    </label>
+    <Dialog>
+      <DialogTrigger class={button({ variant: "outline" })}>Share</DialogTrigger>
+      <DialogBackdrop class={dialogBackdrop()} />
+      <DialogContent class={dialogContent()}>
+        <DialogTitle class={dialogTitle()}>Share link</DialogTitle>
+        <DialogDescription class={dialogDescription()}>
+          Anyone with this link can view.
+        </DialogDescription>
+        <DialogClose class={dialogClose()}>Done</DialogClose>
+      </DialogContent>
+    </Dialog>
+  </div>
+);
+```
+
+## Hydrating islands in Astro (`@ilha/astro`)
+
+Install `@ilha/astro` to render Ilha + `coatx` components on the server and hydrate them selectively in `.astro` or `.mdx` pages:
+
+```bash
+bun add @ilha/astro astro ilha
+```
+
+Register `ilha()` in `astro.config.mjs` (or `blume.config.ts`):
+
+```ts
+import { defineConfig } from "astro/config";
+import ilha from "@ilha/astro";
+
+export default defineConfig({
+  integrations: [ilha()],
+});
+```
+
+Configure TypeScript to emit Ilha JSX in `tsconfig.json`:
+
+```json
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "ilha"
+  }
+}
+```
+
+Then mount any island with an Astro client directive (`client:load`, `client:idle`, `client:visible`, `client:media`, or `client:only="@ilha/astro"`):
+
+```astro
+---
+import "coatx/styles.css";
+import { Settings } from "../islands/Settings";
+---
+
+<Settings client:load />
+```
+
+> **Note:** Ilha components do not forward Astro `<slot />` children — pass data through props instead.

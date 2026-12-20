@@ -1,0 +1,27 @@
+---
+title: Spinner
+description: Accessible CSS loading spinner recipes honoring prefers-reduced-motion.
+---
+
+<Demo name="spinner" />
+
+## Usage
+
+```tsx
+import { button } from "coatx/button";
+import { spinner } from "coatx/spinner";
+
+export const LoadingButton = () => (
+  <button type="button" disabled class={button({ disabled: true, size: "sm" })}>
+    <span role="status" aria-label="Loading" class={spinner({ size: "sm" })} />
+    Saving...
+  </button>
+);
+```
+
+## Exports (`coatx/spinner`)
+
+| Export              | Description                                                 |
+| ------------------- | ----------------------------------------------------------- |
+| `spinner(options?)` | Rotating spinner ring (`size`: `"sm"`, `"default"`, `"lg"`) |
+| `spinnerStyles`     | Compiled StyleX style map                                   |

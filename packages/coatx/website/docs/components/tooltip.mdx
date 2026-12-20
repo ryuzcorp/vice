@@ -1,0 +1,29 @@
+---
+title: Tooltip
+description: High-contrast floating tooltip bubble and diamond pointer arrow.
+---
+
+<Demo name="tooltip" />
+
+## Usage
+
+```tsx
+import { Tooltip, TooltipContent, TooltipTrigger } from "@ilha/ui-sdk/tooltip";
+import { button } from "coatx/button";
+import { tooltipContent } from "coatx/tooltip";
+
+export const HintButton = () => (
+  <Tooltip>
+    <TooltipTrigger class={button({ size: "sm" })}>Hover</TooltipTrigger>
+    <TooltipContent class={tooltipContent()}>Keyboard shortcut: ⌘K</TooltipContent>
+  </Tooltip>
+);
+```
+
+## Exports (`coatx/tooltip`)
+
+| Export                     | Description               |
+| -------------------------- | ------------------------- |
+| `tooltipContent(options?)` | Tooltip bubble recipe     |
+| `tooltipArrow(options?)`   | Pointer arrow             |
+| `tooltipStyles`            | Compiled StyleX style map |

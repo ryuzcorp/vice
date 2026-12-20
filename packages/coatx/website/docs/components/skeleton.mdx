@@ -1,0 +1,21 @@
+---
+title: Skeleton
+description: Pulsing loading placeholder powered by StyleX keyframes.
+---
+
+<Demo name="skeleton" />
+
+## Usage
+
+```tsx
+import { skeleton } from "coatx/skeleton";
+
+export const LoadingLine = () => <div class={skeleton()} style="height:16px;width:220px" />;
+```
+
+## Exports (`coatx/skeleton`)
+
+| Export               | Description               |
+| -------------------- | ------------------------- |
+| `skeleton(options?)` | Pulsing skeleton block    |
+| `skeletonStyles`     | Compiled StyleX style map |

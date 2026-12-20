@@ -1,0 +1,41 @@
+---
+title: Menu & Menubar
+description: Dropdown menu, context menu, submenu, and horizontal menubar recipes.
+---
+
+<Demo name="menu" />
+
+## Usage
+
+```tsx
+import { Menu, MenuContent, MenuItem, MenuShortcut, MenuTrigger } from "@ilha/ui-sdk/menu";
+import { button } from "coatx/button";
+import { menuContent, menuItem, menuShortcut } from "coatx/menu";
+
+export const ActionMenu = () => (
+  <Menu>
+    <MenuTrigger class={button({ variant: "outline" })}>Actions</MenuTrigger>
+    <MenuContent class={menuContent()}>
+      <MenuItem class={(s) => menuItem({ highlighted: s.highlighted })}>
+        Duplicate <MenuShortcut class={menuShortcut()}>⌘D</MenuShortcut>
+      </MenuItem>
+    </MenuContent>
+  </Menu>
+);
+```
+
+## Exports (`coatx/menu`)
+
+| Export                       | Description                                                     |
+| ---------------------------- | --------------------------------------------------------------- |
+| `menuContent(options?)`      | Floating menu panel                                             |
+| `menuItem(options?)`         | Action row (supports highlighted, destructive, inset, disabled) |
+| `menuCheckboxItem(options?)` | Checkable menu item                                             |
+| `menuRadioItem(options?)`    | Radio menu item                                                 |
+| `menuLabel(options?)`        | Section heading label                                           |
+| `menuSeparator(options?)`    | Horizontal divider                                              |
+| `menuShortcut(options?)`     | Right-aligned shortcut hint                                     |
+| `menuSubTrigger(options?)`   | Submenu trigger item                                            |
+| `menubar(options?)`          | Horizontal menubar container                                    |
+| `menubarTrigger(options?)`   | Top-level menubar trigger                                       |
+| `menuStyles`                 | Compiled StyleX style map                                       |

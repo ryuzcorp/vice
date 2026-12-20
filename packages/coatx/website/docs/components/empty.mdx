@@ -1,0 +1,47 @@
+---
+title: Empty
+description: Dashed zero-data and empty-state recipes with icon media slot and call-to-action area.
+---
+
+<Demo name="empty" />
+
+## Usage
+
+```tsx
+import { button } from "coatx/button";
+import {
+  empty,
+  emptyContent,
+  emptyDescription,
+  emptyHeader,
+  emptyMedia,
+  emptyTitle,
+} from "coatx/empty";
+
+export const EmptyProjects = () => (
+  <div class={empty()}>
+    <div class={emptyHeader()}>
+      <div class={emptyMedia({ variant: "icon" })}>✦</div>
+      <h3 class={emptyTitle()}>No projects yet</h3>
+      <p class={emptyDescription()}>Create your first workspace to get started.</p>
+    </div>
+    <div class={emptyContent()}>
+      <button type="button" class={button({ size: "sm" })}>
+        Create project
+      </button>
+    </div>
+  </div>
+);
+```
+
+## Exports (`coatx/empty`)
+
+| Export                       | Description                                             |
+| ---------------------------- | ------------------------------------------------------- |
+| `empty(options?)`            | Dashed empty-state container                            |
+| `emptyHeader(options?)`      | Centered media, title, and description column           |
+| `emptyMedia(options?)`       | Icon or artwork slot (`variant`: `"default"`, `"icon"`) |
+| `emptyTitle(options?)`       | Empty-state headline                                    |
+| `emptyDescription(options?)` | Balanced muted copy                                     |
+| `emptyContent(options?)`     | Centered action / CTA region                            |
+| `emptyStyles`                | Compiled StyleX style map                               |

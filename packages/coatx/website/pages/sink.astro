@@ -1,0 +1,41 @@
+---
+import data from "blume:data";
+import PageLayout from "blume/components/layout/PageLayout.astro";
+import "../src/sink/layers.css";
+import "coatx/styles.css";
+import "../src/sink/fonts.css";
+import "../src/sink/bento.css";
+import "../src/sink/tiles/collections.css";
+import "../src/sink/tiles/drag.css";
+import "../src/sink/tiles/forms.css";
+import "../src/sink/tiles/gestures.css";
+import "../src/sink/tiles/language.css";
+import "../src/sink/tiles/layers.css";
+import "../src/sink/tiles/locale.css";
+import "../src/sink/tiles/motion.css";
+import "../src/sink/tiles/overlays.css";
+import "../src/sink/tiles/pickers.css";
+import "../src/sink/tiles/records.css";
+import "../src/sink/tiles/studio.css";
+import "virtual:sink-stylex.css";
+import { SinkApp } from "../src/sink/SinkApp";
+
+const { config } = data;
+---
+
+<PageLayout
+  site={{
+    title: `Sink · ${config.title}`,
+    description:
+      "151 interactive interfaces built with coatx (shadcn/ui ported to StyleX) and @ilha/ui-sdk.",
+  }}
+  logo={config.logo}
+  favicon={config.favicon}
+  appleIcon={config.appleIcon}
+  banner={config.banner}
+  analytics={config.analytics}
+  navigation={data.navigation}
+  route="/sink"
+>
+  <SinkApp client:only="@ilha/astro" />
+</PageLayout>

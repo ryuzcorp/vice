@@ -1,0 +1,48 @@
+---
+title: Command
+description: Searchable command palette and combobox surface with groups, items, and shortcuts.
+---
+
+<Demo name="command" />
+
+## Usage
+
+```tsx
+import { Command, CommandInput, CommandItem, CommandList } from "@ilha/ui-sdk/command";
+import {
+  command,
+  commandInput,
+  commandInputWrapper,
+  commandItem,
+  commandList,
+} from "coatx/command";
+
+export const Palette = () => (
+  <Command class={command()}>
+    <div class={commandInputWrapper()}>
+      <CommandInput aria-label="Search" placeholder="Run a command..." class={commandInput()} />
+    </div>
+    <CommandList class={commandList()}>
+      <CommandItem value="theme" class={(s) => commandItem({ highlighted: s.highlighted })}>
+        Toggle theme
+      </CommandItem>
+    </CommandList>
+  </Command>
+);
+```
+
+## Exports (`coatx/command`)
+
+| Export                          | Description                       |
+| ------------------------------- | --------------------------------- |
+| `command(options?)`             | Command surface container         |
+| `commandInputWrapper(options?)` | Top search bar with bottom border |
+| `commandInput(options?)`        | Borderless search input           |
+| `commandList(options?)`         | Scrollable results list           |
+| `commandEmpty(options?)`        | Empty state copy                  |
+| `commandGroup(options?)`        | Grouped commands wrapper          |
+| `commandGroupHeading(options?)` | Group label                       |
+| `commandItem(options?)`         | Command option row                |
+| `commandSeparator(options?)`    | Group divider                     |
+| `commandShortcut(options?)`     | Right-aligned shortcut hint       |
+| `commandStyles`                 | Compiled StyleX style map         |

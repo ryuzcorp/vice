@@ -1,0 +1,97 @@
+---
+title: Solid
+description: Pair coatx with @ui-sdk/solid — pass class strings directly, no adapter needed.
+---
+
+Pair coatx with [`@ui-sdk/solid`](https://ui-sdk.dev/docs/solid) — it renders the headless behaviors, coatx styles the parts. Every coatx recipe returns a class string, so Solid needs no adapter — pass the result as `class`. Requires **Solid 2** (`solid-js` and `@solidjs/web` 2.0.0 or newer; Solid 1 is not supported).
+
+## 1. Install coatx with ui-sdk
+
+```bash
+bun add coatx @ui-sdk/solid @ui-sdk/core
+```
+
+With Vite, leave `@ui-sdk/core` out of dependency pre-bundling — otherwise a core entry your app imports is bundled apart from the copy `@ui-sdk/solid` loads, and the components throw in development:
+
+```ts
+// vite.config.ts
+export default {
+  optimizeDeps: { exclude: ["@ui-sdk/core"] },
+};
+```
+
+## 2. Import the stylesheets
+
+Import the ui-sdk layer first so its hidden/popover rules sit below coatx, then the pre-compiled coatx stylesheet. Do **not** also import `@ui-sdk/core/web.css` — coatx replaces that default look:
+
+```tsx
+import "@ui-sdk/core/layer.css";
+import "coatx/styles.css";
+```
+
+## 3. Style a Switch
+
+Pass one recipe per part via `class` — it also accepts functions of the part's state. Child parts (like `SwitchThumb`) carry the state attributes themselves, so style them directly:
+
+```tsx
+import { Switch, SwitchThumb } from "@ui-sdk/solid/switch";
+import { switchRoot, switchThumb } from "coatx/switch";
+
+export function AirplaneMode() {
+  return (
+    <label>
+      Airplane mode
+      <Switch class={switchRoot()}>
+        <SwitchThumb class={switchThumb()} />
+      </Switch>
+    </label>
+  );
+}
+```
+
+## 4. Style a Dialog
+
+The trigger is a plain button, so style it with the button recipe:
+
+```tsx
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@ui-sdk/solid/dialog";
+import { button } from "coatx/button";
+import {
+  dialogBackdrop,
+  dialogClose,
+  dialogContent,
+  dialogDescription,
+  dialogTitle,
+} from "coatx/dialog";
+
+export function ShareDialog() {
+  return (
+    <Dialog>
+      <DialogTrigger class={button()}>Share</DialogTrigger>
+      <DialogBackdrop class={dialogBackdrop()} />
+      <DialogContent class={dialogContent()}>
+        <DialogTitle class={dialogTitle()}>Share link</DialogTitle>
+        <DialogDescription class={dialogDescription()}>
+          Anyone with this link can view.
+        </DialogDescription>
+        <DialogClose class={dialogClose()}>Done</DialogClose>
+      </DialogContent>
+    </Dialog>
+  );
+}
+```
+
+Open/closed visuals follow `data-open` / `data-closed` automatically — no extra wiring.
+
+## Notes
+
+- Stateful recipes also take plain JS booleans (`switchRoot({ checked: on() })`) when you want a variant driven by your own signal instead of the part's attributes.
+- All ui-sdk state (checked, open, highlighted, selected, pressed, disabled, invalid, …) arrives as `data-*` attributes — see [Headless UI & state](/headless-ui) for the full selector list.

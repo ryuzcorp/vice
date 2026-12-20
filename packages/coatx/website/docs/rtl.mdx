@@ -1,0 +1,26 @@
+---
+title: RTL
+description: Right-to-left support in coatx — set dir="rtl" and components mirror automatically.
+---
+
+To mirror coatx components for right-to-left languages, set `dir="rtl"` on `<html>` or any container. Spacing, position, and motion use logical properties, and direction-dependent transforms flip under `:dir(rtl)` — so layouts mirror automatically with no extra configuration.
+
+```html
+<html dir="rtl">
+  <!-- every coatx recipe inside mirrors -->
+</html>
+```
+
+Scoping works per subtree too: `dir="rtl"` on a single container mirrors just that section of the page.
+
+## Intentional physical exceptions
+
+A few values mean screen edges, not inline direction, and stay physical on purpose:
+
+- `sheet({ side })` / `sidebar({ side })` / drawer directions — `left` and `right` always mean screen edges.
+- The toast dock, which stays bottom-right.
+- Dialog centering, which uses `left: 50%` with a translate — symmetric, so direction doesn't change it.
+
+## Browser support
+
+`:dir()` is supported in Chrome 120+, Firefox 49+, and Safari 16.4+.

@@ -1,0 +1,39 @@
+---
+title: Toggle
+description: Two-state pressed toggle button and horizontal/vertical toggle group.
+---
+
+<Demo name="toggle" />
+
+## Usage
+
+```tsx
+import { Toggle } from "@ilha/ui-sdk/toggle";
+import { toggle } from "coatx/toggle";
+
+export const BoldToggle = () => (
+  <Toggle
+    aria-label="Bold"
+    class={(state) => toggle({ pressed: state.pressed, variant: "outline" })}
+  >
+    B
+  </Toggle>
+);
+```
+
+## Exports (`coatx/toggle`)
+
+| Export                  | Description               |
+| ----------------------- | ------------------------- |
+| `toggle(options?)`      | Toggle button recipe      |
+| `toggleGroup(options?)` | Group wrapper             |
+| `toggleStyles`          | Compiled StyleX style map |
+
+## Options
+
+| Option     | Type                        | Default     |
+| ---------- | --------------------------- | ----------- |
+| `variant`  | `"default"`, `"outline"`    | `"default"` |
+| `size`     | `"default"`, `"sm"`, `"lg"` | `"default"` |
+| `pressed`  | `boolean`                   | `false`     |
+| `disabled` | `boolean`                   | `false`     |

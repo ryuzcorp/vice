@@ -1,0 +1,44 @@
+---
+title: Tabs
+description: Pill-style and underline-style tabbed navigation lists, tabs, and panels.
+---
+
+<Demo name="tabs" />
+
+## Usage
+
+```tsx
+import { Tabs, TabsList, TabsPanel, TabsTab } from "@ilha/ui-sdk/tabs";
+import { tabs, tabsList, tabsPanel, tabsTab } from "coatx/tabs";
+
+export const SettingsTabs = () => (
+  <Tabs defaultValue="general" class={tabs()}>
+    <TabsList class={tabsList({ variant: "line" })}>
+      <TabsTab value="general" class={(s) => tabsTab({ selected: s.selected, variant: "line" })}>
+        General
+      </TabsTab>
+    </TabsList>
+    <TabsPanel value="general" class={tabsPanel()}>
+      General settings
+    </TabsPanel>
+  </Tabs>
+);
+```
+
+## Exports (`coatx/tabs`)
+
+| Export                | Description                         |
+| --------------------- | ----------------------------------- |
+| `tabs(options?)`      | Tabs root container                 |
+| `tabsList(options?)`  | Tab bar container (default or line) |
+| `tabsTab(options?)`   | Individual tab button               |
+| `tabsPanel(options?)` | Tab panel body                      |
+| `tabsStyles`          | Compiled StyleX style map           |
+
+## Options
+
+| Option        | Type                                | Default        |
+| ------------- | ----------------------------------- | -------------- |
+| `variant`     | `"default"`, `"line"`               | `"default"`    |
+| `selected`    | `boolean` (tab)                     | `false`        |
+| `orientation` | `"horizontal"`, `"vertical"` (root) | `"horizontal"` |

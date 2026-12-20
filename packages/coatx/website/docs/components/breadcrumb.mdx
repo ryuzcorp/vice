@@ -1,0 +1,52 @@
+---
+title: Breadcrumb
+description: Hierarchical trail with links, current page label, separators, and ellipsis.
+---
+
+<Demo name="breadcrumb" />
+
+## Usage
+
+```tsx
+import {
+  breadcrumb,
+  breadcrumbItem,
+  breadcrumbLink,
+  breadcrumbList,
+  breadcrumbPage,
+  breadcrumbSeparator,
+} from "coatx/breadcrumb";
+
+export const Trail = () => (
+  <nav aria-label="Breadcrumb" class={breadcrumb()}>
+    <ol class={breadcrumbList()}>
+      <li class={breadcrumbItem()}>
+        <a href="/" class={breadcrumbLink()}>
+          Docs
+        </a>
+      </li>
+      <li class={breadcrumbSeparator()} aria-hidden="true">
+        /
+      </li>
+      <li class={breadcrumbItem()}>
+        <span class={breadcrumbPage()} aria-current="page">
+          Breadcrumb
+        </span>
+      </li>
+    </ol>
+  </nav>
+);
+```
+
+## Exports (`coatx/breadcrumb`)
+
+| Export                          | Description               |
+| ------------------------------- | ------------------------- |
+| `breadcrumb(options?)`          | Root `<nav>` wrapper      |
+| `breadcrumbList(options?)`      | Ordered `<ol>` trail      |
+| `breadcrumbItem(options?)`      | `<li>` crumb slot         |
+| `breadcrumbLink(options?)`      | Ancestor link             |
+| `breadcrumbPage(options?)`      | Current page label        |
+| `breadcrumbSeparator(options?)` | Crumb divider             |
+| `breadcrumbEllipsis(options?)`  | Collapsed path indicator  |
+| `breadcrumbStyles`              | Compiled StyleX style map |

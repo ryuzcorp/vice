@@ -1,0 +1,39 @@
+---
+title: Radio
+description: Circular radio button, animated dot indicator, and group container.
+---
+
+<Demo name="radio" />
+
+## Usage
+
+```tsx
+import { Radio, RadioGroup, RadioIndicator } from "@ilha/ui-sdk/radio";
+import { radio, radioGroup, radioIndicator } from "coatx/radio";
+
+export const PlanRadios = () => (
+  <RadioGroup aria-label="Plan" defaultValue="free" class={radioGroup()}>
+    <Radio value="free" class={(s) => radio({ checked: s.checked })}>
+      <RadioIndicator keepMounted class={(s) => radioIndicator({ checked: s.checked })} />
+    </Radio>
+  </RadioGroup>
+);
+```
+
+## Exports (`coatx/radio`)
+
+| Export                     | Description               |
+| -------------------------- | ------------------------- |
+| `radioGroup(options?)`     | Radio group container     |
+| `radio(options?)`          | Radio item button recipe  |
+| `radioIndicator(options?)` | Checked dot indicator     |
+| `radioStyles`              | Compiled StyleX style map |
+
+## Options
+
+| Option        | Type                                 | Default      |
+| ------------- | ------------------------------------ | ------------ |
+| `checked`     | `boolean`                            | `false`      |
+| `disabled`    | `boolean`                            | `false`      |
+| `invalid`     | `boolean`                            | `false`      |
+| `orientation` | `"vertical"`, `"horizontal"` (group) | `"vertical"` |
