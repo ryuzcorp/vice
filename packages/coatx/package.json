@@ -13,15 +13,16 @@
     "styling",
     "ui"
   ],
-  "homepage": "https://github.com/ilhajs/coatx#readme",
+  "homepage": "https://github.com/ryuzcorp/vice/tree/main/packages/coatx#readme",
   "bugs": {
-    "url": "https://github.com/ilhajs/coatx/issues"
+    "url": "https://github.com/ryuzcorp/vice/issues"
   },
   "license": "MIT",
   "author": "Ryuz <ryuzer@proton.me>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ilhajs/coatx.git"
+    "url": "git+https://github.com/ryuzcorp/vice.git",
+    "directory": "packages/coatx"
   },
   "files": [
     "dist",

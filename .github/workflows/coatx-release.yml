@@ -1,4 +1,4 @@
-name: Release
+name: coatx release
 
 on:
   push:
@@ -8,13 +8,17 @@ permissions:
   contents: read
   id-token: write
 
+defaults:
+  run:
+    working-directory: packages/coatx
+
 jobs:
   release:
     name: Build, verify & publish
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
       - uses: actions/setup-node@v4
         with:
@@ -22,6 +26,7 @@ jobs:
           registry-url: "https://registry.npmjs.org"
 
       - name: Install dependencies
+        working-directory: .
         run: bun install --frozen-lockfile
 
       - name: Build & test
@@ -30,8 +35,9 @@ jobs:
       - name: Consumer matrix (tarball + 8 frameworks)
         run: bun run test:consumers
 
-      - name: Check tag matches package version
-        run: test "$(node -p '"v"+require("./package.json").version')" = "${GITHUB_REF_NAME}" || (echo "tag ${GITHUB_REF_NAME} does not match package.json version" && exit 1)
+      - name: Check tag matches coatx version
+        working-directory: .
+        run: test "$(node -p '"v"+require("./packages/coatx/package.json").version')" = "${GITHUB_REF_NAME}" || (echo "tag ${GITHUB_REF_NAME} does not match packages/coatx/package.json version" && exit 1)
 
       # Versions published by hand (e.g. the first beta, before NPM_TOKEN existed) are verified above and not republished.
       - name: Publish to npm
