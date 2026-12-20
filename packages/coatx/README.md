@@ -45,9 +45,9 @@ With Tailwind v4, import coatx into a named layer and pin the order once, so coa
 @import "coatx/styles.css" layer(coatx);
 ```
 
-Without the `@layer` line, whichever stylesheet loads first declares its layers first: coatx-first lets Tailwind's preflight reset button padding and backgrounds, Tailwind-first puts coatx above your utilities. Apps that compile their own StyleX keep `layer(coatx)` too: StyleX numbers its `priority*` layers per compile, so the app's and coatx's never line up — see the [StyleX guide](https://coatx.ilha.build/stylex).
+Without the `@layer` line, whichever stylesheet loads first declares its layers first: coatx-first lets Tailwind's preflight reset button padding and backgrounds, Tailwind-first puts coatx above your utilities. Apps that compile their own StyleX keep `layer(coatx)` too: StyleX numbers its `priority*` layers per compile, so the app's and coatx's never line up — see the [StyleX guide](https://ryuzcorp.com/coatx/stylex).
 
-This works as-is in plain HTML, Ilha, Preact, Solid, Vue, Svelte, Astro, Lit, and SSR strings — see [Other frameworks](https://coatx.ilha.build/installation) and [Plain HTML](https://coatx.ilha.build/installation/html). Native elements like `<input type="checkbox">`, `<details>`, and `<dialog>` pick up checked/open/disabled/validity styling automatically.
+This works as-is in plain HTML, Ilha, Preact, Solid, Vue, Svelte, Astro, Lit, and SSR strings — see [Other frameworks](https://ryuzcorp.com/coatx/installation) and [Plain HTML](https://ryuzcorp.com/coatx/installation/html). Native elements like `<input type="checkbox">`, `<details>`, and `<dialog>` pick up checked/open/disabled/validity styling automatically.
 
 ## React
 
@@ -66,7 +66,7 @@ export function SaveButton() {
 }
 ```
 
-Pairs with `@ui-sdk/react` parts directly — pass a static recipe class to each part and `data-*` state does the rest; state functions (`className={(state) => …}`) and JS boolean props cover the rest — see [React](https://coatx.ilha.build/installation/react).
+Pairs with `@ui-sdk/react` parts directly — pass a static recipe class to each part and `data-*` state does the rest; state functions (`className={(state) => …}`) and JS boolean props cover the rest — see [React](https://ryuzcorp.com/coatx/installation/react).
 
 ## Preact
 
@@ -175,7 +175,7 @@ export const Appearance = () => (
 );
 ```
 
-Hydrate islands in Astro with `@ilha/astro` — see [Ilha UI SDK & Astro](https://coatx.ilha.build/installation/ilha).
+Hydrate islands in Astro with `@ilha/astro` — see [Ilha UI SDK & Astro](https://ryuzcorp.com/coatx/installation/ilha).
 
 ## Theming
 
@@ -206,7 +206,7 @@ export function BrandPanel() {
 }
 ```
 
-`radius` mirrors shadcn's `--radius` (explicit `radii` entries win). See [Theming](https://coatx.ilha.build/theming).
+`radius` mirrors shadcn's `--radius` (explicit `radii` entries win). See [Theming](https://ryuzcorp.com/coatx/theming).
 
 ## StyleX compiler users
 
@@ -230,7 +230,7 @@ export const squarePrimaryButton = () =>
   stylex.attrs(buttonStyles.base, buttonStyles.variantDefault, custom.square);
 ```
 
-See [StyleX compiler mode](https://coatx.ilha.build/stylex).
+See [StyleX compiler mode](https://ryuzcorp.com/coatx/stylex).
 
 ## Component & token catalog
 
@@ -258,8 +258,8 @@ See [StyleX compiler mode](https://coatx.ilha.build/stylex).
 
 ## Documentation & Sink
 
-- Live docs: [coatx.ilha.build](https://coatx.ilha.build/) (built with [Blume](https://useblume.dev) + `@ilha/astro`)
-- Interactive sink: [coatx.ilha.build/sink](https://coatx.ilha.build/sink)
+- Live docs: [ryuzcorp.com/coatx](https://ryuzcorp.com/coatx/) (built with [Blume](https://useblume.dev) + `@ilha/astro`)
+- Interactive sink: [ryuzcorp.com/coatx/sink](https://ryuzcorp.com/coatx/sink)
 
 `website/` hosts the Blume documentation site (with live `@ilha/astro` component previews) and the Apache-2.0 port of `ui-sdk.dev/sink` under `website/src/sink/` (excluded from npm `files`, see [website/src/sink/LICENSE](./website/src/sink/LICENSE) and [website/src/sink/NOTICE.md](./website/src/sink/NOTICE.md)):
 

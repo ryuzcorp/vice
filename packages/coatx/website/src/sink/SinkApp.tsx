@@ -354,7 +354,7 @@ export function SinkApp() {
             Styled with{" "}
             <a
               {...stylex.attrs(styles.footerLink)}
-              href="https://github.com/ilhajs/coatx"
+              href="https://github.com/ryuzcorp/vice/tree/main/packages/coatx"
               target="_blank"
               rel="noreferrer"
             >
