@@ -2,7 +2,7 @@
 
 A [VICE](https://github.com/ryuzcorp/vice) website template: prerendered
 [Astro](https://astro.build) pages with [Ilha](https://ilha.build) islands,
-styled with [coatx](https://coatx.ilha.build) recipes on
+styled with [coatx](https://ryuzcorp.com/coatx) recipes on
 [@ilha/ui-sdk](https://github.com/ilhajs/ilha) headless parts, deployed the
 [Void](https://void.cloud) way on cello.
 
@@ -102,7 +102,7 @@ build and the fleet), never in `void.config.ts`.
 | @stylexjs/stylex   | ^0.19.2       |
 | @stylexjs/unplugin | ^0.19.2       |
 | void               | ^1.18.1       |
-| coatx              | ^0.1.0-beta.3 |
+| coatx              | ^0.1.0-beta.4 |
 | effect             | ^4.2.1        |
 | typescript         | ^7.1.2        |
 

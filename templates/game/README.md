@@ -82,7 +82,7 @@ bun run build      # static production build → dist/
 | ilha                         | ^0.17.4 |
 | @ilha/ui-sdk                 | 0.1.0-beta.3 |
 | @ui-sdk/core                 | 0.1.0-beta.25 |
-| coatx                        | ^0.1.0-beta.3 |
+| coatx                        | ^0.1.0-beta.4 |
 | @stylexjs/stylex             | ^0.19.2 |
 | @typeonce/oxlint-plugin-ritmo | 0.30.0 |
 | oxlint                       | ^1.98.0 |

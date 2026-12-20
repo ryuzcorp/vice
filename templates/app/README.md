@@ -53,7 +53,7 @@ coatx recipes first, StyleX for layout, never Tailwind:
 - Headless behavior comes from `@ilha/ui-sdk` parts (`SegmentedControl`,
   `Switch`, …). Static recipe strings keep server HTML and the hydrated DOM
   in sync; `class={(state) => …}` callbacks stay available for state-driven
-  variants. See https://coatx.ilha.build and https://ui-sdk.dev/docs.
+  variants. See https://ryuzcorp.com/coatx and https://ui-sdk.dev/docs.
 - App-specific layout lives in small `stylex.create` blocks next to the
   markup, spread with `{...stylex.attrs(styles.x)}` or merged via the
   recipe's `class` option. Import tokens from `coatx/tokens.stylex` (e.g.
@@ -99,7 +99,7 @@ build and the fleet), never in `void.config.ts`.
 | ----------------- | ----------------- |
 | ilha / @ilha/void | ^0.17.4 / ^0.1.10 |
 | void              | ^1.18.1           |
-| coatx             | ^0.1.0-beta.3     |
+| coatx             | ^0.1.0-beta.4     |
 | @ilha/ui-sdk      | 0.1.0-beta.3      |
 | @ui-sdk/core      | 0.1.0-beta.25     |
 | @stylexjs         | ^0.19.2           |
