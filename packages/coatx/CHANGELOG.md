@@ -2,7 +2,11 @@
 
 ## Unreleased
 
-- New opt-in `coatx/oxlint` export: a zero-dependency oxlint plugin (`oxlint-plugin-coatx`) with four rules — `no-utility-classes` (Tailwind-style tokens in `class`/`className` and recipe `class:` options, one report per class value; strong tokens always report, weak ones like `block` or `text-muted` only next to a strong token or under a variant prefix), `no-hardcoded-color` (literal colours, but only on colour-bearing properties, each colour reported on its own), `no-unstyled-control` (native button/input/select/textarea without a `class`), and `no-other-ui-kit` (React, Tailwind, Radix/MUI/Chakra, CSS-in-JS and other headless kits). Every diagnostic ends with a concrete `Fix:` and a link to the new [Lint](https://ryuzcorp.com/coatx/lint) docs page.
+## 0.1.0-beta.5 (2026-12-22)
+
+- New optional `coatx/oxlint` plugin that keeps apps on the stack: it warns about Tailwind-style utility classes, colours hardcoded outside the token system, native controls missing their recipe class, and competing UI kits. Every warning names the exact problem and how to fix it — see the new Lint docs page.
+- The new rules stay quiet where they should: everyday class names like `hero` or `nav-link` never match, and colour values on properties that cannot show a colour (like `gridArea` or `fontFamily`) are ignored.
+- Fixed docs and demo examples that still used the old `recipe(...).class` form; state-driven parts now show the simpler static `class={recipe()}` style.
 
 ## 0.1.0-beta.4 (2026-12-18)
 

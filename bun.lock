@@ -10,7 +10,7 @@
     },
     "packages/coatx": {
       "name": "coatx",
-      "version": "0.1.0-beta.4",
+      "version": "0.1.0-beta.5",
       "dependencies": {
         "@stylexjs/stylex": "^0.19.2",
       },
