@@ -6,12 +6,13 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "typecheck": "astro build && tsc --noEmit",
+    "typecheck": "astro sync && tsc --noEmit",
     "lint": "vp lint",
     "fmt": "vp fmt",
     "fmt:check": "vp fmt --check",
     "test": "vp test run",
-    "check": "vp check && vp test run && astro build && tsc --noEmit",
+    "check": "vp fmt --check && node scripts/verify.mjs",
+    "verify": "node scripts/verify.mjs",
     "prepare": "vp config"
   },
   "dependencies": {
