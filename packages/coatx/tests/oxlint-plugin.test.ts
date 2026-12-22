@@ -106,25 +106,25 @@ describe("coatx/oxlint over fixtures (real oxlint)", () => {
     expect(byRule(diagnostics, "no-unstyled-control")).toEqual([]);
     expect(byRule(diagnostics, "no-other-ui-kit")).toEqual([]);
 
+    // One report per class value: weak tokens join their strong siblings.
     const hits = byRule(diagnostics, "no-utility-classes").map(
       (diagnostic) =>
-        diagnostic.message.match(/Class "(?<name>.*?)" looks/u)?.[1]
+        diagnostic.message.match(/Class(?:es)? "(?<names>.*?)" looks?/u)?.[1]
     );
+
+    expect(hits).toHaveLength(9);
 
     expect(hits.toSorted()).toEqual(
       [
-        "flex",
-        "px-4",
-        "grid",
-        "md:hover:block",
-        "dark:bg-black/50",
-        "text-red-500",
-        "w-[100px]",
-        "hover:bg-blue-600",
-        "rounded-lg",
-        "items-center",
-        "justify-between",
-        "gap-4",
+        "flex, px-4",
+        "grid, md:hover:block, dark:bg-black/50",
+        "text-red-500, w-[100px]",
+        "hover:bg-blue-600, rounded-lg",
+        "items-center, justify-between, gap-4",
+        "flex, px-4",
+        "md:block",
+        "hover:underline, dark:invert",
+        "text-muted-foreground",
       ].toSorted()
     );
   });
@@ -136,6 +136,7 @@ describe("coatx/oxlint over fixtures (real oxlint)", () => {
     expect(byRule(diagnostics, "no-unstyled-control")).toEqual([]);
     expect(byRule(diagnostics, "no-other-ui-kit")).toEqual([]);
 
+    // Each offending colour reports on its own, not the whole declaration.
     const hits = byRule(diagnostics, "no-hardcoded-color").map(
       (diagnostic) => diagnostic.message.match(/"(?<name>[^"]*)" in a/u)?.[1]
     );
@@ -143,11 +144,13 @@ describe("coatx/oxlint over fixtures (real oxlint)", () => {
     expect(hits.toSorted()).toEqual(
       [
         "#ffffff",
-        "0 0 16px rgba(110, 231, 200, 0.55)",
+        "rgba(110, 231, 200, 0.55)",
         "oklch(0.6 0.2 250)",
+        "rgb(0,0,0)",
+        "red",
         "hsl(220 80% 50%)",
         "red",
-        "1px solid blue",
+        "blue",
         "#fff",
       ].toSorted()
     );

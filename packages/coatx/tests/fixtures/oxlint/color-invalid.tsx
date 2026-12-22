@@ -6,6 +6,10 @@ const styles = stylex.create({
     boxShadow: "0 0 16px rgba(110, 231, 200, 0.55)",
     backgroundColor: "oklch(0.6 0.2 250)",
   },
+  flat: {
+    background: "rgb(0,0,0)",
+    outlineColor: "red",
+  },
   nested: {
     "@media (min-width: 640px)": { borderColor: "hsl(220 80% 50%)" },
   },

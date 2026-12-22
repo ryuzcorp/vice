@@ -11,6 +11,15 @@ const styles = stylex.create({
     fontFamily: "Red Hat Text, sans-serif",
     gridArea: "hud",
   },
+  names: {
+    gridArea: "red",
+    animationName: "gold",
+    fontFamily: "Tan, Red Hat",
+    gridTemplateAreas: "'tan red'",
+  },
+  conditional: {
+    display: { default: "red", "@media (min-width: 100px)": "blue" },
+  },
 });
 
 export const ValidColors = () => (
@@ -18,6 +27,9 @@ export const ValidColors = () => (
     <span style={{ color: "transparent", borderColor: "currentColor" }}>
       allowed keywords
     </span>
+    <span style={{ gridArea: "red" }}>non-colour property</span>
+    <span style="grid-area:red">non-colour declaration</span>
+    <span style="font-family:Tan">non-colour declaration</span>
     <span className="hero" style={styles.root}>
       stylex reference
     </span>

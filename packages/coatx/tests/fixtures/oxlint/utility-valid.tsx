@@ -11,6 +11,18 @@ export const ValidUtilities = () => (
     <p class="container border truncate touch dark-mode data-table">
       bare words that look structural but are not utilities
     </p>
+    <p class="block flex">weak tokens alone stay silent</p>
+    <p class="text-muted">plausible app colour name</p>
+    <p class="text-block bg-image to-top">arbitrary words in open families</p>
+    <p class="from-email from-user via-email">more arbitrary words</p>
+    <p class="content-header object-cover">weak families per the docs</p>
+    <p class="snap-shot rounded-box transition-group cursor-blink">
+      never valid tailwind, never reported
+    </p>
+    <p class="max-w-screen resize-handle animate-in-card stroke-icon underline">
+      never valid, or weak without strong company
+    </p>
+    <p class="foo:flex">unknown variant prefixes stay silent</p>
     <button type="button" class={button({ variant: "outline" })}>
       recipe without a class option
     </button>

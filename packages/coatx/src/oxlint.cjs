@@ -46,56 +46,8 @@ const stringValue = (node) => {
 
 const isNode = (node) => nodeType(node) !== undefined;
 
-/** Walk every descendant of an ESTree node (no parent pointers needed). */
-const eachNode = (root, visit) => {
-  const stack = [root];
-
-  while (stack.length > 0) {
-    const node = stack.pop();
-
-    if (!isNode(node)) {
-      continue;
-    }
-
-    visit(node);
-
-    for (const key of Object.keys(node)) {
-      if (key === "parent") {
-        continue;
-      }
-
-      const child = node[key];
-
-      if (Array.isArray(child)) {
-        for (let i = child.length - 1; i >= 0; i -= 1) {
-          stack.push(child[i]);
-        }
-      } else if (isNode(child)) {
-        stack.push(child);
-      }
-    }
-  }
-};
-
 const isStringLiteral = (node) =>
   nodeType(node) === "Literal" && stringValue(node) !== null;
-
-/**
- * Call `visit(value, node)` for every string literal and every template
- * quasi inside an expression (covers ternaries, clsx calls, arrow bodies,
- * object keys/values — anything nested in the expression).
- */
-const eachStringIn = (root, visit) => {
-  eachNode(root, (node) => {
-    if (isStringLiteral(node)) {
-      visit(node.value, node);
-    } else if (node.type === "TemplateLiteral") {
-      for (const quasi of node.quasis) {
-        visit(quasi.value.cooked ?? "", quasi);
-      }
-    }
-  });
-};
 
 // ---------------------------------------------------------------------------
 // no-utility-classes
@@ -173,72 +125,116 @@ const isVariantSegment = (segment) =>
   VARIANT_FAMILY.test(segment);
 
 const NUM = String.raw`\d+(?:\.\d+)?`;
-const SIZE_VALUE = String.raw`(?:auto|full|screen|min|max|fit|px|${NUM}(?:px|r?em|%|vh|vw|vi|vb)?|${NUM}\s*/\s*${NUM}|\[.+\]|\(.+\))`;
-const CONTAINER_VALUE = String.raw`(?:xs|sm|md|lg|xl|2xl|3xl|4xl|5xl|6xl|7xl|prose|screen-[a-z]+)`;
-const COLOR_VALUE = String.raw`(?:transparent|current|inherit|[a-z]+(?:-\d+)?|\[.+\]|\(.+\))`;
 
-const CORE_PATTERNS = [
-  // Display, position, isolation. Bare `container`/`table` are deliberately
-  // absent: apps legitimately name custom classes that way.
-  /^(?:flex|inline-flex|grid|inline-grid|block|inline-block|inline|contents|flow-root|list-item|hidden|static|fixed|absolute|relative|sticky|sr-only|not-sr-only|isolate)$/u,
-  // Spacing: mt-2, px-4, m-auto.
+// Tailwind palette roots. Semantic shadcn words (`muted`, `card`,
+// `destructive`, …) are deliberately absent: `text-muted` is a plausible app
+// class name, while `text-muted-foreground` is unmistakable.
+const PALETTE = String.raw`red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|grey|zinc|neutral|stone`;
+const MONO = String.raw`black|white|transparent|current|inherit`;
+const SEM_FG = String.raw`(?:primary|secondary|muted|accent|destructive|card|popover|background|foreground)-foreground`;
+const KNOWN_COLOR = String.raw`(?:${PALETTE}(?:-${NUM})?|${MONO}|${SEM_FG}|\[.+\]|\(.+\))`;
+const SIZE_VALUE = String.raw`(?:auto|full|min|max|fit|px|${NUM}(?:px|r?em|%|vh|vw|vi|vb)?|${NUM}\s*/\s*${NUM}|\[.+\]|\(.+\))`;
+const CONTAINER_VALUE = String.raw`(?:xs|sm|md|lg|xl|2xl|3xl|4xl|5xl|6xl|7xl|prose|screen-[a-z]+)`;
+
+// Expand the NUM placeholder (RegExp literals cannot interpolate).
+const expand = (patterns) =>
+  patterns.map((pattern) =>
+    pattern instanceof RegExp
+      ? new RegExp(
+          pattern.source.replaceAll("NUM", NUM),
+          pattern.flags.includes("u") ? pattern.flags : `${pattern.flags}u`
+        )
+      : pattern
+  );
+
+// Strong tokens are unmistakable utilities: they always report.
+const STRONG_PATTERNS = expand([
+  // Spacing: mt-2, px-4, m-auto, gap-2.
   /^(?:m|p)(?:[trblxyse])?-(?:auto|px|NUM)$/u,
-  // space-x-2, gap-4, gap-x-1.
   /^(?:space-[xy]|gap(?:-[xy])?)-(?:px|NUM|\[.+\])$/u,
-  // Sizing: w-4, h-full, min-w-0, max-w-md, size-12.
-  new RegExp(
-    `^(?:w|h|size|min-w|max-w|min-h|max-h)-(${SIZE_VALUE}|${CONTAINER_VALUE})$`,
-    "u"
-  ),
-  // Stacking and offsets: z-10, order-2, top-0, inset-x-4.
+  // Sizing: w-4, w-full, w-[320px], max-w-md. Bare `screen` needs a
+  // breakpoint suffix, so `max-w-screen` never matches.
+  new RegExp(`^(?:w|h)-(?:${SIZE_VALUE}|screen)$`, "u"),
+  new RegExp(`^size-(?:${SIZE_VALUE})$`, "u"),
+  new RegExp(`^(?:min-w|max-w)-(?:${SIZE_VALUE}|${CONTAINER_VALUE})$`, "u"),
+  new RegExp(`^(?:min-h|max-h)-(?:${SIZE_VALUE}|screen)$`, "u"),
+  // Stacking and offsets: z-10, order-2, top-0.
   new RegExp(
     `^(?:z-(?:auto|${NUM}|\\[.+\\])|order-(?:first|last|none|${NUM})|(?:top|right|bottom|left|inset|inset-x|inset-y|start|end)-(?:auto|full|px|${NUM}|${NUM}\\s*/\\s*${NUM}|\\[.+\\]|\\(.+\\)))$`,
     "u"
   ),
-  // Flex/grid structure.
+  // Flex/grid structure (`flex`/`grid` bare are weak — see below).
   /^(?:basis-(?:auto|full|NUM|NUM\s*\/\s*NUM|\[.+\]|\(.+\))|col-span-(?:NUM|full)|(?:col|row)-(?:start|end)-(?:auto|NUM|full)|grid-(?:cols|rows)-(?:NUM|none|subgrid|\[.+\])|grid-flow-(?:row|col|dense|row-dense|col-dense)|auto-(?:cols|rows)-(?:auto|min|max|fr|\[.+\]))$/u,
-  /^(?:flex(?:-(?:row|row-reverse|col|col-reverse|wrap|wrap-reverse|nowrap|1|auto|initial|none|grow|shrink))?|grow(?:-0)?|shrink(?:-0)?)$/u,
-  /^(?:items-(?:start|end|center|baseline|stretch)|justify-(?:normal|start|end|center|between|around|evenly|stretch)|justify-items-(?:start|end|center|stretch)|justify-self-(?:auto|start|end|center|stretch)|self-(?:auto|start|end|center|stretch|baseline)|place-content-(?:normal|center|start|end|between|around|evenly|baseline|stretch)|place-items-(?:start|end|center|baseline|stretch)|place-self-(?:auto|start|end|center|stretch)|content-(?:normal|center|start|end|between|around|evenly|baseline|stretch))$/u,
-  // Typography: text-sm, font-bold, leading-6, tracking-wide, text-red-500.
+  /^(?:flex-(?:row|row-reverse|col|col-reverse|wrap|wrap-reverse|nowrap|1|auto|initial|none)|grow-0|shrink-0)$/u,
+  /^(?:items-(?:start|end|center|baseline|stretch)|justify-(?:normal|start|end|center|between|around|evenly|stretch)|justify-items-(?:start|end|center|stretch)|justify-self-(?:auto|start|end|center|stretch)|self-(?:auto|start|end|center|stretch|baseline)|place-content-(?:normal|center|start|end|between|around|evenly|baseline|stretch)|place-items-(?:start|end|center|baseline|stretch)|place-self-(?:auto|start|end|center|stretch))$/u,
+  // Typography: text-sm, font-bold, text-red-500, text-muted-foreground.
   new RegExp(
-    `^text-(?:xs|sm|base|lg|xl|2xl|3xl|4xl|5xl|6xl|7xl|8xl|9xl|left|center|right|justify|start|end|wrap|nowrap|balance|pretty|uppercase|lowercase|capitalize|normal-case|underline|overline|line-through|no-underline|ellipsis|clip|italic|not-italic|${COLOR_VALUE})$`,
+    `^text-(?:xs|sm|base|lg|xl|2xl|3xl|4xl|5xl|6xl|7xl|8xl|9xl|left|center|right|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip|${KNOWN_COLOR})$`,
     "u"
   ),
   /^(?:font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black|\[.+\]|\(.+\))|leading-(?:none|tight|snug|normal|relaxed|loose|NUM|\[.+\]|\(.+\))|tracking-(?:tighter|tight|normal|wide|wider|widest|\[.+\]))$/u,
-  /^(?:align-(?:baseline|top|middle|bottom|text-top|text-bottom|sub|super)|whitespace-(?:normal|nowrap|pre|pre-line|pre-wrap|break-spaces)|break-(?:normal|words|all|keep)|uppercase|lowercase|capitalize|normal-case|italic|not-italic|overline|line-through|no-underline)$/u,
-  // Backgrounds and gradients (opacity modifiers like bg-black/50 accepted).
+  /^(?:align-(?:baseline|top|middle|bottom|text-top|text-bottom|sub|super)|whitespace-(?:normal|nowrap|pre|pre-line|pre-wrap|break-spaces)|break-(?:normal|words|all|keep))$/u,
+  // Backgrounds: bg-cover, bg-red-500, bg-linear-to-r.
   new RegExp(
-    `^(?:bg-(?:transparent|current|inherit|cover|contain|auto|fixed|local|scroll|repeat|no-repeat|repeat-x|repeat-y|repeat-round|repeat-space|bottom|center|top|left|right|clip-[a-z]+|${COLOR_VALUE})|bg-(?:linear|radial|conic)-.+|from-(?:transparent|current|inherit|${COLOR_VALUE})|via-(?:transparent|current|inherit|${COLOR_VALUE})|to-(?:transparent|current|inherit|${COLOR_VALUE}))$`,
+    `^(?:bg-(?:cover|contain|auto|fixed|local|scroll|repeat|no-repeat|repeat-x|repeat-y|repeat-round|repeat-space|bottom|center|top|left|right|${KNOWN_COLOR})|bg-(?:linear|radial|conic)-.+)$`,
     "u"
   ),
-  // Borders, rings, shape, shadow (bare words excluded: apps own `.border`).
+  // Gradients with known colours: from-red-500.
+  new RegExp(`^(?:from|via|to)-${KNOWN_COLOR}$`, "u"),
+  // Borders: border-2, border-collapse, border-red-500.
   new RegExp(
-    `^(?:border(?:-[trblxyse])?-(?:${NUM}|[a-z]+(?:-${NUM})?|\\[.+\\]|\\(.+\\))|border-(?:collapse|separate|solid|dashed|dotted|double|hidden|none)|rounded-.+|shadow-.+|outline-.+|ring-.+|ring-offset-.+)$`,
+    `^(?:border(?:-[trblxyse])?-(?:${NUM}|\\[.+\\]|\\(.+\\))|border-(?:collapse|separate|solid|dashed|dotted|double|hidden|none)|border(?:-[trblxyse])?-${KNOWN_COLOR})$`,
     "u"
   ),
-  // Effects and motion.
-  /^(?:opacity-NUM|scale(?:-[xy])?-NUM|rotate-NUM|translate-[xy]-.+|skew-[xy]?-.+|transform-(?:gpu|cpu|none)|transition-[a-z]+|duration-NUM|delay-NUM|ease-[a-z-]+|animate-[a-z-]+)$/u,
-  // Interactivity and overflow.
-  /^(?:cursor-[a-z-]+|pointer-events-(?:none|auto)|select-(?:none|text|all|auto)|resize-[xy]|overflow(?:-[xy])?-(?:auto|hidden|clip|visible|scroll)|overscroll(?:-[xy])?-(?:auto|contain|none)|scroll-(?:m|p)(?:[trblxy])?-.+|scroll-(?:smooth|auto)|snap-.+|touch-(?:auto|none|pan-x|pan-y|pinch-zoom|manipulation)|will-change-.+)$/u,
-  // Object fit, aspect, floats, tables, lists.
-  /^(?:object-.+|aspect-(?:square|video|auto|\[.+\])|float-(?:left|right|none|start|end)|clear-(?:left|right|both|none|start|end)|columns-(?:NUM|xs|sm|md|lg|xl|2xl|3xl|4xl|5xl|6xl|7xl|auto)|table-(?:auto|fixed)|caption-(?:top|bottom)|list-(?:inside|outside|disc|decimal|none|\[.+\])|appearance-none|box-(?:border|content)|decoration-.+|underline-offset-.+)$/u,
-  // Filters, SVG paint, misc.
+  // Shape with known sizes: rounded-lg, rounded-t-md.
+  /^(?:rounded-(?:none|xs|sm|md|lg|xl|2xl|3xl|full|t|r|b|l|s|e|ss|se|es|ee|tl|tr|bl|br|start|end|top|right|bottom|left|\[.+\])(?:-(?:none|xs|sm|md|lg|xl|2xl|3xl|full|\[.+\]))?)$/u,
+  // Shadow/ring/outline with known values: shadow-md, ring-2, outline-none.
   new RegExp(
-    `^(?:blur-(?:xs|sm|md|lg|xl|2xl|3xl|none|\\[.+\\])|grayscale|invert|sepia|saturate-${NUM}|brightness-${NUM}|contrast-${NUM}|hue-rotate-.+|drop-shadow(?:-[a-z]+)?|backdrop-.+|filter-[a-z-]+|fill-(?:none|current|${COLOR_VALUE})|stroke-(?:none|current|${NUM}|${COLOR_VALUE})|accent-(?:current|${COLOR_VALUE})|caret-.+|content-.+|forced-color-adjust-.+)$`,
+    `^(?:shadow-(?:xs|sm|md|lg|xl|2xl|inner|none|\\[.+\\])|ring-(?:${NUM}|inset)|ring-${KNOWN_COLOR}|ring-offset-(?:${NUM}|${KNOWN_COLOR})|outline-(?:none|0|1|2|4|8)|outline-${KNOWN_COLOR}|outline-offset-(?:${NUM}|\\[.+\\]))$`,
     "u"
   ),
-  // Arbitrary values: w-[100px], bg-[#fff], grid-cols-[1fr_auto].
+  // Effects and motion: opacity-50, animate-spin, transition-all.
+  /^(?:opacity-NUM|scale(?:-[xy])?-NUM|rotate-NUM|translate-[xy]-(?:auto|full|px|NUM|NUM\s*\/\s*NUM|\[.+\]|\(.+\))|skew-[xy]-NUM|transform-(?:gpu|cpu|none)|transition-(?:all|colors|opacity|shadow|transform|none|discrete)|duration-NUM|delay-NUM|ease-(?:linear|in|out|in-out|\[.+\])|animate-(?:spin|ping|pulse|bounce|none|\[.+\]))$/u,
+  // Interactivity: cursor-pointer, resize-x, snap-start, scroll-mt-4.
+  /^(?:cursor-(?:auto|default|pointer|wait|text|move|help|not-allowed|none|context-menu|progress|cell|crosshair|vertical-text|alias|copy|no-drop|grab|grabbing|all-scroll|col-resize|row-resize|n-resize|e-resize|s-resize|w-resize|ne-resize|nw-resize|se-resize|sw-resize|ew-resize|ns-resize|nesw-resize|nwse-resize|zoom-in|zoom-out)|pointer-events-(?:none|auto)|select-(?:none|text|all|auto)|resize-(?:x|y|none)|overflow(?:-[xy])?-(?:auto|hidden|clip|visible|scroll)|overscroll(?:-[xy])?-(?:auto|contain|none)|scroll-(?:m|p)(?:[trblxy])?-.+|scroll-(?:smooth|auto)|snap-(?:start|end|center|align-none|normal|always|never|mandatory|proximity|x|y|both)|touch-(?:auto|none|pan-x|pan-y|pinch-zoom|manipulation))$/u,
+  // Layout primitives: aspect-video, float-left, columns-2, list-disc.
+  /^(?:aspect-(?:square|video|auto|\[.+\])|float-(?:left|right|none|start|end)|clear-(?:left|right|both|none|start|end)|columns-(?:NUM|xs|sm|md|lg|xl|2xl|3xl|4xl|5xl|6xl|7xl|auto)|table-(?:auto|fixed)|caption-(?:top|bottom)|list-(?:inside|outside|disc|decimal|none|\[.+\])|appearance-none|box-(?:border|content))$/u,
+  // Detail: underline-offset-4, decoration-wavy, forced-color-adjust-*.
+  new RegExp(
+    `^(?:underline-offset-(?:${NUM}|\\[.+\\])|decoration-(?:solid|double|dotted|dashed|wavy|${KNOWN_COLOR})|forced-color-adjust-(?:auto|none))$`,
+    "u"
+  ),
+  // Filters with known values: blur-md, saturate-50, backdrop-blur-md.
+  new RegExp(
+    `^(?:blur-(?:xs|sm|md|lg|xl|2xl|3xl|none|\\[.+\\])|saturate-${NUM}|brightness-${NUM}|contrast-${NUM}|hue-rotate-(?:${NUM}|\\[.+\\])|drop-shadow-(?:xs|sm|md|lg|xl|2xl|none|\\[.+\\])|backdrop-(?:blur|brightness|contrast|grayscale|hue-rotate|invert|opacity|saturate|sepia)-(?:xs|sm|md|lg|xl|2xl|3xl|${NUM}|none|\\[.+\\])|will-change-(?:auto|scroll|contents|transform))$`,
+    "u"
+  ),
+  // Paint with known colours: fill-red-500, accent-current.
+  new RegExp(
+    `^(?:fill-(?:none|current|${KNOWN_COLOR})|stroke-(?:none|current|${NUM}|${KNOWN_COLOR})|accent-(?:current|${KNOWN_COLOR})|caret-${KNOWN_COLOR}|divide-${KNOWN_COLOR}|placeholder-${KNOWN_COLOR})$`,
+    "u"
+  ),
+  /^(?:sr-only|not-sr-only)$/u,
+  // Arbitrary values: w-[320px], bg-[#fff], grid-cols-[1fr_auto].
   /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*-\[.+\]$/u,
-].map((pattern) =>
-  pattern instanceof RegExp
-    ? new RegExp(
-        pattern.source.replaceAll("NUM", NUM),
-        pattern.flags.includes("u") ? pattern.flags : `${pattern.flags}u`
-      )
-    : pattern
-);
+]);
 
-/** Strip variant prefixes (`md:hover:`) and modifiers (`-mt-2`, `flex!`). */
+// Weak tokens are plausible app class names (`block`, `text-muted`,
+// `content-header`, `object-cover`). They report only next to a strong token
+// in the same class value, or under a variant prefix (`md:block`).
+const WEAK_PATTERNS = expand([
+  /^(?:flex|inline-flex|grid|inline-grid|block|inline-block|inline|contents|flow-root|list-item|hidden|static|fixed|absolute|relative|sticky|visible|invisible|collapse|truncate|isolate)$/u,
+  /^(?:uppercase|lowercase|capitalize|normal-case|italic|not-italic|underline|overline|line-through|no-underline)$/u,
+  /^(?:border|rounded|shadow|ring|outline|transition|blur|resize|filter|grayscale|invert|sepia|drop-shadow|grow|shrink)$/u,
+  // Open families with an arbitrary word: text-muted, bg-image, to-top.
+  /^(?:text|bg|from|via|to|border|accent|fill|stroke|shadow|ring|ring-offset|outline|divide|placeholder|decoration|caret|content|object|backdrop)-.+$/u,
+]);
+
+/**
+ * Strip variant prefixes (`md:hover:`) and modifiers (`-mt-2`, `flex!`).
+ * Returns the utility core plus whether a variant prefix was present (which
+ * promotes weak tokens: `md:block` reports, bare `block` does not).
+ */
 const coreOfToken = (token) => {
   let core = token.replace(/^!/u, "").replace(/!$/u, "");
 
@@ -247,7 +243,7 @@ const coreOfToken = (token) => {
   }
 
   if (!core.includes(":")) {
-    return core;
+    return { core, variant: false };
   }
 
   const segments = core.split(":");
@@ -257,26 +253,61 @@ const coreOfToken = (token) => {
     return null;
   }
 
-  return segments.at(-1) ?? null;
+  return { core: segments.at(-1) ?? "", variant: true };
 };
 
-const isUtilityToken = (token) => {
-  const core = coreOfToken(token);
+const matchesAny = (patterns, value) => patterns.some((re) => re.test(value));
 
-  if (core === null || core === "") {
-    return false;
+const strengthOf = (core) => {
+  if (core === "") {
+    return null;
   }
 
-  if (CORE_PATTERNS.some((re) => re.test(core))) {
-    return true;
+  if (matchesAny(STRONG_PATTERNS, core)) {
+    return "strong";
   }
 
   // Opacity modifiers (`bg-black/50`): strip the suffix and re-test, so
   // fractional sizes (`w-1/2`) still match on their own first.
-  return (
-    core.includes("/") &&
-    CORE_PATTERNS.some((re) => re.test(core.replace(/\/[^/]+$/u, "")))
-  );
+  if (core.includes("/")) {
+    const stripped = core.replace(/\/[^/]+$/u, "");
+
+    if (matchesAny(STRONG_PATTERNS, stripped)) {
+      return "strong";
+    }
+
+    if (matchesAny(WEAK_PATTERNS, stripped)) {
+      return "weak";
+    }
+  }
+
+  if (matchesAny(WEAK_PATTERNS, core)) {
+    return "weak";
+  }
+
+  return null;
+};
+
+const gatherTokens = (pieces) => {
+  const found = [];
+
+  for (const { text } of pieces) {
+    for (const token of splitTokens(text)) {
+      const parsed = coreOfToken(token);
+
+      if (!parsed) {
+        continue;
+      }
+
+      const strength = strengthOf(parsed.core);
+
+      if (strength) {
+        found.push({ token, strength, variant: parsed.variant });
+      }
+    }
+  }
+
+  return found;
 };
 
 const splitTokens = (value) => value.split(/\s+/u).filter(Boolean);
@@ -352,16 +383,30 @@ const noUtilityClasses = {
     const coatxNames = new Set();
     const coatxNamespaces = new Set();
 
-    const reportToken = (token, node) => {
-      context.report({ data: { name: token }, messageId: "utility", node });
-    };
+    /**
+     * One report per class value. Strong tokens always report; weak tokens
+     * (plausible app names) report only next to a strong token in the same
+     * value, or under a variant prefix.
+     */
+    const reportValue = (found, node) => {
+      const strong = found.filter((item) => item.strength === "strong");
 
-    const checkText = (value, node) => {
-      for (const token of splitTokens(value)) {
-        if (isUtilityToken(token)) {
-          reportToken(token, node);
-        }
+      const flagged = found.filter(
+        (item) =>
+          item.strength === "strong" || item.variant || strong.length > 0
+      );
+
+      if (flagged.length === 0) {
+        return;
       }
+
+      const names = [...new Set(flagged.map((item) => item.token))].join(", ");
+
+      context.report({
+        data: { names },
+        messageId: flagged.length > 1 ? "utilities" : "utility",
+        node,
+      });
     };
 
     /** Recipe calls carry their own `class:` check (see checkRecipeCall). */
@@ -384,7 +429,11 @@ const noUtilityClasses = {
       );
     };
 
-    /** Like eachStringIn, but never descends into tracked recipe calls. */
+    /**
+     * Like eachStringIn, but never descends into tracked recipe calls, and
+     * visits children in source order (stack items are pushed reversed so
+     * the joined report lists tokens left to right).
+     */
     const eachClassStringIn = (root, visit) => {
       const stack = [root];
 
@@ -403,16 +452,14 @@ const noUtilityClasses = {
           }
         }
 
-        for (const key of Object.keys(node)) {
-          if (key === "parent") {
-            continue;
-          }
+        const keys = Object.keys(node).filter((key) => key !== "parent");
 
-          const child = node[key];
+        for (let i = keys.length - 1; i >= 0; i -= 1) {
+          const child = node[keys[i]];
 
           if (Array.isArray(child)) {
-            for (let i = child.length - 1; i >= 0; i -= 1) {
-              stack.push(child[i]);
+            for (let j = child.length - 1; j >= 0; j -= 1) {
+              stack.push(child[j]);
             }
           } else if (isNode(child)) {
             stack.push(child);
@@ -427,11 +474,14 @@ const noUtilityClasses = {
       }
 
       if (isStringLiteral(value)) {
-        checkText(stringValue(value) ?? "", value);
+        reportValue(gatherTokens([{ text: stringValue(value) ?? "" }]), value);
       } else if (value.type === "JSXExpressionContainer") {
-        eachClassStringIn(value.expression, (text, strNode) => {
-          checkText(text, strNode);
+        const pieces = [];
+
+        eachClassStringIn(value.expression, (text) => {
+          pieces.push({ text });
         });
+        reportValue(gatherTokens(pieces), value);
       }
     };
 
@@ -459,11 +509,17 @@ const noUtilityClasses = {
           }
 
           if (isStringLiteral(prop.value)) {
-            checkText(prop.value.value, prop.value);
+            reportValue(
+              gatherTokens([{ text: stringValue(prop.value) ?? "" }]),
+              prop.value
+            );
           } else {
-            eachStringIn(prop.value, (text, strNode) => {
-              checkText(text, strNode);
+            const pieces = [];
+
+            eachClassStringIn(prop.value, (text) => {
+              pieces.push({ text });
             });
+            reportValue(gatherTokens(pieces), prop.value);
           }
         }
       }
@@ -510,7 +566,8 @@ const noUtilityClasses = {
       url: `${DOCS}#no-utility-classes`,
     },
     messages: {
-      utility: `Class "{{name}}" looks like a Tailwind utility, which has no styles behind it in a coatx app (coatx ships its own pre-compiled CSS). Fix: use a coatx recipe such as button() from "coatx/button" for controls — layout via stylex.create, interactive widgets via "@ilha/ui-sdk/*" parts. ${see("no-utility-classes")}`,
+      utility: `Class "{{names}}" looks like a Tailwind utility, which has no styles behind it in a coatx app (coatx ships its own pre-compiled CSS). Fix: move layout into stylex.create and style surfaces with a coatx recipe such as button() from "coatx/button" (stateful widgets come from "@ilha/ui-sdk/*" parts). ${see("no-utility-classes")}`,
+      utilities: `Classes "{{names}}" look like Tailwind utilities, which have no styles behind them in a coatx app (coatx ships its own pre-compiled CSS). Fix: move layout into stylex.create and style surfaces with a coatx recipe such as button() from "coatx/button" (stateful widgets come from "@ilha/ui-sdk/*" parts). ${see("no-utility-classes")}`,
     },
     schema: [],
     type: "problem",
@@ -540,76 +597,189 @@ const ALLOWED_COLOR_WORDS = new Set([
 const HEX_RE =
   /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})(?![0-9a-fA-F])/u;
 
-const COLOR_FN_RE = /\b(?:rgba?|hsla?|hwb|lab|lch|oklch|oklab|color)\s*\(/iu;
+const COLOR_FN_RE =
+  /\b(?:rgba?|hsla?|hwb|lab|lch|oklch|oklab|color)\s*\([^()]*\)/iu;
 
-/** Property names whose values may embed a colour inside a shorthand. */
-const COLOR_PROP_RE =
-  /color|background|border|outline|fill|stroke|shadow|decoration|caret|accent|column-rule|flood|lighting/iu;
+/**
+ * Properties whose values may carry a colour (Main's list). Anything else —
+ * `gridArea`, `fontFamily`, `animationName`, layout, typography — is never a
+ * colour, no matter what the string looks like. Custom properties may hold
+ * anything, so they only match hex/functions, never bare colour words.
+ */
+const COLOR_KEYS = new Set([
+  "color",
+  "background",
+  "backgroundColor",
+  "backgroundImage",
+  "boxShadow",
+  "textShadow",
+  "fill",
+  "stroke",
+  "caretColor",
+  "accentColor",
+  "scrollbarColor",
+  "filter",
+]);
 
-const hasNamedColorWord = (value) =>
-  value
+const COLOR_PREFIXES = ["border", "outline", "textDecoration", "columnRule"];
+
+const camelProp = (prop) =>
+  prop
+    .split("-")
+    .map((part, index) =>
+      index === 0 ? part : part.slice(0, 1).toUpperCase() + part.slice(1)
+    )
+    .join("");
+
+/** "full" (hex/functions/named), "hex" (custom properties), or null. */
+const colorBearing = (key) => {
+  if (key === null) {
+    return null;
+  }
+
+  if (key.startsWith("--")) {
+    return "hex";
+  }
+
+  const camel = key.includes("-") ? camelProp(key.toLowerCase()) : key;
+
+  if (COLOR_KEYS.has(camel)) {
+    return "full";
+  }
+
+  return COLOR_PREFIXES.some((prefix) => camel.startsWith(prefix))
+    ? "full"
+    : null;
+};
+
+/** Nested style rules (`:hover`, `@media`) versus plain values. */
+const isSelectorKey = (key) =>
+  key !== null &&
+  (key.startsWith(":") ||
+    key.startsWith("@") ||
+    key.startsWith("[") ||
+    key.startsWith("&") ||
+    key.startsWith(">") ||
+    key.startsWith("+") ||
+    key.startsWith("~") ||
+    key.startsWith("*"));
+
+const HEX_G_RE = new RegExp(HEX_RE.source, "gu");
+const COLOR_FN_G_RE = new RegExp(COLOR_FN_RE.source, "giu");
+
+const namedColorWords = (text) =>
+  text
     .split(/[\s,()/]+/u)
-    .some(
+    .filter(
       (word) =>
         word !== "" &&
         !ALLOWED_COLOR_WORDS.has(word.toLowerCase()) &&
         NAMED_COLORS.has(word.toLowerCase())
     );
 
-/**
- * Decide whether a style string hardcodes a colour. `var()` (token
- * references), `url()` (ids/gradients by reference) and `color-mix()` over
- * tokens are always allowed; bare `stylex` keys such as grid areas or font
- * stacks only match on an exact named colour.
- */
-const isHardcodedColor = (value, { shorthand = false } = {}) => {
-  const text = value.trim();
-
-  if (
-    text === "" ||
-    text.includes("var(") ||
-    text.includes("url(") ||
-    /color-mix\s*\(/iu.test(text)
-  ) {
-    return false;
-  }
-
-  if (HEX_RE.test(text) || COLOR_FN_RE.test(text)) {
-    return true;
-  }
-
-  return shorthand
-    ? hasNamedColorWord(text)
-    : NAMED_COLORS.has(text.toLowerCase());
-};
-
 const noHardcodedColor = {
   create(context) {
     const stylexNamespaces = new Set(["stylex"]);
     const stylexCreators = new Set();
 
-    const reportColor = (value, node, messageId) => {
-      context.report({ data: { name: value.trim() }, messageId, node });
+    const reportColor = (colour, node, messageId) => {
+      context.report({ data: { name: colour }, messageId, node });
     };
 
-    const checkObjectValue = (value, messageId, shorthand) => {
-      if (isStringLiteral(value)) {
-        if (isHardcodedColor(value.value, { shorthand })) {
-          reportColor(value.value, value, messageId);
+    /**
+     * Report every hardcoded colour in a string: hex and colour functions
+     * always, named words only when the property may carry one. `var()`,
+     * `url()` and `color-mix()` pass through untouched.
+     */
+    const checkColorString = (text, node, messageId, bearing) => {
+      if (
+        text.trim() === "" ||
+        text.includes("var(") ||
+        text.includes("url(") ||
+        /color-mix\s*\(/iu.test(text)
+      ) {
+        return;
+      }
+
+      for (const match of text.matchAll(HEX_G_RE)) {
+        reportColor(match[0], node, messageId);
+      }
+
+      for (const match of text.matchAll(COLOR_FN_G_RE)) {
+        reportColor(match[0], node, messageId);
+      }
+
+      if (bearing === "full") {
+        for (const word of namedColorWords(text)) {
+          reportColor(word, node, messageId);
         }
+      }
+    };
+
+    const checkColorValue = (value, node, messageId, bearing) => {
+      if (isStringLiteral(value)) {
+        checkColorString(stringValue(value) ?? "", node, messageId, bearing);
       } else if (value?.type === "TemplateLiteral") {
         for (const quasi of value.quasis) {
-          const text = quasi.value.cooked ?? "";
+          checkColorString(quasi.value.cooked ?? "", quasi, messageId, bearing);
+        }
+      }
+    };
 
-          if (isHardcodedColor(text, { shorthand })) {
-            reportColor(text, quasi, messageId);
+    /**
+     * Check the leaves of a conditional value (`{ default: "red" }`): keys
+     * are conditions, so every string leaf inherits the property's bearing.
+     */
+    const checkValueLeaves = (node, messageId, bearing) => {
+      const stack = [node];
+
+      while (stack.length > 0) {
+        const current = stack.pop();
+
+        if (!isNode(current)) {
+          continue;
+        }
+
+        if (isStringLiteral(current) || current.type === "TemplateLiteral") {
+          checkColorValue(current, current, messageId, bearing);
+        } else if (current.type === "ObjectExpression") {
+          for (const prop of current.properties) {
+            if (prop.type === "Property") {
+              stack.push(prop.value);
+            }
+          }
+        } else if (current.type === "ArrayExpression") {
+          for (const element of current.elements) {
+            stack.push(element);
           }
         }
       }
     };
 
-    /** Walk a style object: colour keys match shorthands, anything nests. */
-    const checkStyleObject = (node, messageId) => {
+    /** Check one colour-bearing property value (plain, conditional, fallback). */
+    const checkBearingValue = (value, prop, messageId, bearing) => {
+      if (value?.type === "ObjectExpression") {
+        checkValueLeaves(value, messageId, bearing);
+      } else if (value?.type === "ArrayExpression") {
+        for (const element of value.elements) {
+          if (element?.type === "ObjectExpression") {
+            checkStyleDeclarations(element, messageId, false);
+          } else if (element !== null && element !== undefined) {
+            checkColorValue(element, element, messageId, bearing);
+          }
+        }
+      } else {
+        checkColorValue(value, value ?? prop, messageId, bearing);
+      }
+    };
+
+    /**
+     * Walk style declarations. Colour-bearing properties check their values;
+     * anything else (`gridArea`, `fontFamily`, …) is skipped outright, even
+     * when nested inside its conditions. Nested rules (`:hover`, `@media`)
+     * recurse as declarations.
+     */
+    const checkStyleDeclarations = (node, messageId, isTop) => {
       for (const prop of node.properties) {
         if (prop.type === "SpreadElement") {
           continue;
@@ -627,23 +797,23 @@ const noHardcodedColor = {
           key = stringValue(prop.key);
         }
 
-        if (prop.value?.type === "ObjectExpression") {
-          checkStyleObject(prop.value, messageId);
-        } else if (prop.value?.type === "ArrayExpression") {
-          for (const element of prop.value.elements) {
-            if (element?.type === "ObjectExpression") {
-              checkStyleObject(element, messageId);
-            } else {
-              checkObjectValue(element, messageId, true);
-            }
+        const { value } = prop;
+
+        if (isTop || isSelectorKey(key)) {
+          if (value?.type === "ObjectExpression") {
+            checkStyleDeclarations(value, messageId, false);
           }
-        } else {
-          checkObjectValue(
-            prop.value,
-            messageId,
-            key !== null && COLOR_PROP_RE.test(key)
-          );
+
+          continue;
         }
+
+        const bearing = colorBearing(key);
+
+        if (bearing === null) {
+          continue;
+        }
+
+        checkBearingValue(value, prop, messageId, bearing);
       }
     };
 
@@ -694,44 +864,64 @@ const noHardcodedColor = {
         }
 
         if (isStringLiteral(value)) {
-          // `style="color: red"` — split declarations so only colour
-          // properties match shorthands; anything else needs an exact word.
-          for (const declaration of value.value.split(";")) {
+          // `style="color: red"` — split declarations and only inspect
+          // colour-bearing properties (`grid-area` and `font-family` pass).
+          for (const declaration of stringValue(value).split(";")) {
             const colon = declaration.indexOf(":");
 
             if (colon === -1) {
-              if (isHardcodedColor(declaration)) {
-                reportColor(declaration, value, "styleColor");
-              }
-
+              checkColorString(declaration, value, "styleColor", null);
               continue;
             }
 
             const prop = declaration.slice(0, colon).trim();
-            const propValue = declaration.slice(colon + 1);
+            const bearing = colorBearing(prop);
 
-            if (
-              isHardcodedColor(propValue, {
-                shorthand: COLOR_PROP_RE.test(prop),
-              })
-            ) {
-              reportColor(propValue, value, "styleColor");
+            if (bearing !== null) {
+              checkColorString(
+                declaration.slice(colon + 1),
+                value,
+                "styleColor",
+                bearing
+              );
             }
           }
         } else if (value.type === "JSXExpressionContainer") {
           const { expression } = value;
 
           if (expression.type === "ObjectExpression") {
-            checkStyleObject(expression, "styleColor");
+            checkStyleDeclarations(expression, "styleColor", false);
           } else if (
             expression.type === "TemplateLiteral" ||
             isStringLiteral(expression)
           ) {
-            checkObjectValue(expression, "styleColor", true);
+            checkColorValue(expression, expression, "styleColor", "full");
           } else {
+            // Property unknown (a helper call, a conditional): hex and
+            // colour functions still report; bare words stay silent.
             eachStyleStringIn(expression, (text, strNode) => {
-              if (isHardcodedColor(text, { shorthand: true })) {
-                reportColor(text, strNode, "styleColor");
+              if (text.includes(":")) {
+                for (const declaration of text.split(";")) {
+                  const colon = declaration.indexOf(":");
+
+                  if (colon === -1) {
+                    continue;
+                  }
+
+                  const prop = declaration.slice(0, colon).trim();
+                  const bearing = colorBearing(prop);
+
+                  if (bearing !== null) {
+                    checkColorString(
+                      declaration.slice(colon + 1),
+                      strNode,
+                      "styleColor",
+                      bearing
+                    );
+                  }
+                }
+              } else {
+                checkColorString(text, strNode, "styleColor", null);
               }
             });
           }
@@ -744,7 +934,7 @@ const noHardcodedColor = {
 
         for (const arg of node.arguments) {
           if (arg?.type === "ObjectExpression") {
-            checkStyleObject(arg, "stylexColor");
+            checkStyleDeclarations(arg, "stylexColor", true);
           }
         }
       },
@@ -757,8 +947,8 @@ const noHardcodedColor = {
       url: `${DOCS}#no-hardcoded-color`,
     },
     messages: {
-      styleColor: `Hardcoded colour "{{name}}" in a JSX style value. Fix: use a coatx token via themeVars({ colors: {...} }) from "coatx/themes.stylex" or a var(--token) reference instead of the literal. ${see("no-hardcoded-color")}`,
-      stylexColor: `Hardcoded colour "{{name}}" in a stylex.create value (layout only). Fix: move the colour into a coatx token via themeVars({ colors: {...} }) from "coatx/themes.stylex" and reference var(--token) here. ${see("no-hardcoded-color")}`,
+      styleColor: `Hardcoded colour "{{name}}" in a JSX style attribute. Fix: move it into stylex.create with a token such as colors.primary or colors.mutedForeground from "coatx/tokens.stylex", or use var(--your-token). ${see("no-hardcoded-color")}`,
+      stylexColor: `Hardcoded colour "{{name}}" in a stylex.create value (layout only). Fix: use a token such as colors.primary or colors.mutedForeground from "coatx/tokens.stylex" in stylex.create. ${see("no-hardcoded-color")}`,
     },
     schema: [],
     type: "problem",

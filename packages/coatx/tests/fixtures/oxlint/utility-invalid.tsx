@@ -17,5 +17,11 @@ export const InvalidUtilities = ({ active }: { active: boolean }) => (
     <span class={cx(buttonStyles.base, { class: "items-center justify-between gap-4" })}>
       cx class option
     </span>
+    <span class="flex px-4">weak token promoted by a strong sibling</span>
+    <span class="md:block">variant promotes a weak token</span>
+    <span class="hover:underline dark:invert">
+      single-word utilities under variants
+    </span>
+    <span class="text-muted-foreground">unmistakable shadcn token</span>
   </div>
 );
