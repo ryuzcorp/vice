@@ -1,4 +1,11 @@
-import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  copyFile,
+  mkdir,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 
 import { transformAsync } from "@babel/core";
@@ -133,6 +140,13 @@ const build = async (): Promise<void> => {
   );
 
   await writeFile(path.join(DIST_DIR, "styles.css"), `${css}\n`);
+
+  // The oxlint plugin ships as plain CJS (like `ilha/oxlint`): no compile
+  // step, no runtime dependencies — copy it verbatim into the tarball.
+  await copyFile(
+    path.join(SRC_DIR, "oxlint.cjs"),
+    path.join(DIST_DIR, "oxlint.cjs")
+  );
 
   const tsc = Bun.spawnSync(["bun", "x", "tsc", "-p", "tsconfig.build.json"], {
     cwd: ROOT,

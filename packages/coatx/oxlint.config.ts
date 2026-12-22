@@ -11,6 +11,8 @@ export default defineConfig({
     // Documentation site & Apache-2.0 sink demo (not published in coatx tarball).
     "sink/**",
     "website/**",
+    // oxlint fixtures carry intentional violations for tests/oxlint-plugin.test.ts.
+    "tests/fixtures/**",
   ],
   overrides: [
     {

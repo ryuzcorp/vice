@@ -1,6 +1,6 @@
 {
   "include": ["src/**/*", "scripts/**/*", "tests/**/*"],
-  "exclude": ["dist", "node_modules", "tests/consumers"],
+  "exclude": ["dist", "node_modules", "tests/consumers", "tests/fixtures"],
   "compilerOptions": {
     "target": "ES2022",
     "useDefineForClassFields": true,
