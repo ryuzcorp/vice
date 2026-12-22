@@ -6,10 +6,11 @@
 // of crates/outer/tests/fixtures/apply/) pin the writes and every refusal
 // message byte for byte.
 //
-// - A tree without a `coatx` dependency in `package.json` (missing or
-//   unparsable counts as without) predates the VICE stack and refuses
-//   up front, before any other check — even file-only examples would
-//   break its Tailwind/daisyUI build.
+// - A tree without the mandatory stack dependencies (`ilha`,
+//   `@ilha/ui-sdk`, `coatx`) in `package.json` (missing or unparsable
+//   counts as without) predates the VICE stack and refuses up front,
+//   before any other check — even file-only examples would break its
+//   pre-stack build.
 // - Nav icons merge into the braces on the `// vice:nav-icons` line,
 //   deduplicated and sorted byte-wise. New items insert just above the
 //   `// vice:nav-items` line with the same indentation:
@@ -28,8 +29,8 @@
 //   rejected, and neither engine touches package.json (merging it
 //   needs order-preserving edits neither engine does; re-serialising
 //   would reorder the user's file). `package.json` is still read: the
-//   tree must carry a `coatx` dependency (see LEGACY_APP_REFUSAL),
-//   or the apply refuses up front.
+//   tree must carry the `ilha`, `@ilha/ui-sdk`, and `coatx` dependencies
+//   (see LEGACY_APP_REFUSAL), or the apply refuses up front.
 // - `packages` declares minimum template-package versions
 //   (`{ coatx: ">=0.1.0-beta.3" }`): before writing anything, each
 //   resolved example's minimums are checked against the app's installed
@@ -439,12 +440,18 @@ async function collectCopyFiles(examplesDir: string, name: string): Promise<{ re
   await walk(path.join(examplesDir, name), "");
   return out;
 }
-const LEGACY_APP_REFUSAL = `this app predates the VICE stack: package.json has no "coatx" dependency, so examples can't be applied. Copy the example's files by hand instead.`;
+/// The mandatory VICE stack: every scaffolded app carries all three, every
+/// UI component comes from `@ilha/ui-sdk`, and all styling goes through
+/// `coatx`. Both engines check these exact names in this exact order.
+const STACK_DEPENDENCIES = ["ilha", "@ilha/ui-sdk", "coatx"] as const;
+
+const LEGACY_APP_REFUSAL = `this app predates the VICE stack: package.json does not list the mandatory ilha + @ilha/ui-sdk + coatx dependencies, so examples can't be applied. Copy the example's files by hand instead.`;
 
 /// Whether `treeDir` proves it is a VICE app: its `package.json` names
-/// `coatx` in `dependencies` or `devDependencies`. A missing or
-/// unparsable `package.json` proves nothing, so it refuses too.
-async function hasCoatxDependency(treeDir: string): Promise<boolean> {
+/// every stack dependency (`ilha`, `@ilha/ui-sdk`, `coatx`) in
+/// `dependencies` or `devDependencies`. A missing or unparsable
+/// `package.json` proves nothing, so it refuses too.
+async function hasStackDependencies(treeDir: string): Promise<boolean> {
   let raw: string;
   try {
     raw = await readFile(path.join(treeDir, "package.json"), "utf8");
@@ -459,10 +466,13 @@ async function hasCoatxDependency(treeDir: string): Promise<boolean> {
   }
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return false;
   const pkg = parsed as Record<string, unknown>;
-  return ["dependencies", "devDependencies"].some((section) => {
+  const sections = ["dependencies", "devDependencies"].map((section) => {
     const deps = pkg[section];
-    return typeof deps === "object" && deps !== null && !Array.isArray(deps) && "coatx" in deps;
+    return typeof deps === "object" && deps !== null && !Array.isArray(deps)
+      ? (deps as Record<string, unknown>)
+      : null;
   });
+  return STACK_DEPENDENCIES.every((name) => sections.some((deps) => deps !== null && name in deps));
 }
 async function exampleNames(examplesDir: string): Promise<string[]> {
   try {
@@ -699,7 +709,7 @@ export async function applyExamples(request: ApplyRequest): Promise<ApplyResult>
   const { treeDir, examplesDir, names, template } = request;
   // The VICE gate first: a legacy tree refuses before any other check, so
   // even file-only examples name the hand-copy path.
-  if (!(await hasCoatxDependency(treeDir))) fail(LEGACY_APP_REFUSAL);
+  if (!(await hasStackDependencies(treeDir))) fail(LEGACY_APP_REFUSAL);
   const resolved = await resolveExamples(examplesDir, names);
   for (const meta of resolved) {
     if (meta.template !== template)

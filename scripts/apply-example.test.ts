@@ -58,8 +58,8 @@ export const NAV = [
   },
 };
 `,
-  "package.json": `{"name": "t", "private": true, "dependencies": {"coatx": "^0.1.0-beta.3"}, "devDependencies": {"vite-plus": "^1.10.0"}}\n`,
-  "bun.lock": `{"lockfileVersion": 1, "packages": {"coatx": ["coatx@0.1.0-beta.3", "", {}, "x"], "vite-plus": ["vite-plus@1.10.0", "", {}, "x"]}}\n`,
+  "package.json": `{"name": "t", "private": true, "dependencies": {"ilha": "^0.17.4", "@ilha/ui-sdk": "0.1.0-beta.3", "coatx": "^0.1.0-beta.3"}, "devDependencies": {"vite-plus": "^1.10.0"}}\n`,
+  "bun.lock": `{"lockfileVersion": 1, "packages": {"ilha": ["ilha@0.17.4", "", {}, "x"], "@ilha/ui-sdk": ["@ilha/ui-sdk@0.1.0-beta.3", "", {}, "x"], "coatx": ["coatx@0.1.0-beta.3", "", {}, "x"], "vite-plus": ["vite-plus@1.10.0", "", {}, "x"]}}\n`,
 };
 
 describe("golden fixtures", () => {
@@ -310,7 +310,7 @@ describe("apply", () => {
     const examplesDir = await mkdtemp(path.join(tmpdir(), "apply-test-legacy-ex-"));
     const workdir = await mkdtemp(path.join(tmpdir(), "apply-test-legacy-"));
     const refusal =
-      'this app predates the VICE stack: package.json has no "coatx" dependency, so examples can\'t be applied. Copy the example\'s files by hand instead.';
+      "this app predates the VICE stack: package.json does not list the mandatory ilha + @ilha/ui-sdk + coatx dependencies, so examples can't be applied. Copy the example's files by hand instead.";
     try {
       await writeTree(examplesDir, {
         "hello/example.json": JSON.stringify({ name: "hello", title: "H", summary: "H", template: "app" }),
@@ -323,12 +323,17 @@ describe("apply", () => {
       // Unparsable package.json refuses.
       await writeTree(workdir, { "package.json": "not json\n" });
       await expect(applyExamples(request)).rejects.toThrow(refusal);
-      // No coatx in either section refuses.
+      // A partial stack (ilha but no @ilha/ui-sdk or coatx) still refuses.
       await writeTree(workdir, { "package.json": `{"name": "t", "dependencies": {"ilha": "^0.17.2"}}\n` });
       await expect(applyExamples(request)).rejects.toThrow(refusal);
-      // A coatx devDependency passes the gate.
+      // Two of three still refuses.
       await writeTree(workdir, {
-        "package.json": `{"name": "t", "devDependencies": {"coatx": "^0.1.0-beta.2"}}\n`,
+        "package.json": `{"name": "t", "dependencies": {"ilha": "^0.17.4", "coatx": "^0.1.0-beta.2"}}\n`,
+      });
+      await expect(applyExamples(request)).rejects.toThrow(refusal);
+      // Stack dependencies in devDependencies pass the gate.
+      await writeTree(workdir, {
+        "package.json": `{"name": "t", "devDependencies": {"ilha": "^0.17.4", "@ilha/ui-sdk": "0.1.0-beta.3", "coatx": "^0.1.0-beta.2"}}\n`,
       });
       const result = await applyExamples(request);
       expect(result.added).toEqual(["hello"]);
@@ -357,7 +362,7 @@ describe("packages", () => {
   test("prerelease ordering decides the refusal", async () => {
     // beta.11 > beta.3 numerically (not lexicographically): satisfied.
     let dirs = await setup({ coatx: ">=0.1.0-beta.3" }, {
-      "package.json": `{"name": "t", "dependencies": {"coatx": "^0.1.0-beta.2"}}\n`,
+      "package.json": `{"name": "t", "dependencies": {"ilha": "^0.17.4", "@ilha/ui-sdk": "0.1.0-beta.3", "coatx": "^0.1.0-beta.2"}}\n`,
       "bun.lock": lock("0.1.0-beta.11"),
     });
     try {
@@ -369,7 +374,7 @@ describe("packages", () => {
     }
     // A release satisfies a prerelease minimum.
     dirs = await setup({ coatx: ">=0.1.0-beta.3" }, {
-      "package.json": `{"name": "t", "dependencies": {"coatx": "^0.1.0"}}\n`,
+      "package.json": `{"name": "t", "dependencies": {"ilha": "^0.17.4", "@ilha/ui-sdk": "0.1.0-beta.3", "coatx": "^0.1.0"}}\n`,
       "bun.lock": lock("0.1.0"),
     });
     try {
@@ -384,7 +389,7 @@ describe("packages", () => {
   test("stale lockfiles and bad versions refuse with the fix", async () => {
     // package.json lists the package but bun.lock resolves nothing for it.
     let dirs = await setup({ coatx: ">=0.1.0-beta.3" }, {
-      "package.json": `{"name": "t", "dependencies": {"coatx": "^0.1.0-beta.3"}}\n`,
+      "package.json": `{"name": "t", "dependencies": {"ilha": "^0.17.4", "@ilha/ui-sdk": "0.1.0-beta.3", "coatx": "^0.1.0-beta.3"}}\n`,
       "bun.lock": JSON.stringify({ lockfileVersion: 1, packages: {} }),
     });
     try {
@@ -397,7 +402,7 @@ describe("packages", () => {
     }
     // An unparsable resolved version refuses instead of comparing wrong.
     dirs = await setup({ coatx: ">=0.1.0-beta.3" }, {
-      "package.json": `{"name": "t", "dependencies": {"coatx": "^0.1.0-beta.3"}}\n`,
+      "package.json": `{"name": "t", "dependencies": {"ilha": "^0.17.4", "@ilha/ui-sdk": "0.1.0-beta.3", "coatx": "^0.1.0-beta.3"}}\n`,
       "bun.lock": lock("yesterday"),
     });
     try {

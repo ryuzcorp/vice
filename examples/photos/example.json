@@ -5,5 +5,8 @@
   "template": "app",
   "requires": ["passkeys"],
   "nav": [{ "href": "/photos", "label": "Photos", "icon": "Camera" }],
-  "bindings": { "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "photos" }] }
+  "bindings": { "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "photos" }] },
+  "packages": {
+    "coatx": ">=0.1.0-beta.3"
+  }
 }
