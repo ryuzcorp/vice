@@ -1,24 +1,11 @@
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { describe, expect, test } from "vite-plus/test";
 
-const require = createRequire(import.meta.url);
-
-interface CoatxOxlintPlugin {
-  meta: { name: string };
-  rules: {
-    "no-utility-classes": unknown;
-    "no-hardcoded-color": unknown;
-    "no-unstyled-control": unknown;
-    "no-other-ui-kit": unknown;
-  };
-}
-
-const plugin: CoatxOxlintPlugin = require("../dist/oxlint.cjs");
+import plugin from "../src/oxlint.js";
 
 const FIXTURES = path.join(import.meta.dirname, "fixtures/oxlint");
 
@@ -43,7 +30,7 @@ const runOxlint = (files: string[]): Diagnostic[] => {
   writeFileSync(
     path.join(dir, "oxlint.config.json"),
     JSON.stringify({
-      jsPlugins: [path.join(import.meta.dirname, "..", "dist", "oxlint.cjs")],
+      jsPlugins: [path.join(import.meta.dirname, "..", "dist", "oxlint.js")],
       rules: Object.fromEntries(
         RULES.map((rule) => [`oxlint-plugin-coatx/${rule}`, "error"])
       ),

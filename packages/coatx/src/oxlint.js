@@ -1,5 +1,3 @@
-"use strict";
-
 /**
  * coatx oxlint plugin (`coatx/oxlint`).
  *
@@ -17,7 +15,7 @@
  * - `no-other-ui-kit` — imports of React, Tailwind, Radix/MUI/Chakra and
  *   friends, CSS-in-JS, and other headless kits.
  *
- * Shape mirrors `ilha/oxlint`: `module.exports = { meta: { name }, rules }`
+ * Shape mirrors `ilha/oxlint`: a default export of `{ meta: { name }, rules }`
  * where each rule is `{ create(context), meta: { docs, messages, schema,
  * type } }`. No runtime dependencies.
  */
@@ -1206,7 +1204,7 @@ const noOtherUiKit = {
   },
 };
 
-module.exports = {
+export default {
   meta: { name: "oxlint-plugin-coatx" },
   rules: {
     "no-utility-classes": noUtilityClasses,

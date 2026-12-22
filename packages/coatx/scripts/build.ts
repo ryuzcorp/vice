@@ -141,11 +141,12 @@ const build = async (): Promise<void> => {
 
   await writeFile(path.join(DIST_DIR, "styles.css"), `${css}\n`);
 
-  // The oxlint plugin ships as plain CJS (like `ilha/oxlint`): no compile
-  // step, no runtime dependencies — copy it verbatim into the tarball.
-  await copyFile(
-    path.join(SRC_DIR, "oxlint.cjs"),
-    path.join(DIST_DIR, "oxlint.cjs")
+  // The oxlint plugin is plain ESM with no compile step and no runtime
+  // dependencies: copy it and its types verbatim into the tarball.
+  await Promise.all(
+    ["oxlint.js", "oxlint.d.ts"].map((file) =>
+      copyFile(path.join(SRC_DIR, file), path.join(DIST_DIR, file))
+    )
   );
 
   const tsc = Bun.spawnSync(["bun", "x", "tsc", "-p", "tsconfig.build.json"], {

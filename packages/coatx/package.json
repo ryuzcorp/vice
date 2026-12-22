@@ -174,7 +174,10 @@
       "types": "./dist/navigation-menu.d.ts",
       "import": "./dist/navigation-menu.js"
     },
-    "./oxlint": "./dist/oxlint.cjs",
+    "./oxlint": {
+      "types": "./dist/oxlint.d.ts",
+      "import": "./dist/oxlint.js"
+    },
     "./pagination": {
       "types": "./dist/pagination.d.ts",
       "import": "./dist/pagination.js"
