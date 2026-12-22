@@ -3,10 +3,12 @@
 //
 //   examples/<name>/example.json + README.md + files at app-relative paths
 //
-// For each example it validates metadata and file limits, then proves the
-// files work: copy templates/<template> to a temp dir, apply the example
-// with scripts/apply-example.ts (plus its `requires`), and run `bun
-// install`, `bun run check`, and `bun run build` there. The two combined
+// For each example it validates metadata and file limits, proves the
+// template scaffold lists the ilha + @ilha/ui-sdk + coatx dependencies,
+// then proves the files work: copy templates/<template> to a temp dir,
+// apply the example with scripts/apply-example.ts (plus its `requires`),
+// and run `bun install`, `bun run check`, and `bun run build` there. The
+// two combined
 // cases (`passkeys`+`photos`+`list-form` on the app template,
 // `newsletter`+`blog` on the website template) prove multi-example applies
 // the same way.
@@ -32,6 +34,99 @@ const LOG_TAIL_LINES = 50;
 // Template build output / installs are never part of the overlay source.
 const COPY_SKIP: Record<string, true> = { node_modules: true, dist: true, ".vite-hooks": true };
 
+// The VICE stack: Ilha for components and state, @ilha/ui-sdk for
+// interactive widgets, coatx recipes for surfaces and controls, StyleX for
+// layout only. Every template lists all three dependencies and its starter
+// code imports each of them; a scaffold missing any dependency fails the
+// check. Out-of-stack imports inside examples are the coatx/oxlint rule's
+// job, not this script's.
+const STACK_DEPS = ["ilha", "@ilha/ui-sdk", "coatx"] as const;
+// Build output / caches never scanned for stack imports: vendor trees
+// always match trivially, generated trees are not the scaffold.
+const SCAN_SKIP: Record<string, true> = {
+  ...COPY_SKIP,
+  ".astro": true,
+  ".cloudflare": true,
+  ".void": true,
+  ".wrangler": true,
+  out: true,
+  coverage: true,
+};
+const SCAN_EXTS: Record<string, true> = {
+  ".ts": true,
+  ".tsx": true,
+  ".astro": true,
+  ".js": true,
+  ".mjs": true,
+  ".mts": true,
+  ".cjs": true,
+  ".cts": true,
+};
+const IMPORT_SPEC_RE =
+  /(?:import|export)[^"']*?from\s*["']([^"']+)["']|import\s*\(\s*["']([^"']+)["']|require\s*\(\s*["']([^"']+)["']\)/g;
+
+/// Whether any scanned source under `dir` imports `name` (bare or subpath).
+async function hasImport(dir: string, name: string): Promise<boolean> {
+  let found = false;
+  async function walk(current: string): Promise<void> {
+    if (found) return;
+    for (const entry of (await readdir(current, { withFileTypes: true })).sort((a, b) =>
+      a.name < b.name ? -1 : 1,
+    )) {
+      if (found) return;
+      if (SCAN_SKIP[entry.name]) continue;
+      const abs = path.join(current, entry.name);
+      if (entry.isSymbolicLink()) continue;
+      if (entry.isDirectory()) {
+        await walk(abs);
+        continue;
+      }
+      if (!entry.isFile() || !SCAN_EXTS[path.extname(entry.name)]) continue;
+      const text = await readFile(abs, "utf8");
+      IMPORT_SPEC_RE.lastIndex = 0;
+      let match: RegExpExecArray | null;
+      while ((match = IMPORT_SPEC_RE.exec(text)) !== null) {
+        const spec = match[1] ?? match[2] ?? match[3] ?? "";
+        if (spec === name || spec.startsWith(`${name}/`)) {
+          found = true;
+          return;
+        }
+      }
+    }
+  }
+  await walk(dir);
+  return found;
+}
+
+/// A template proves it scaffolds the stack: `package.json` lists every
+/// stack dependency, and its own sources import each of them.
+async function checkTemplateStack(templateDir: string, template: string): Promise<string | null> {
+  let pkg: Record<string, unknown>;
+  try {
+    pkg = JSON.parse(await readFile(path.join(templateDir, "package.json"), "utf8")) as Record<
+      string,
+      unknown
+    >;
+  } catch (e) {
+    return `${template}: package.json is not valid JSON: ${e instanceof Error ? e.message : String(e)}`;
+  }
+  const sections = ["dependencies", "devDependencies"].map((section) => {
+    const deps = pkg[section];
+    return typeof deps === "object" && deps !== null && !Array.isArray(deps)
+      ? (deps as Record<string, unknown>)
+      : null;
+  });
+  for (const name of STACK_DEPS) {
+    if (!sections.some((deps) => deps !== null && name in deps))
+      return `${template}: package.json is missing the mandatory "${name}" dependency (stack: ilha + @ilha/ui-sdk + coatx)`;
+  }
+  for (const name of STACK_DEPS) {
+    if (!(await hasImport(templateDir, name)))
+      return `${template}: no scanned source imports "${name}" (starter code must import ilha, @ilha/ui-sdk, and coatx)`;
+  }
+  return null;
+}
+
 interface OverlayFile {
   abs: string;
   rel: string;
@@ -43,7 +138,8 @@ function usage(): string {
     "usage: check-examples.ts [--examples-dir <dir>] [--example <name>...] [--keep]",
     "",
     "Checks every example in <dir> (default <repo>/examples): validates the",
-    "metadata and file limits, applies it to a fresh template copy with",
+    "metadata and file limits, checks the template lists the",
+    "ilha + @ilha/ui-sdk + coatx dependencies, applies it to a fresh template copy with",
     "scripts/apply-example.ts, and runs `bun install`, `bun run check` and",
     "`bun run build` there. Also checks the combined cases (app:",
     "`passkeys`+`photos`+`list-form`; website: `newsletter`+`blog`).",
@@ -109,6 +205,19 @@ interface CheckResult {
   detail: string;
 }
 
+// Template stack results, cached: every case on the same template shares
+// one scan of the scaffold.
+const templateStackCache = new Map<string, string | null>();
+
+async function templateStack(template: string): Promise<string | null> {
+  let cached = templateStackCache.get(template);
+  if (cached === undefined) {
+    cached = await checkTemplateStack(path.join(ROOT, "templates", template), template);
+    templateStackCache.set(template, cached);
+  }
+  return cached;
+}
+
 // Combined applies: several examples on the same app, the way an agent
 // merges them — the apply engine resolves `requires`, renumbers
 // migrations, and merges nav lines and bindings.
@@ -158,6 +267,9 @@ async function checkCase(
     if (!files.some((f) => f.rel === "README.md")) return { name, ok: false, detail: `${member}: README.md missing` };
     if (!files.some((f) => f.rel === "example.json")) return { name, ok: false, detail: `${member}: example.json missing` };
   }
+
+  const stackError = await templateStack(template);
+  if (stackError) return { name, ok: false, detail: `non-compliant scaffold: ${stackError}` };
 
   const templateDir = path.join(ROOT, "templates", template);
   if (!(await isDir(templateDir))) return { name, ok: false, detail: `template missing: templates/${template}` };
