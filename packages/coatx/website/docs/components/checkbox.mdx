@@ -12,12 +12,7 @@ import { Checkbox, CheckboxIndicator } from "@ilha/ui-sdk/checkbox";
 import { checkbox, checkboxIndicator } from "coatx/checkbox";
 
 export const TermsCheckbox = () => (
-  <Checkbox
-    aria-label="Accept terms"
-    class={(state) =>
-      checkbox({ checked: state.checked, indeterminate: state.indeterminate }).class
-    }
-  >
+  <Checkbox aria-label="Accept terms" class={checkbox()}>
     <CheckboxIndicator keepMounted class={(state) => checkboxIndicator({ checked: state.checked })}>
       ✓
     </CheckboxIndicator>

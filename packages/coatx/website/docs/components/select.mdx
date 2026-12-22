@@ -25,10 +25,7 @@ export const ThemeSelect = () => (
     </SelectTrigger>
     <SelectContent class={selectContent()}>
       <SelectList>
-        <SelectItem
-          value="vega"
-          class={(s) => selectItem({ highlighted: s.highlighted, selected: s.selected }).class}
-        >
+        <SelectItem value="vega" class={selectItem()}>
           Neutral / Vega
         </SelectItem>
       </SelectList>

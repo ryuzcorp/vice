@@ -645,11 +645,7 @@ function SelectDemo() {
             { id: "slate", label: "Slate" },
             { id: "zinc", label: "Zinc" },
           ].map((item) => (
-            <SelectItem
-              key={item.id}
-              value={item.id}
-              class={(s) => selectItem({ highlighted: s.highlighted, selected: s.selected }).class}
-            >
+            <SelectItem key={item.id} value={item.id} class={selectItem()}>
               {item.label}
             </SelectItem>
           ))}
@@ -1355,7 +1351,7 @@ function MenuDemo() {
             <MenuSeparator class={menuSeparator()} />
             <MenuItem
               onSelect={() => last.set("Delete")}
-              class={(s) => menuItem({ destructive: true, highlighted: s.highlighted }).class}
+              class={menuItem({ destructive: true })}
             >
               Delete <MenuShortcut class={menuShortcut()}>⌫</MenuShortcut>
             </MenuItem>
