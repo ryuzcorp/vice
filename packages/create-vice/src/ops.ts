@@ -26,7 +26,7 @@ import {
   writeJsonFile,
 } from "./util.ts";
 
-export const VICE_JSON_SCHEMA_URL = "https://vice.ryuz.eu/schemas/vice.json";
+export const VICE_JSON_SCHEMA_URL = "https://ryuzcorp.com/vice/schemas/vice.json";
 
 async function cliVersion(): Promise<string> {
   try {

@@ -7,7 +7,7 @@ import { applyExamples } from "../../../scripts/apply-example.ts";
 import { parseArgs } from "../src/cli.ts";
 import { listData } from "../src/list.ts";
 import { handleMcpRequest } from "../src/mcp.ts";
-import { detectTemplate, runAdd, runCreate } from "../src/ops.ts";
+import { VICE_JSON_SCHEMA_URL, detectTemplate, runAdd, runCreate } from "../src/ops.ts";
 import { examplesDir, templateDir } from "../src/paths.ts";
 import {
   ADD_SCHEMA,
@@ -211,6 +211,8 @@ describe("create and add", () => {
     expect(vice["template"]).toBe("app");
     expect(vice["examples"]).toEqual([]);
     expect(typeof vice["version"]).toBe("string");
+    expect(VICE_JSON_SCHEMA_URL).toBe("https://ryuzcorp.com/vice/schemas/vice.json");
+    expect(vice["$schema"]).toBe(VICE_JSON_SCHEMA_URL);
     expect(await fileExists(path.join(dir, "node_modules"))).toBe(false);
     expect(await fileExists(path.join(dir, ".git"))).toBe(false);
     // The bundle ships `.gitignore` as `_gitignore`; create restores it.

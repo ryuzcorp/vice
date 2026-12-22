@@ -1,6 +1,8 @@
 # create-vice
 
-Scaffold VICE projects — Void + Ilha + Cello + Effect, styled with StyleX + coatx.
+Scaffold VICE projects — Void + Ilha + Cello + Effect. Stack: Ilha for
+components and state, @ilha/ui-sdk for interactive widgets, coatx recipes
+for surfaces and controls, StyleX for layout only.
 
 ```sh
 bun create vice my-shop --template app --examples passkeys,photos

@@ -28,7 +28,7 @@ const TOOLS: McpTool[] = [
   {
     name: "create",
     description:
-      "Scaffold a new VICE project (app, website, or game): copy the template, set names from dir, apply examples (game has none), install, git init.",
+      "Scaffold a new VICE project (app, website, or game): copy the template, set names from dir, apply examples (game has none), install, git init. Stack: Ilha for components and state, @ilha/ui-sdk for interactive widgets, coatx recipes for surfaces and controls, StyleX for layout only.",
     inputSchema: CREATE_SCHEMA as unknown as Record<string, unknown>,
   },
   {

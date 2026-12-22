@@ -36,7 +36,8 @@ export interface AddOptions {
 export const CREATE_SCHEMA = {
   $schema: "http://json-schema.org/draft-07/schema#",
   title: "vice create payload",
-  description: "Scaffold a VICE project from a template, then apply examples.",
+  description:
+    "Scaffold a VICE project from a template, then apply examples. Stack: Ilha for components and state, @ilha/ui-sdk for interactive widgets, coatx recipes for surfaces and controls, StyleX for layout only.",
   type: "object",
   required: ["dir"],
   additionalProperties: false,
@@ -64,7 +65,8 @@ export const CREATE_SCHEMA = {
 export const ADD_SCHEMA = {
   $schema: "http://json-schema.org/draft-07/schema#",
   title: "vice add payload",
-  description: "Apply examples to an existing VICE project.",
+  description:
+    "Apply examples to an existing VICE project (its package.json must list ilha, @ilha/ui-sdk and coatx).",
   type: "object",
   required: ["examples"],
   additionalProperties: false,

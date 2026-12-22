@@ -31,6 +31,9 @@ type Subcommand = (typeof SUBCOMMANDS)[number];
 
 export const HELP = `vice — the VICE stack scaffolder and project assistant.
 
+Stack: Ilha for components and state, @ilha/ui-sdk for interactive
+widgets, coatx recipes for surfaces and controls, StyleX for layout only.
+
 Usage:
   create-vice [dir] [--template app|website|game] [--examples a,b] [--pm bun|npm|pnpm]
               [--no-install] [--no-git] [--yes] [--json]
