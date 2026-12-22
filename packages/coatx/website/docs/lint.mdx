@@ -30,7 +30,7 @@ Every diagnostic says what is wrong and ends with a concrete `Fix:` naming the c
 
 ## no-utility-classes
 
-Flags Tailwind-style utility tokens in `class`/`className` string literals, template literals, literals inside expressions there, and in the `class` option of coatx recipe calls:
+Flags Tailwind-style utility tokens in `class`/`className` string literals, template literals, literals inside expressions there, and in the `class` option of coatx recipe calls. Each class value gets a single report listing every offending token it contains:
 
 ```tsx
 // bad: no Tailwind build backs these tokens in a coatx app
@@ -39,11 +39,13 @@ Flags Tailwind-style utility tokens in `class`/`className` string literals, temp
 <button type="button" class={button({ class: "w-full" })}>…</button>
 ```
 
-Your own class names are left alone — `nav-link`, `seat seat-mine`, `hero` and `card-title` never match. Layout belongs in `stylex.create`, surfaces and controls in coatx recipes.
+Tokens come in two strengths. Strong tokens are unmistakable utilities (`px-4`, `gap-2`, `items-center`, `w-full`, `text-sm`, `bg-red-500`, `rounded-lg`, `md:grid-cols-3`, `w-[320px]`, `text-muted-foreground`) and always report. Weak tokens are plausible app class names (`block`, `flex`, `text-muted`, `bg-image`, `content-header`, `object-cover`) and report only next to a strong token in the same class value — or under a variant prefix, so `md:block`, `hover:underline` and `dark:invert` still report while bare `block` alone stays silent.
+
+Your own class names are left alone — `nav-link`, `seat seat-mine`, `hero`, `card-title`, `snap-shot`, `rounded-box` and `transition-group` never match. Layout belongs in `stylex.create`, surfaces and controls in coatx recipes.
 
 ## no-hardcoded-color
 
-Flags literal colours — hex, `rgb()`/`hsl()`/`oklch()` and friends, named colours — in JSX `style` values and in `stylex.create` values:
+Flags literal colours — hex, `rgb()`/`hsl()`/`oklch()` and friends, named colours — but only on properties that can carry a colour (`color`, `background*`, `border*`, `outline*`, `boxShadow`, `textShadow`, `fill`, `stroke`, `caretColor`, `accentColor`, `textDecoration*`, `columnRule*`, `scrollbarColor`, `filter`, and custom properties for hex/functions only), in camelCase and kebab-case, in objects, strings and template literals. Each offending colour reports on its own:
 
 ```tsx
 // bad: hardcodes a colour outside the token system
@@ -53,7 +55,7 @@ const styles = stylex.create({
 <span style={{ color: "red" }}>…</span>
 ```
 
-`transparent`, `currentColor` and `inherit` are allowed, as is anything built on tokens: `var(--token)` references, `color-mix()` over tokens, and interpolated variables. The sanctioned token APIs `themeVars()` / `themeStyle()` from `coatx/themes.stylex` are never flagged, and neither are colour-looking strings elsewhere (a helper returning `"#ffffff"`, an SVG `url(#id)`).
+Property-aware means `gridArea: "red"`, `fontFamily: "Tan, Red Hat"` and `grid-templateAreas: "'tan red'"` stay silent, as do nested conditions under non-colour properties. `transparent`, `currentColor` and `inherit` are allowed, as is anything built on tokens: `var(--token)` references, `color-mix()` over tokens, and interpolated variables. The sanctioned token APIs `themeVars()` / `themeStyle()` from `coatx/themes.stylex` are never flagged, and neither are colour-looking strings elsewhere (a helper returning `"#ffffff"`, an SVG `url(#id)`).
 
 ## no-unstyled-control
 

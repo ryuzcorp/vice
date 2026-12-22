@@ -251,8 +251,8 @@ export default defineConfig({
 });
 ```
 
-- `no-utility-classes` — Tailwind-style tokens in `class`/`className` and recipe `class:` options (your own names like `nav-link` or `hero` never match).
-- `no-hardcoded-color` — literal colours in JSX `style` and `stylex.create` values (`var(--token)`, `themeVars()` and `transparent`/`currentColor` allowed).
+- `no-utility-classes` — Tailwind-style tokens in `class`/`className` and recipe `class:` options, one report per class value. Strong tokens (`px-4`, `bg-red-500`) always report; weak ones (`block`, `text-muted`) only next to a strong token or under a variant prefix. Your own names like `nav-link` or `hero` never match.
+- `no-hardcoded-color` — literal colours on colour-bearing properties only (`color`, `background*`, `border*`, `boxShadow`, `fill`, …) in JSX `style` and `stylex.create` values, so `gridArea: "red"` and `fontFamily: "Tan"` stay silent. Each offending colour is named; `var(--token)` and `transparent`/`currentColor` are allowed.
 - `no-unstyled-control` — native `button`/`input`/`select`/`textarea` without a `class` (spreads and `type="hidden"` exempt).
 - `no-other-ui-kit` — imports of React, Tailwind, Radix/MUI/Chakra, CSS-in-JS and other headless kits.
 
