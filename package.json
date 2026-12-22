@@ -5,6 +5,7 @@
     "build": "bun packages/create-vice/build.ts",
     "check": "bun run build && bun run test",
     "check-examples": "bun scripts/check-examples.ts",
+    "reference": "bun scripts/build-reference.ts",
     "test": "vp test run"
   },
   "type": "module",
@@ -12,6 +13,7 @@
     "packages/*"
   ],
   "devDependencies": {
+    "typescript": "5.9.3",
     "vite-plus": "^1.11.0"
   }
 }
