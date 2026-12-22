@@ -40,6 +40,10 @@ jobs:
           bun install --frozen-lockfile
           bun run check
           bun run build
+      - name: reference
+        run: |
+          bun install
+          bun run reference -- --check
       - name: examples
         run: |
           bun install

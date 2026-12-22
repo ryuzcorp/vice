@@ -14,6 +14,7 @@ the norm; keep commits small and scoped.
 | `scripts/apply-fixtures/` | Golden fixtures, shared verbatim with Outer (see below) |
 | `packages/create-vice` | The `create-vice`/`vice` CLI (bins, JSON + MCP for agents) |
 | `packages/coatx` | The coatx recipe library the templates style with |
+| `reference/` | Generated coatx and `@ilha/ui-sdk` API pages for agents; Outer serves them as `docs` topics. Never edit by hand |
 
 ## Commands
 
@@ -21,6 +22,7 @@ the norm; keep commits small and scoped.
 bun run build            # bundle templates + examples into the CLI
 bun run test             # apply-engine tests + CLI tests (no installs, no network)
 bun run check-examples   # full proof: apply each example, install, check, build
+bun run reference        # regenerate reference/ after a coatx or ui-sdk bump in templates/app
 ```
 
 Bare `bun test` also picks up the template suites and fails — use the
