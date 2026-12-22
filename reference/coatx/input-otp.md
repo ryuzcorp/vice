@@ -2,7 +2,7 @@
 
 > Accessible one-time passcode slot recipes pairing with @ilha/ui-sdk/otp-input.
 
-**Package:** `coatx@0.1.0-beta.4`. Import `coatx/styles.css` once in the app shell.
+**Package:** `coatx@0.1.0-beta.5`. Import `coatx/styles.css` once in the app shell.
 
 **Import:** `import { inputOtp, inputOtpGroup, inputOtpSlot, inputOtpSeparator, inputOtpCaret } from "coatx/input-otp";`
 

@@ -5,7 +5,7 @@ export default defineConfig({
     ignorePatterns: ["dist", ".cloudflare", ".void", ".wrangler", ".astro"],
   },
   lint: {
-    jsPlugins: ["ilha/oxlint"],
+    jsPlugins: ["ilha/oxlint", "coatx/oxlint"],
     ignorePatterns: ["dist", ".cloudflare", ".void", ".wrangler", ".astro"],
     rules: {
       "oxlint-plugin-ilha/function-in-atom": "error",
@@ -14,6 +14,10 @@ export default defineConfig({
       "oxlint-plugin-ilha/no-primitive-outside-component": "error",
       "oxlint-plugin-ilha/no-react-props": "error",
       "oxlint-plugin-ilha/require-key-in-map": "error",
+      "oxlint-plugin-coatx/no-utility-classes": "error",
+      "oxlint-plugin-coatx/no-hardcoded-color": "error",
+      "oxlint-plugin-coatx/no-unstyled-control": "error",
+      "oxlint-plugin-coatx/no-other-ui-kit": "error",
     },
   },
   staged: {

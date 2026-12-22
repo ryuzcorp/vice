@@ -2,7 +2,7 @@
 
 > Floating rich preview surface opening on pointer hover or keyboard focus rest.
 
-**Package:** `coatx@0.1.0-beta.4`. Import `coatx/styles.css` once in the app shell.
+**Package:** `coatx@0.1.0-beta.5`. Import `coatx/styles.css` once in the app shell.
 
 **Import:** `import { hoverCardContent } from "coatx/hover-card";`
 

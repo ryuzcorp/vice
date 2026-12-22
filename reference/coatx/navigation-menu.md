@@ -2,7 +2,7 @@
 
 > Horizontal site navigation menu recipes with animated dropdown panels and active links.
 
-**Package:** `coatx@0.1.0-beta.4`. Import `coatx/styles.css` once in the app shell.
+**Package:** `coatx@0.1.0-beta.5`. Import `coatx/styles.css` once in the app shell.
 
 **Import:** `import { navigationMenu, navigationMenuList, navigationMenuItem, navigationMenuTrigger, navigationMenuContent, navigationMenuLink, navigationMenuViewport, navigationMenuIndicator } from "coatx/navigation-menu";`
 

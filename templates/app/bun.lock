@@ -8,7 +8,7 @@
         "@ilha/ui-sdk": "0.1.0-beta.3",
         "@stylexjs/stylex": "^0.19.2",
         "@ui-sdk/core": "0.1.0-beta.25",
-        "coatx": "^0.1.0-beta.4",
+        "coatx": "^0.1.0-beta.5",
         "effect": "^4.2.1",
         "ilha": "^0.17.4",
         "lucide": "^1.94.0",
@@ -826,7 +826,7 @@
 
     "chalk": ["chalk@5.3.0", "", {}, "sha512-dLitG79d+GV1Nb/VYcCDFivJeK1hiukt9QjRNVOsUtTy1rR1YJsmpGGTZ3qJos+uw7WmWF4wUwBd9jxjocFC2w=="],
 
-    "coatx": ["coatx@0.1.0-beta.4", "", { "dependencies": { "@stylexjs/stylex": "^0.19.2" } }, "sha512-nlesXj+I5AX2zfx/ggC/gw/P3IhCXqXjikhKixpjCVLAdqESxH6G961ueT1LYxSpxmd6u09eG+0BcJj1URPTkQ=="],
+    "coatx": ["coatx@0.1.0-beta.5", "", { "dependencies": { "@stylexjs/stylex": "^0.19.2" } }, "sha512-5GYJytqa7HJzaWD3tLb7e4pvBCA3y9cn7AZ5a6TmYMvvfhIH9qfWmlkz402pQ7ixSHWlWnLtchB3o2QORtszag=="],
 
     "commander": ["commander@2.20.3", "", {}, "sha512-GpVkmM8vF2vQUkj2LvZmD35JxeJOLCwJ9cUkugyk2nuhbv3+mJvpLYYt+0+USMxE+oj+ey/lJEnhZw75x/OMcQ=="],
 

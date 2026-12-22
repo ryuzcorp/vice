@@ -765,7 +765,8 @@ export function generateAll(): { files: GeneratedFile[]; versions: Versions } {
     uiSdk: readVersion(path.join(NM, "@ilha", "ui-sdk")),
     core: readVersion(path.join(NM, "@ui-sdk", "core")),
   };
-  const coatxModules = dtsModules(COATX_DIST).filter((m) => m !== "attrs" && !m.includes("."));
+  // `coatx/oxlint` is the lint plugin, not a component.
+  const coatxModules = dtsModules(COATX_DIST).filter((m) => m !== "oxlint" && m !== "attrs" && !m.includes("."));
   const uiModules = dtsModules(UISDK_DIST).filter((m) => !UI_SKIP_TABLE[m]);
   const program = ts.createProgram(
     [

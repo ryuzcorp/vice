@@ -28,6 +28,8 @@
   --game-accent: #6ee7c8;
   --game-accent-strong: #2fcfaa;
   --game-gold: #f6c56b;
+  --game-glow: rgba(110, 231, 200, 0.55);
+  --game-pad-face: rgba(255, 255, 255, 0.03);
   --game-radius: 22px;
   font-family:
     ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

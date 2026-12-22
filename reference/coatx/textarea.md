@@ -2,7 +2,7 @@
 
 > Multi-line text input styled with matching focus ring and invalid states.
 
-**Package:** `coatx@0.1.0-beta.4`. Import `coatx/styles.css` once in the app shell.
+**Package:** `coatx@0.1.0-beta.5`. Import `coatx/styles.css` once in the app shell.
 
 **Import:** `import { textarea } from "coatx/textarea";`
 

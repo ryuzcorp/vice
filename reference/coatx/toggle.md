@@ -2,7 +2,7 @@
 
 > Two-state pressed toggle button and horizontal/vertical toggle group.
 
-**Package:** `coatx@0.1.0-beta.4`. Import `coatx/styles.css` once in the app shell.
+**Package:** `coatx@0.1.0-beta.5`. Import `coatx/styles.css` once in the app shell.
 
 **Import:** `import { toggle, toggleGroup } from "coatx/toggle";`
 

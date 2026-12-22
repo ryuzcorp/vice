@@ -2,7 +2,7 @@
 
 > Horizontal and vertical range slider track, filled range, and draggable thumb.
 
-**Package:** `coatx@0.1.0-beta.4`. Import `coatx/styles.css` once in the app shell.
+**Package:** `coatx@0.1.0-beta.5`. Import `coatx/styles.css` once in the app shell.
 
 **Import:** `import { slider, sliderTrack, sliderRange, sliderThumb } from "coatx/slider";`
 

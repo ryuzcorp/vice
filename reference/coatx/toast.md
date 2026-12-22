@@ -2,7 +2,7 @@
 
 > Live stacked toast notifications with auto-dismiss, hover-to-pause, swipe dismissal, actions, and promise states.
 
-**Package:** `coatx@0.1.0-beta.4`. Import `coatx/styles.css` once in the app shell.
+**Package:** `coatx@0.1.0-beta.5`. Import `coatx/styles.css` once in the app shell.
 
 **Import:** `import { toastRegion, toast, toastTitle, toastDescription, toastAction, toastClose } from "coatx/toast";`
 

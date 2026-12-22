@@ -3,7 +3,7 @@
 > Surfaces and controls for VICE apps: shadcn-style recipes that return class
 > strings. No components, no runtime — pair them with `@ilha/ui-sdk` parts.
 
-**Package:** `0.1.0-beta.4`. In the app template. Import one module per file:
+**Package:** `0.1.0-beta.5`. In the app template. Import one module per file:
 
 `import { button } from "coatx/button";`
 

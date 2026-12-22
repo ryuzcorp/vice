@@ -2,7 +2,7 @@
 
 > Flexible list, media, and action row recipes with outline and muted surface variants.
 
-**Package:** `coatx@0.1.0-beta.4`. Import `coatx/styles.css` once in the app shell.
+**Package:** `coatx@0.1.0-beta.5`. Import `coatx/styles.css` once in the app shell.
 
 **Import:** `import { item, itemGroup, itemMedia, itemContent, itemTitle, itemDescription, itemActions, itemSeparator } from "coatx/item";`
 

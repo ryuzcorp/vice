@@ -19,7 +19,7 @@
     "@ilha/ui-sdk": "0.1.0-beta.3",
     "@stylexjs/stylex": "^0.19.2",
     "@ui-sdk/core": "0.1.0-beta.25",
-    "coatx": "^0.1.0-beta.4",
+    "coatx": "^0.1.0-beta.5",
     "effect": "^4.2.1",
     "ilha": "^0.17.4"
   },

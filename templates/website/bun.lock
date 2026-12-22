@@ -8,7 +8,7 @@
         "@ilha/ui-sdk": "0.1.0-beta.3",
         "@stylexjs/stylex": "^0.19.2",
         "@ui-sdk/core": "0.1.0-beta.25",
-        "coatx": "^0.1.0-beta.4",
+        "coatx": "^0.1.0-beta.5",
         "effect": "^4.2.1",
         "ilha": "^0.17.4",
       },
@@ -752,7 +752,7 @@
 
     "clsx": ["clsx@2.1.1", "", {}, "sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA=="],
 
-    "coatx": ["coatx@0.1.0-beta.4", "", { "dependencies": { "@stylexjs/stylex": "^0.19.2" } }, "sha512-nlesXj+I5AX2zfx/ggC/gw/P3IhCXqXjikhKixpjCVLAdqESxH6G961ueT1LYxSpxmd6u09eG+0BcJj1URPTkQ=="],
+    "coatx": ["coatx@0.1.0-beta.5", "", { "dependencies": { "@stylexjs/stylex": "^0.19.2" } }, "sha512-5GYJytqa7HJzaWD3tLb7e4pvBCA3y9cn7AZ5a6TmYMvvfhIH9qfWmlkz402pQ7ixSHWlWnLtchB3o2QORtszag=="],
 
     "combined-stream": ["combined-stream@1.0.8", "", { "dependencies": { "delayed-stream": "~1.0.0" } }, "sha512-FQN4MRfuJeHf7cBbBMJFXhKSDq+2kAArBlmRBvcvFE5BB1HZKXtSFASDhdlz9zOYwxh8lDdnvmMOe/+5cdoEdg=="],
 

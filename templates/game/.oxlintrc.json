@@ -1,7 +1,11 @@
 {
   "ignorePatterns": ["node_modules/**", "dist/**"],
-  "jsPlugins": ["@typeonce/oxlint-plugin-ritmo"],
+  "jsPlugins": ["@typeonce/oxlint-plugin-ritmo", "coatx/oxlint"],
   "rules": {
+    "oxlint-plugin-coatx/no-utility-classes": "error",
+    "oxlint-plugin-coatx/no-hardcoded-color": "error",
+    "oxlint-plugin-coatx/no-unstyled-control": "error",
+    "oxlint-plugin-coatx/no-other-ui-kit": "error",
     "ritmo/handle-runtime-result": "error",
     "ritmo/prefix-descriptor-and-system-names": "error",
     "ritmo/no-duplicate-name": "error",

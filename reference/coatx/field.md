@@ -2,7 +2,7 @@
 
 > Vertical form field stack with label, helper description, and validation error slots.
 
-**Package:** `coatx@0.1.0-beta.4`. Import `coatx/styles.css` once in the app shell.
+**Package:** `coatx@0.1.0-beta.5`. Import `coatx/styles.css` once in the app shell.
 
 **Import:** `import { field, fieldLabel, fieldDescription, fieldError } from "coatx/field";`
 

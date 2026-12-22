@@ -2,7 +2,7 @@
 
 > Opt-in prose and heading recipes with zero global element resets.
 
-**Package:** `coatx@0.1.0-beta.4`. Import `coatx/styles.css` once in the app shell.
+**Package:** `coatx@0.1.0-beta.5`. Import `coatx/styles.css` once in the app shell.
 
 **Import:** `import { h1, h2, h3, h4, p, lead, large, small, muted, blockquote, inlineCode, list } from "coatx/typography";`
 

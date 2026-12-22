@@ -2,7 +2,7 @@
 
 > Dropdown menu, context menu, submenu, and horizontal menubar recipes.
 
-**Package:** `coatx@0.1.0-beta.4`. Import `coatx/styles.css` once in the app shell.
+**Package:** `coatx@0.1.0-beta.5`. Import `coatx/styles.css` once in the app shell.
 
 **Import:** `import { menuContent, menuItem, menuCheckboxItem, menuRadioItem, menuLabel, menuSeparator, menuShortcut, menuSubTrigger, menubar, menubarTrigger } from "coatx/menu";`
 

@@ -2,7 +2,7 @@
 
 > Edge-anchored modal sheet panel supporting top, right, bottom, and left sides.
 
-**Package:** `coatx@0.1.0-beta.4`. Import `coatx/styles.css` once in the app shell.
+**Package:** `coatx@0.1.0-beta.5`. Import `coatx/styles.css` once in the app shell.
 
 **Import:** `import { sheetBackdrop, sheetContent, sheetHeader, sheetFooter, sheetTitle, sheetDescription, sheetClose } from "coatx/sheet";`
 

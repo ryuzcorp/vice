@@ -10,7 +10,7 @@
         "@typeonce/ritmo": "0.30.0",
         "@typeonce/ritmo-browser": "0.30.0",
         "@ui-sdk/core": "0.1.0-beta.25",
-        "coatx": "^0.1.0-beta.4",
+        "coatx": "^0.1.0-beta.5",
         "effect": "^4.2.1",
         "ilha": "^0.17.4",
       },
@@ -235,7 +235,7 @@
 
     "chai": ["chai@6.3.0", "", {}, "sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg=="],
 
-    "coatx": ["coatx@0.1.0-beta.4", "", { "dependencies": { "@stylexjs/stylex": "^0.19.2" } }, "sha512-nlesXj+I5AX2zfx/ggC/gw/P3IhCXqXjikhKixpjCVLAdqESxH6G961ueT1LYxSpxmd6u09eG+0BcJj1URPTkQ=="],
+    "coatx": ["coatx@0.1.0-beta.5", "", { "dependencies": { "@stylexjs/stylex": "^0.19.2" } }, "sha512-5GYJytqa7HJzaWD3tLb7e4pvBCA3y9cn7AZ5a6TmYMvvfhIH9qfWmlkz402pQ7ixSHWlWnLtchB3o2QORtszag=="],
 
     "convert-source-map": ["convert-source-map@2.0.0", "", {}, "sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg=="],
 

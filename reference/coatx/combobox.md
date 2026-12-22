@@ -2,7 +2,7 @@
 
 > Searchable autocomplete and multi-select chips recipes for combobox pickers.
 
-**Package:** `coatx@0.1.0-beta.4`. Import `coatx/styles.css` once in the app shell.
+**Package:** `coatx@0.1.0-beta.5`. Import `coatx/styles.css` once in the app shell.
 
 **Import:** `import { combobox, comboboxChips, comboboxChip, comboboxChipRemove, comboboxInput, comboboxContent, comboboxList, comboboxEmpty, comboboxGroup, comboboxLabel, comboboxItem } from "coatx/combobox";`
 

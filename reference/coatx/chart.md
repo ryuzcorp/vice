@@ -2,7 +2,7 @@
 
 > Chart container, tooltip, indicator, and legend recipes wired to semantic chart1–chart5 oklch tokens.
 
-**Package:** `coatx@0.1.0-beta.4`. Import `coatx/styles.css` once in the app shell.
+**Package:** `coatx@0.1.0-beta.5`. Import `coatx/styles.css` once in the app shell.
 
 **Import:** `import { chartContainer, chartTooltip, chartTooltipLabel, chartTooltipItem, chartTooltipIndicator, chartLegend, chartLegendItem, chartLegendSwatch } from "coatx/chart";`
 

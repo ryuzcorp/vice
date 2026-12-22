@@ -2,7 +2,7 @@
 
 > Collapsible application sidebar shell with header, groups, nested sub-menus, badges, and rail.
 
-**Package:** `coatx@0.1.0-beta.4`. Import `coatx/styles.css` once in the app shell.
+**Package:** `coatx@0.1.0-beta.5`. Import `coatx/styles.css` once in the app shell.
 
 **Import:** `import { sidebarProvider, sidebar, sidebarHeader, sidebarContent, sidebarFooter, sidebarGroup, sidebarGroupLabel, sidebarMenu, sidebarMenuItem, sidebarMenuButton, sidebarMenuBadge, sidebarMenuSub, sidebarSeparator, sidebarRail, sidebarInset, sidebarTrigger } from "coatx/sidebar";`
 

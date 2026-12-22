@@ -58,7 +58,7 @@ const styles = stylex.create({
     borderRadius: "4px",
     backgroundImage:
       "linear-gradient(135deg, var(--game-accent) 0%, var(--game-accent-strong) 100%)",
-    boxShadow: "0 0 16px rgba(110, 231, 200, 0.55)",
+    boxShadow: "0 0 16px var(--game-glow)",
   },
   brandTitle: {
     margin: 0,
@@ -185,7 +185,7 @@ const styles = stylex.create({
     borderWidth: 1,
     borderStyle: "solid",
     borderColor: "var(--game-line-strong)",
-    backgroundColor: "rgba(255, 255, 255, 0.03)",
+    backgroundColor: "var(--game-pad-face)",
   },
   hint: {
     margin: 0,
