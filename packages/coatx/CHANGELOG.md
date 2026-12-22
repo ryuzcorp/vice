@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New opt-in `coatx/oxlint` export: a zero-dependency oxlint plugin (`oxlint-plugin-coatx`) with four rules — `no-utility-classes` (Tailwind-style tokens in `class`/`className` and recipe `class:` options), `no-hardcoded-color` (literal colours in JSX `style` and `stylex.create` values), `no-unstyled-control` (native button/input/select/textarea without a `class`), and `no-other-ui-kit` (React, Tailwind, Radix/MUI/Chakra, CSS-in-JS and other headless kits). Every diagnostic ends with a concrete `Fix:` and a link to the new [Lint](https://ryuzcorp.com/coatx/lint) docs page.
+
 ## 0.1.0-beta.4 (2026-12-18)
 
 - New `commandDialogContent()` and `commandDialogRoot()` recipes in `coatx/command` for top-anchored, borderless Cmd-K palettes without vertical jump or double borders.

@@ -1,0 +1,79 @@
+---
+title: Lint
+description: Opt-in oxlint rules for coatx apps — catch Tailwind utilities, hardcoded colours, unstyled controls and other UI kits.
+---
+
+`coatx/oxlint` is an opt-in [oxlint](https://oxc.rs/docs/guide/usage/linter) plugin for apps built on the VICE stack. coatx itself stays framework-neutral and Tailwind-compatible: none of these rules run unless you enable them.
+
+```sh
+bun add -d coatx
+```
+
+```ts
+// oxlint.config.ts (or the `lint` section of your Vite+ config)
+import { defineConfig } from "oxlint";
+
+export default defineConfig({
+  jsPlugins: ["coatx/oxlint"],
+  rules: {
+    "oxlint-plugin-coatx/no-utility-classes": "error",
+    "oxlint-plugin-coatx/no-hardcoded-color": "error",
+    "oxlint-plugin-coatx/no-unstyled-control": "error",
+    "oxlint-plugin-coatx/no-other-ui-kit": "error",
+  },
+});
+```
+
+In a Vite+ app the same two keys go under `lint.jsPlugins` and `lint.rules` (see any VICE template's `vite.config.ts`).
+
+Every diagnostic says what is wrong and ends with a concrete `Fix:` naming the coatx recipe or `@ilha/ui-sdk` part to use instead.
+
+## no-utility-classes
+
+Flags Tailwind-style utility tokens in `class`/`className` string literals, template literals, literals inside expressions there, and in the `class` option of coatx recipe calls:
+
+```tsx
+// bad: no Tailwind build backs these tokens in a coatx app
+<span class="flex px-4">…</span>
+<span class={active ? "md:hover:grid" : "block"}>…</span>
+<button type="button" class={button({ class: "w-full" })}>…</button>
+```
+
+Your own class names are left alone — `nav-link`, `seat seat-mine`, `hero` and `card-title` never match. Layout belongs in `stylex.create`, surfaces and controls in coatx recipes.
+
+## no-hardcoded-color
+
+Flags literal colours — hex, `rgb()`/`hsl()`/`oklch()` and friends, named colours — in JSX `style` values and in `stylex.create` values:
+
+```tsx
+// bad: hardcodes a colour outside the token system
+const styles = stylex.create({
+  glow: { boxShadow: "0 0 16px rgba(110, 231, 200, 0.55)" },
+});
+<span style={{ color: "red" }}>…</span>
+```
+
+`transparent`, `currentColor` and `inherit` are allowed, as is anything built on tokens: `var(--token)` references, `color-mix()` over tokens, and interpolated variables. The sanctioned token APIs `themeVars()` / `themeStyle()` from `coatx/themes.stylex` are never flagged, and neither are colour-looking strings elsewhere (a helper returning `"#ffffff"`, an SVG `url(#id)`).
+
+## no-unstyled-control
+
+Flags native `<button>`, `<input>`, `<select>` and `<textarea>` without a `class`, so unstyled browser defaults never slip into the UI:
+
+```tsx
+// bad: raw browser button
+<button>Save</button>
+
+// good: recipe class, as the stack intends
+<button type="button" class={button({ variant: "outline" })}>Save</button>
+```
+
+Spreads (`<button {...props}>`) are exempt, and so is `<input type="hidden">`. A native control with a recipe class is explicitly fine. Checkbox, radio, range and switch inputs point at their `@ilha/ui-sdk/*` part plus the matching `coatx/*` recipe.
+
+## no-other-ui-kit
+
+Flags imports of UI stacks that conflict with coatx: `react` and `react-dom`, `tailwindcss`, Radix (`@radix-ui/*`), MUI, Chakra, Mantine, Emotion, styled-components, Headless UI, Ant Design, Ariakit and similar. Build-tooling config files (e.g. the Tailwind Vite plugin in `vite.config.ts`) are exempt — the rule targets the app bundle.
+
+## Notes
+
+- The rules are independent: enable only the ones your team wants.
+- oxlint does not parse Astro template markup, only frontmatter and scripts — `.astro` class attributes are out of reach, but recipe `class:` options in frontmatter are still checked.

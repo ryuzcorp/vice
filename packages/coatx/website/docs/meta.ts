@@ -9,6 +9,7 @@ export default defineMeta({
     "rtl",
     "headless-ui",
     "stylex",
+    "lint",
     "changelog",
     "components",
   ],

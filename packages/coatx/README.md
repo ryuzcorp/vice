@@ -232,6 +232,32 @@ export const squarePrimaryButton = () =>
 
 See [StyleX compiler mode](https://ryuzcorp.com/coatx/stylex).
 
+## Lint (optional)
+
+`coatx/oxlint` is an opt-in oxlint plugin for VICE-stack apps — no runtime dependencies, framework-neutral, and safe to enable alongside Tailwind:
+
+```ts
+// oxlint.config.ts
+import { defineConfig } from "oxlint";
+
+export default defineConfig({
+  jsPlugins: ["coatx/oxlint"],
+  rules: {
+    "oxlint-plugin-coatx/no-utility-classes": "error",
+    "oxlint-plugin-coatx/no-hardcoded-color": "error",
+    "oxlint-plugin-coatx/no-unstyled-control": "error",
+    "oxlint-plugin-coatx/no-other-ui-kit": "error",
+  },
+});
+```
+
+- `no-utility-classes` — Tailwind-style tokens in `class`/`className` and recipe `class:` options (your own names like `nav-link` or `hero` never match).
+- `no-hardcoded-color` — literal colours in JSX `style` and `stylex.create` values (`var(--token)`, `themeVars()` and `transparent`/`currentColor` allowed).
+- `no-unstyled-control` — native `button`/`input`/`select`/`textarea` without a `class` (spreads and `type="hidden"` exempt).
+- `no-other-ui-kit` — imports of React, Tailwind, Radix/MUI/Chakra, CSS-in-JS and other headless kits.
+
+See [Lint](https://ryuzcorp.com/coatx/lint).
+
 ## Component & token catalog
 
 ### Foundation
