@@ -65,7 +65,7 @@ const emitCelloConfig = (): Plugin => ({
   enforce: "post",
   buildApp: {
     order: "post",
-    handler() {
+    async handler() {
       const dist = path.resolve(APP_ROOT, "dist");
 
       rmSync(path.join(dist, "client", ".assetsignore"), { force: true });
