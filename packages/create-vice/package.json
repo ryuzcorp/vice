@@ -1,6 +1,6 @@
 {
   "name": "create-vice",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "VICE stack scaffolder and project assistant: create apps, websites, and games, add composable examples, agent-first JSON and MCP interfaces.",
   "keywords": [
     "cello",
