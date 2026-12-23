@@ -1,4 +1,41 @@
+/* Reset for demos, ordered after Blume's layers and before coatx's. */
+@layer demo-reset;
 @import "coatx/styles.css";
 
 @source "./pages";
 @source "./src/components";
+
+/* Blume's article styles are unlayered, so they beat coatx's layers and ignore
+   `not-prose`. Inside a demo, drop everything unlayered: what is left is the
+   reset, then coatx. The unused id only outranks Blume's selectors. */
+:is(.coatx-demo, #coatx-demo) astro-island *,
+:is(.coatx-demo, #coatx-demo) astro-island *::before,
+:is(.coatx-demo, #coatx-demo) astro-island *::after {
+  all: revert-layer;
+}
+
+/* Undo what Blume adds on top of Tailwind's preflight, so a demo renders as it
+   would in an app. */
+@layer demo-reset {
+  .coatx-demo {
+    font-size: 1rem;
+    line-height: 1.5;
+    overflow-wrap: normal;
+    text-rendering: auto;
+  }
+  .coatx-demo astro-island * {
+    min-width: revert;
+  }
+  .coatx-demo astro-island :is(h1, h2, h3, h4, h5, h6) {
+    font-family: inherit;
+    letter-spacing: inherit;
+  }
+  .coatx-demo astro-island :is(button, [role="button"]) {
+    cursor: revert;
+  }
+  .coatx-demo astro-island :focus-visible {
+    border-radius: 0;
+    outline: revert;
+    outline-offset: revert;
+  }
+}
